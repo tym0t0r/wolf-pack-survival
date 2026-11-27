@@ -1,0 +1,16 @@
+{
+  "name": "Wolf Pack Survival",
+  "short_name": "Wolf Pack",
+  "description": "Lead your wolf pack through the seasons.",
+  "start_url": "./realistic.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12161b",
+  "theme_color": "#12161b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
