@@ -259,7 +259,7 @@
 <div id="eventBack" class="back" hidden><div id="event" class="panel modal"></div></div>
 
 <div id="druidPick" class="back" hidden><div class="panel modal">
-  <h2>🐾 The Druid Peak Pack</h2>
+  <h2>The Druid Peak Pack</h2>
   <p>Lead the most famous wolf pack in Yellowstone. Who do you want to be?</p>
   <div class="druidGrid" id="druidChoices"></div>
   <div class="btns"><button class="sbtn" id="druidCancel">Back</button></div>
@@ -288,7 +288,7 @@
     <button id="druidBtn" aria-label="secret">🐾</button>
   </div>
 </div>
-<div id="loading">🐺 Growing forests and carving rivers...</div>
+<div id="loading">Growing forests and carving rivers...</div>
 
 <script>
 // =====================================================================
@@ -969,17 +969,17 @@ const cTemp = new Float32Array(NC), cFr = new Array(NC);
 //  REAL WOLF FACTS used by the game (prey, hunting, fighting)
 // =====================================================================
 const PREY_INFO = {
-  elk:     {label:'Elk',        icon:'🦌', meat:110, success:0.30, danger:0.008, kick:'kicked by an elk',
+  elk:     {label:'Elk',        icon:'', meat:110, success:0.30, danger:0.008, kick:'kicked by an elk',
             fact:'Elk are the main prey of Yellowstone wolves: about 9 out of every 10 winter kills. Wolves catch the most in late winter, when deep snow and hunger make elk weak.'},
-  bison:   {label:'Bison',      icon:'🦬', meat:320, success:0.22, danger:0.03, kick:'gored by a bison',
+  bison:   {label:'Bison',      icon:'', meat:320, success:0.22, danger:0.03, kick:'gored by a bison',
             fact:'Bison weigh up to 900 kg and fight back. Real wolves need a big pack (9-13 wolves) to take one, and mostly try in late winter.'},
-  moose:   {label:'Moose',      icon:'🫎', meat:220, success:0.18, danger:0.025, kick:'kicked by a moose',
+  moose:   {label:'Moose',      icon:'', meat:220, success:0.18, danger:0.025, kick:'kicked by a moose',
             fact:'One kick from a moose can kill a wolf. Wolves "test" a moose and leave if it stands its ground.'},
-  deer:    {label:'Deer',       icon:'🦌', meat:40,  success:0.36, danger:0.003, kick:'hurt chasing a deer',
+  deer:    {label:'Deer',       icon:'', meat:40,  success:0.36, danger:0.003, kick:'hurt chasing a deer',
             fact:'Deer are small and fast. A few wolves can catch one, but it is not much meat for a big pack.'},
-  caribou: {label:'Caribou',    icon:'🦌', meat:70,  success:0.32, danger:0.005, kick:'kicked by a caribou',
+  caribou: {label:'Caribou',    icon:'', meat:70,  success:0.32, danger:0.005, kick:'kicked by a caribou',
             fact:'Caribou live in big herds in the far north. They spend summer on the tundra and move into the northern forests for winter.'},
-  small:   {label:'Small prey', icon:'🐇', meat:6,   success:0.75, danger:0,     kick:'',
+  small:   {label:'Small prey', icon:'', meat:6,   success:0.75, danger:0,     kick:'',
             fact:'Beavers and snowshoe hares: a snack, not a meal. Beavers stay in their lodges under the ice in winter.'},
 };
 function groupFactor(pr, n){
@@ -1380,12 +1380,12 @@ function hunt(p, m){
     const ok = rand() < o.chance;
     if(ok){
       p.meat += o.meat; p.kills[pr] = (p.kills[pr] || 0) + 1; depleteOne(p, pr, m);
-      if(p.isPlayer && (pr === 'bison' || pr === 'moose') && rand() < 0.15) log(`🍖 Your pack brought down a ${I.label.toLowerCase()}!`);
+      if(p.isPlayer && (pr === 'bison' || pr === 'moose') && rand() < 0.15) log(`Your pack brought down a ${I.label.toLowerCase()}!`);
     }
     if(o.danger > 0 && rand() < o.danger * (ok ? 1 : 0.5)){
       const hs = p.wolves.filter(w => w.alive && w.age >= 300 && !w.injury);
       if(hs.length){ const w = pick(hs), bad = rand() < 0.25; injure(w, bad ? 'serious' : 'minor', 'prey');
-        if(p.isPlayer) log(`🩹 ${w.name} was ${I.kick} and ${bad ? 'badly ' : ''}hurt.`); }
+        if(p.isPlayer) log(`${w.name} was ${I.kick} and ${bad ? 'badly ' : ''}hurt.`); }
     }
   }
 }
@@ -1411,7 +1411,7 @@ function healthDay(p, w, m){
   if(w.injury === 'mange'){ risk += (m === 11 || m < 3) ? 0.0015 : 0.0002; cause = 'from mange and the cold'; }
   if(p.cond < 20){ const s = (20 - p.cond) / 20; risk += s * (w.age < 360 ? 0.012 : (y > 9 || w.injury) ? 0.008 : 0.002); if(rand() < 0.7) cause = 'from hunger'; }
   if(rand() < risk){ killWolf(p, w, cause); return; }
-  if(w.injury){ w.injDays--; if(w.injDays <= 0){ if(p.isPlayer) log(`🩹 ${w.name} has healed.`); w.injury = null; } }
+  if(w.injury){ w.injDays--; if(w.injDays <= 0){ if(p.isPlayer) log(`${w.name} has healed.`); w.injury = null; } }
 }
 function killWolf(p, w, cause){
   if(!w.alive) return;
@@ -1419,9 +1419,9 @@ function killWolf(p, w, cause){
   deathTally[cause] = (deathTally[cause] || 0) + 1;
   if(w.age < 360) RS.pupsDied++; else RS.adultCauses[cause] = (RS.adultCauses[cause] || 0) + 1;
   if(p && p.isPlayer){
-    log(`💀 ${w.name} died ${cause}.`);
+    log(`${w.name} died ${cause}.`);
     if(w.id === p.alphaId) game.alphaDied = w;
-    if(w.id === p.mateId){ p.mateId = 0; if(w.id !== p.alphaId) log(`💔 Your mate ${w.name} is gone.`); }
+    if(w.id === p.mateId){ p.mateId = 0; if(w.id !== p.alphaId) log(`Your mate ${w.name} is gone.`); }
   }
 }
 function removeFromPack(p, w){ const k = p.wolves.indexOf(w); if(k >= 0) p.wolves.splice(k, 1); if(p.isPlayer && w.id === p.mateId) p.mateId = 0; }
@@ -1434,7 +1434,7 @@ function dissolve(p){
   p.wolves = [];
   for(const c of [...p.cells]) releaseCell(c);
   p.dead = true; RS.broke = (RS.broke || 0) + 1;
-  log(`💨 The ${p.name} broke apart.`);
+  log(`The ${p.name} broke apart.`);
 }
 
 // ---- breeding ----
@@ -1443,10 +1443,10 @@ function breeders(p){
     const alpha = p.wolves.find(w => w.id === p.alphaId);
     if(!alpha) return null;
     let mate = p.wolves.find(w => w.id === p.mateId && w.alive);
-    if(mate && related(mate, alpha)){ log(`🚫 ${mate.name} is ${alpha.name}'s family, so they can't be mates.`); mate = null; p.mateId = 0; }
+    if(mate && related(mate, alpha)){ log(`${mate.name} is ${alpha.name}'s family, so they can't be mates.`); mate = null; p.mateId = 0; }
     if(!mate){
       mate = p.wolves.filter(w => w.sex !== alpha.sex && w.age >= 660 && !related(w, alpha)).sort((a, b) => b.age - a.age)[0];
-      if(mate){ p.mateId = mate.id; log(`💞 ${mate.name} became ${alpha.name}'s mate.`); }
+      if(mate){ p.mateId = mate.id; log(`${mate.name} became ${alpha.name}'s mate.`); }
     }
     if(!mate || alpha.age < 660 || mate.age < 660) return null;
     return alpha.sex === 'F' ? [alpha, mate] : [mate, alpha];
@@ -1462,8 +1462,8 @@ function matingSeason(){
     p.pregnant = !!pair;
     if(pair){ p.momId = pair[0].id; p.dadId = pair[1].id; }
     if(p.isPlayer){
-      if(pair) log(`💞 Mating season! ${pair[0].name} and ${pair[1].name} will have pups in the spring.`);
-      else queueEvent({title: '💞 Mating season', text: `It's February, wolf mating season, but your alpha has no mate who isn't family, so there will be no pups this spring.`,
+      if(pair) log(`Mating season! ${pair[0].name} and ${pair[1].name} will have pups in the spring.`);
+      else queueEvent({title: 'Mating season', text: `It's February, wolf mating season, but your alpha has no mate who isn't family, so there will be no pups this spring.`,
         fact: 'Real wolves almost never breed with family. That is a big reason young wolves leave home. A lone wolf of the opposite sex joining your pack could become a new mate.', buttons: [{label: 'OK', main: true}]});
     }
   }
@@ -1482,7 +1482,7 @@ function giveBirth(p){
   if(p.isPlayer){
     game.stats.pupsBorn += n;
     const f = pups.filter(w => w.sex === 'F').length;
-    queueEvent({title: '🐾 Pups are born!', text: `${mom.name} gave birth to <b>${n} pups</b> in the den (${f} female, ${n - f} male): ${pups.map(w => w.name).join(', ')}.`,
+    queueEvent({title: 'Pups are born!', text: `${mom.name} gave birth to <b>${n} pups</b> in the den (${f} female, ${n - f} male): ${pups.map(w => w.name).join(', ')}.`,
       fact: 'Real wolf pups are born blind and deaf and weigh about half a kilogram. They stay in the den for about 3 weeks while the whole pack brings food.',
       buttons: [{label: 'Welcome, little ones!', main: true}]});
   }
@@ -1491,7 +1491,7 @@ function distemper(p){
   const pups = p.wolves.filter(w => w.age < 360);
   if(!pups.length || rand() > 0.08) return;
   let died = 0; for(const w of pups) if(rand() < 0.5){ killWolf(p, w, 'from distemper'); died++; }
-  if(p.isPlayer && died) queueEvent({title: '🦠 Sickness hits the pups', text: `Canine distemper spread through your pups. ${died} of them died.`,
+  if(p.isPlayer && died) queueEvent({title: 'Sickness hits the pups', text: `Canine distemper spread through your pups. ${died} of them died.`,
     fact: 'Distemper is a real virus that has killed most of the pups in Yellowstone in some years (like 1999, 2005, and 2008).', buttons: [{label: 'Stay strong', main: true}]});
 }
 
@@ -1513,10 +1513,10 @@ function dispersal(p){
 }
 function askDisperse(p, w){
   game.pendingAsk = true;
-  queueEvent({title: `🌄 ${w.name} is leaving`, text: `${w.name}, your ${ageText(w)} old ${sexWord(w)}, is leaving the pack to find a mate and start a new pack.`,
+  queueEvent({title: `${w.name} is leaving`, text: `${w.name}, your ${ageText(w)} old ${sexWord(w)}, is leaving the pack to find a mate and start a new pack.`,
     fact: 'Most real wolves leave their family between 1 and 3 years old, because they can\'t breed with family. Some travel hundreds of kilometers. One famous wolf, OR-7, walked over 1,600 km!',
     buttons: [
-      {label: 'Goodbye, ' + w.name, main: true, act: () => { game.pendingAsk = false; if(!w.alive) return; removeFromPack(p, w); const L = makeLoneRet(w, p.den, p.name); L.asked = true; log(`🌄 ${w.name} left to find a new home.`); }}
+      {label: 'Goodbye, ' + w.name, main: true, act: () => { game.pendingAsk = false; if(!w.alive) return; removeFromPack(p, w); const L = makeLoneRet(w, p.den, p.name); L.asked = true; log(`${w.name} left to find a new home.`); }}
     ]});
 }
 function makeLoneRet(w, c, from){ makeLone(w, c, from); return lone[lone.length - 1]; }
@@ -1550,7 +1550,7 @@ function loneDay(m){
       p.wolves.push(a.w, b.w); a.gone = b.gone = true;
       claimCell(p, den); growPack(p, Math.round((14 + Math.floor(rand() * 8)) * AREA), false);
       p.name = uniquePackName(den);
-      log(`🐺 Two lone wolves, ${a.w.name} and ${b.w.name}, started the new ${p.name}.`);
+      log(`Two lone wolves, ${a.w.name} and ${b.w.name}, started the new ${p.name}.`);
       break; }
   }
   lone = lone.filter(L => !L.gone && L.w.alive);
@@ -1558,7 +1558,7 @@ function loneDay(m){
 function askJoinLone(L){
   const w = L.w, P = game.player;
   const mateNote = (!P.mateId && w.sex !== (P.wolves.find(x => x.id === P.alphaId) || {}).sex && w.age >= 660) ? ` ${heShe(w)} could become your alpha's mate!` : '';
-  queueEvent({title: '🐺 A lone wolf approaches', text: `${w.name}, a ${ageText(w)} old ${w.coat} ${sexWord(w)}, ${L.from ? `left the ${L.from} and ` : ''}has been wandering alone for ${L.days} days. ${heShe(w)} wants to join your pack.${mateNote}`,
+  queueEvent({title: 'A lone wolf approaches', text: `${w.name}, a ${ageText(w)} old ${w.coat} ${sexWord(w)}, ${L.from ? `left the ${L.from} and ` : ''}has been wandering alone for ${L.days} days. ${heShe(w)} wants to join your pack.${mateNote}`,
     fact: 'Real packs sometimes adopt unrelated wolves, especially young males. Life alone is hard: many lone wolves die before they find a pack or a mate.',
     buttons: [
       {label: 'Welcome them', main: true, act: () => { if(w.alive && !L.gone){ L.gone = true; joinPlayer(w); } }},
@@ -1569,8 +1569,8 @@ function joinPlayer(w){
   const P = game.player; if(!P) return;
   P.wolves.push(w);
   const alpha = P.wolves.find(x => x.id === P.alphaId);
-  log(`🤝 ${w.name} joined your pack.`);
-  if(alpha && !P.mateId && w.sex !== alpha.sex && w.age >= 660 && !related(w, alpha)){ P.mateId = w.id; log(`💞 ${w.name} is now ${alpha.name}'s mate.`); }
+  log(`${w.name} joined your pack.`);
+  if(alpha && !P.mateId && w.sex !== alpha.sex && w.age >= 660 && !related(w, alpha)){ P.mateId = w.id; log(`${w.name} is now ${alpha.name}'s mate.`); }
 }
 
 // ---- once a week: territory, fights, sickness ----
@@ -1581,11 +1581,11 @@ function weekly(m){
     // mange: a real skin disease from mites that spreads inside a pack
     const sick = p.wolves.filter(w => w.injury === 'mange');
     if(!sick.length){ if(rand() < 0.002){ const ad = p.wolves.filter(isFighter); if(ad.length){ const w = pick(ad); injure(w, 'mange');
-      if(p.isPlayer) queueEvent({title: '🦠 Mange!', text: `${w.name} has mange, a skin disease caused by tiny mites. ${heShe(w)} is losing fur, and it can spread to the rest of the pack.`,
+      if(p.isPlayer) queueEvent({title: 'Mange!', text: `${w.name} has mange, a skin disease caused by tiny mites. ${heShe(w)} is losing fur, and it can spread to the rest of the pack.`,
         fact: 'Sarcoptic mange has been in Yellowstone wolves since 2007. Wolves with mange lose fur and can freeze in winter.', buttons: [{label: 'Watch over them', main: true}]}); } } }
-    else for(const w of p.wolves) if(!w.injury && isFighter(w) && rand() < 0.07){ injure(w, 'mange'); if(p.isPlayer) log(`🦠 ${w.name} caught mange.`); }
+    else for(const w of p.wolves) if(!w.injury && isFighter(w) && rand() < 0.07){ injure(w, 'mange'); if(p.isPlayer) log(`${w.name} caught mange.`); }
     if(p.isPlayer){
-      if(p.cells.length > capOf(p) + 6 * AREA){ shrinkPack(p, Math.ceil(AREA)); log(`🐾 Your pack is too small to mark all its land. An edge area went unmarked.`); }
+      if(p.cells.length > capOf(p) + 6 * AREA){ shrinkPack(p, Math.ceil(AREA)); log(`Your pack is too small to mark all its land. An edge area went unmarked.`); }
       continue;
     }
     const cap = capOf(p);
@@ -1602,7 +1602,7 @@ function weekly(m){
   }
 }
 function askJoinFrom(p, w){
-  queueEvent({title: `🐺 A wolf from the ${p.name}`, text: `${w.name}, a ${ageText(w)} old ${sexWord(w)} from the ${p.name}, wants to leave ${w.sex === 'F' ? 'her' : 'his'} family and join yours.${p.cond < 30 ? ' Their pack is starving.' : ''}`,
+  queueEvent({title: `A wolf from the ${p.name}`, text: `${w.name}, a ${ageText(w)} old ${sexWord(w)} from the ${p.name}, wants to leave ${w.sex === 'F' ? 'her' : 'his'} family and join yours.${p.cond < 30 ? ' Their pack is starving.' : ''}`,
     fact: 'Wolves sometimes switch packs, especially when their own pack is hungry or crowded.',
     buttons: [
       {label: 'Accept', main: true, act: () => { if(!w.alive || p.dead) return; removeFromPack(p, w); joinPlayer(w); p.anger = Math.min(10, p.anger + 1); }},
@@ -1652,7 +1652,7 @@ function applyBattle(res){
   const {att, def, W, L} = res;
   if(!W.dead && !L.dead) res.taken = transferCells(L, W, res.frac);
   cleanupPack(att); cleanupPack(def);
-  if(!att.isPlayer && !def.isPlayer) log(`⚔️ The ${att.name} attacked the ${def.name} and ${res.win ? 'won' : 'lost'}.`);
+  if(!att.isPlayer && !def.isPlayer) log(`The ${att.name} attacked the ${def.name} and ${res.win ? 'won' : 'lost'}.`);
   uiDirty = true;
 }
 // who gets hurt or killed is decided at the start, so the animation can act it out
@@ -1725,22 +1725,22 @@ function aiConsiderAttack(p, m){
 }
 function aiAttacksPlayer(att, P){
   const ch = 1 - winChance(att, P);
-  queueEvent({title: `⚔️ The ${att.name} is attacking!`, text: `${fighters(att)} fighters from the ${att.name} are crossing into your territory. You have ${fighters(P)} fighters. Pups stay safe at the den.`,
+  queueEvent({title: `The ${att.name} is attacking!`, text: `${fighters(att)} fighters from the ${att.name} are crossing into your territory. You have ${fighters(P)} fighters. Pups stay safe at the den.`,
     chance: `Your chance to win if you fight: ${pct(ch)}`,
     fact: 'Real packs defend their land fiercely. Defenders fight harder near home, but a much bigger pack usually wins.',
     buttons: [
-      {label: '⚔️ Fight back!', cls: 'danger', act: () => fightWithAnimation(att, P)},
-      {label: '🏃 Retreat', act: () => { const n = transferCells(P, att, 0.15 + rand() * 0.15); log(`🏃 Your pack retreated. The ${att.name} took ${n} areas of your land.`); }}
+      {label: 'Fight back!', cls: 'danger', act: () => fightWithAnimation(att, P)},
+      {label: 'Retreat', act: () => { const n = transferCells(P, att, 0.15 + rand() * 0.15); log(`Your pack retreated. The ${att.name} took ${n} areas of your land.`); }}
     ]});
 }
 function playerAttack(id){
   const P = game.player, q = packs[id]; if(!P || !q || q.dead) return;
   closePanel();
-  queueEvent({title: `⚔️ Attack the ${q.name}?`, text: `Your ${fighters(P)} fighters against their ${fighters(q)}. If you win, you take part of their land, but not always all of it. Wolves on both sides can be hurt or killed.`,
+  queueEvent({title: `Attack the ${q.name}?`, text: `Your ${fighters(P)} fighters against their ${fighters(q)}. If you win, you take part of their land, but not always all of it. Wolves on both sides can be hurt or killed.`,
     chance: `Your chance to win: ${pct(winChance(P, q))}`,
     fact: 'In Yellowstone, fights with other packs are the #1 natural cause of death for wolves. Bigger packs, and packs with older males, usually win.',
     buttons: [
-      {label: '⚔️ Attack!', cls: 'danger', act: () => fightWithAnimation(P, q)},
+      {label: 'Attack!', cls: 'danger', act: () => fightWithAnimation(P, q)},
       {label: 'Not now', act: () => {}}
     ]});
 }
@@ -1756,9 +1756,9 @@ function showBattleResult(r){
   text += `<br><br><b>Your pack:</b> ${myDead.length ? 'lost ' + myDead.join(', ') : 'nobody died'}.`;
   if(myHurt.length) text += ` Hurt: ${myHurt.join(', ')}.`;
   text += `<br><b>${other.name}:</b> ${theirDead ? theirDead + ' wolf' + (theirDead > 1 ? 'ves' : '') + ' died' : 'nobody died'}.`;
-  if(other.dead) text += `<br><br>💥 The ${other.name} broke apart! Its survivors are now lone wolves. Some may come looking for a new pack.`;
-  log(won ? `🏆 You beat the ${other.name}.` : `💔 You lost a fight with the ${other.name}.`);
-  queueEvent({title: won ? '🏆 Victory!' : '💔 Defeat', text, buttons: [{label: 'OK', main: true}]});
+  if(other.dead) text += `<br><br>The ${other.name} broke apart! Its survivors are now lone wolves. Some may come looking for a new pack.`;
+  log(won ? `You beat the ${other.name}.` : `You lost a fight with the ${other.name}.`);
+  queueEvent({title: won ? 'Victory!' : 'Defeat', text, buttons: [{label: 'OK', main: true}]});
 }
 
 // =====================================================================
@@ -1956,18 +1956,18 @@ function checkPlayer(){
 }
 // how strong is the pack you leave behind?
 function legacyRating(n){
-  if(n >= 15) return ['🏆 Legendary', 'Your pack is huge and strong. Wolves will remember your name for years.'];
-  if(n >= 8) return ['🌟 Thriving', 'You leave behind a big, healthy pack that can look after itself.'];
-  if(n >= 4) return ['🐺 Surviving', 'Your pack lives on, but it will have to fight to stay strong.'];
-  if(n >= 1) return ['🥀 Struggling', 'Only a few wolves are left. They may not last long without you.'];
-  return ['🌙 Gone', 'No wolves are left in your pack.'];
+  if(n >= 15) return ['Legendary', 'Your pack is huge and strong. Wolves will remember your name for years.'];
+  if(n >= 8) return ['Thriving', 'You leave behind a big, healthy pack that can look after itself.'];
+  if(n >= 4) return ['Surviving', 'Your pack lives on, but it will have to fight to stay strong.'];
+  if(n >= 1) return ['Struggling', 'Only a few wolves are left. They may not last long without you.'];
+  return ['Gone', 'No wolves are left in your pack.'];
 }
 function endOfLife(P, me){
   const left = P.wolves.filter(w => w.alive), [rank, words] = legacyRating(left.length);
   const led = (game.day / DAYS_PER_YEAR).toFixed(1), oldAge = me && me.cause === 'of old age';
   if(!left.length) for(const c of [...P.cells]) releaseCell(c);
   const how = me ? `<b>${me.name}</b> died ${me.cause || ''} at <b>${ageText(me)}</b> old, after leading the ${P.name} for <b>${led} years</b>.` : `You led the ${P.name} for <b>${led} years</b>.`;
-  queueEvent({title: oldAge ? '🌅 A long, full life' : '🕯️ Your life is over',
+  queueEvent({title: oldAge ? 'A long, full life' : 'Your life is over',
     text: `${how}<br><br><span style="font-size:20px;font-weight:800">${rank}</span><br>${words}<br><br>Wolves left in your pack: <b>${left.length}</b><br>Pups born: ${game.stats.pupsBorn}<br>Biggest pack: ${game.stats.biggest} wolves<br>Fights won: ${game.stats.wins} · lost: ${game.stats.losses}`,
     fact: 'Most wild wolves live only 4 to 5 years, and very few reach 12. The famous Yellowstone wolf 21 led the Druid Peak Pack and lived to about 9.', buttons: [{label: 'Play again', main: true, act: () => { if(!TEST) location.reload(); }}]});
 }
@@ -2100,8 +2100,8 @@ function showCellInfo(c, refresh){
   if(q) h += packBlock(q);
   else h += `<div class="note">No pack owns this land. Gaps between territories are called <b>buffer zones</b>. Packs avoid them to stay out of fights, so prey often hides there.</div>`;
   h += `<h4>Prey here this ${seasonOf(m)}</h4>`;
-  for(const pr of PREY) h += `<div class="preyrow"><span>${PREY_INFO[pr].icon} ${PREY_INFO[pr].label}</span>${miniBar(preyHere(pr, c, m), '#e8a23a')}</div>`;
-  h += `<h4>Land</h4><div class="preyrow"><span>💧 Water</span>${miniBar(cWater[c], '#4a8cc9')}</div><div class="preyrow"><span>🕳️ Den spot</span>${miniBar(cDen[c], '#a0784f')}</div>`;
+  for(const pr of PREY) h += `<div class="preyrow"><span>${PREY_INFO[pr].label}</span>${miniBar(preyHere(pr, c, m), '#e8a23a')}</div>`;
+  h += `<h4>Land</h4><div class="preyrow"><span>Water</span>${miniBar(cWater[c], '#4a8cc9')}</div><div class="preyrow"><span>Den spot</span>${miniBar(cDen[c], '#a0784f')}</div>`;
   $('info').innerHTML = h; $('info').hidden = false;
 }
 function packBlock(q){
@@ -2115,11 +2115,11 @@ function packBlock(q){
     <div class="row"><span>Den sites</span><b>${extraDens(q) + 1}</b></div>`;
   if(!q.isPlayer && P){
     const ratio = fightStrength(q) / (fightStrength(P) || 0.01);
-    const mood = q.anger < 1 ? '😐 Calm' : q.anger < 3 ? '👀 Watchful' : q.anger < 6 ? '😠 Annoyed' : '😡 Angry';
+    const mood = q.anger < 1 ? 'Calm' : q.anger < 3 ? 'Watchful' : q.anger < 6 ? 'Annoyed' : 'Angry';
     s += `<div class="row"><span>Strength vs. yours</span><b>${ratio.toFixed(1)}×</b></div><div class="row"><span>Mood toward you</span><b>${mood}</b></div>`;
     const near = neighborsOf(P, 3 * LIN).some(n => n.pack === q), rest = game.day - P.lastAttack >= ATTACK_REST_DAYS, enough = fighters(P) >= 2;
     const why = !near ? 'Too far away. Their land must be within about 15 km of yours.' : !rest ? `Your pack is resting (${ATTACK_REST_DAYS - (game.day - P.lastAttack)} more days).` : !enough ? 'You need at least 2 fighters.' : '';
-    s += `<button class="attack" ${why ? 'disabled' : ''} onclick="playerAttack(${q.id})">⚔️ Attack · ${pct(winChance(P, q))} chance to win</button>`;
+    s += `<button class="attack" ${why ? 'disabled' : ''} onclick="playerAttack(${q.id})">Attack · ${pct(winChance(P, q))} chance to win</button>`;
     if(why) s += `<div class="small" style="margin-top:6px;color:var(--muted)">${why}</div>`;
   }
   return s + '</div>';
@@ -2156,14 +2156,14 @@ function showHunting(){
   const P = game.player, m = monthOf(), n = huntersOf(P);
   const auto = bestPrey(P, m, n);
   const dangerWord = d => d === 0 ? 'none' : d < 0.02 ? 'low' : d < 0.05 ? 'medium' : 'high';
-  let rows = `<tr class="pick ${P.focus === 'auto' ? 'chosen' : ''}" onclick="setFocus('auto')"><td colspan="5"><b>🧠 Auto</b>: the pack picks the best prey each day (right now: ${PREY_INFO[auto].label})</td></tr>`;
+  let rows = `<tr class="pick ${P.focus === 'auto' ? 'chosen' : ''}" onclick="setFocus('auto')"><td colspan="5"><b>Auto</b>: the pack picks the best prey each day (right now: ${PREY_INFO[auto].label})</td></tr>`;
   for(const pr of PREY){
     const o = huntOdds(P, pr, m, n), I = PREY_INFO[pr];
-    rows += `<tr class="pick ${P.focus === pr ? 'chosen' : ''}" onclick="setFocus('${pr}')"><td>${I.icon} <b>${I.label}</b></td><td style="width:110px">${miniBar(o.enc, '#e8a23a')}</td><td>${pct(o.chance)}</td><td>${Math.round(o.meat)} kg</td><td>${dangerWord(o.danger)}</td></tr>`;
+    rows += `<tr class="pick ${P.focus === pr ? 'chosen' : ''}" onclick="setFocus('${pr}')"><td><b>${I.label}</b></td><td style="width:110px">${miniBar(o.enc, '#e8a23a')}</td><td>${pct(o.chance)}</td><td>${Math.round(o.meat)} kg</td><td>${dangerWord(o.danger)}</td></tr>`;
   }
   const kills = Object.entries(P.kills).map(([k, v]) => `${PREY_INFO[k].label}: ${v}`).join(' · ') || 'none yet';
   const show = P.focus === 'auto' ? auto : P.focus;
-  openPanel(`<h2>🦌 Hunting</h2><p>${n} wolves can hunt right now. Click a row to choose what your pack hunts.</p>
+  openPanel(`<h2>Hunting</h2><p>${n} wolves can hunt right now. Click a row to choose what your pack hunts.</p>
     <table class="list"><tr><th>Prey</th><th>In your land</th><th>Catch chance</th><th>Meat</th><th>Danger</th></tr>${rows}</table>
     <p class="small">Kills so far: ${kills}</p>
     <div class="fact">💡 <b>${PREY_INFO[show].label}:</b> ${PREY_INFO[show].fact}</div>`, true);
@@ -2423,13 +2423,13 @@ function hover(e){
   hoverCell = cellAt(e.clientX, e.clientY);
   let t = '';
   const hw = wolfAt(e.clientX, e.clientY);
-  if(hw) t = hw.p ? `🐺 ${hw.w.name} (${sexSym(hw.w)}, ${ageText(hw.w)}) · ${hw.p.name}` : `🐺 Lone wolf: ${hw.w.name} (${sexSym(hw.w)}, ${ageText(hw.w)})`;
+  if(hw) t = hw.p ? `${hw.w.name} (${sexSym(hw.w)}, ${ageText(hw.w)}) · ${hw.p.name}` : `Lone wolf: ${hw.w.name} (${sexSym(hw.w)}, ${ageText(hw.w)})`;
   else if(hoverCell >= 0 && cLand[hoverCell]){
     const o = owner[hoverCell];
     const denOf = packs.find(p => !p.dead && p.den === hoverCell);
-    if(denOf) t = `🕳️ Den of the ${denOf.name}`;
-    else if(denSites.includes(hoverCell) && !game.choosingDen) t = o >= 0 ? `🕳️ Den site in the ${packs[o].name}'s land` : '🕳️ Empty den site';
-    else if(game.choosingDen) t = denSites.includes(hoverCell) && denFree(hoverCell) ? '🕳️ Free den site' : denForArea(hoverCell) >= 0 ? '✅ Click to make your territory here' : o >= 0 ? `${packs[o].name}'s land` : '❌ No free den site close enough';
+    if(denOf) t = `Den of the ${denOf.name}`;
+    else if(denSites.includes(hoverCell) && !game.choosingDen) t = o >= 0 ? `Den site in the ${packs[o].name}'s land` : 'Empty den site';
+    else if(game.choosingDen) t = denSites.includes(hoverCell) && denFree(hoverCell) ? 'Free den site' : denForArea(hoverCell) >= 0 ? '✅ Click to make your territory here' : o >= 0 ? `${packs[o].name}'s land` : '❌ No free den site close enough';
     else if(o >= 0) t = `${packs[o].name} · ${packs[o].wolves.length} wolves`;
     else t = `Unclaimed · ${terrainName(hoverCell)}`;
   }
@@ -2441,7 +2441,7 @@ function clickMap(e){
   const c = cellAt(e.clientX, e.clientY);
   if(game.choosingDen){
     const den = denForArea(c);
-    if(den < 0){ toast(c >= 0 && cLand[c] && owner[c] < 0 && !nearOther(c, -2, 1) ? 'No free den site nearby. Pick a spot near a 🕳️' : 'Too close to another pack'); return; }
+    if(den < 0){ toast(c >= 0 && cLand[c] && owner[c] < 0 && !nearOther(c, -2, 1) ? 'No free den site nearby. Pick a spot near a den site' : 'Too close to another pack'); return; }
     game.choosingDen = false; $('hint').hidden = true;
     createPlayerPack(den, c); beginGame(); return;
   }
@@ -2479,7 +2479,7 @@ function showMapButtons(){
 }
 function pickMap(i){
   if(i === MAP) return;
-  $('loading').textContent = `🐺 Building ${MAPS[i].name}...`; $('loading').hidden = false;
+  $('loading').textContent = `Building ${MAPS[i].name}...`; $('loading').hidden = false;
   setTimeout(() => { buildWorld(i); showMapButtons(); $('loading').hidden = true; }, 40);
 }
 $('optColor').innerHTML = PLAYER_COLORS.map((c, i) => `<button class="sw ${i === 0 ? 'on' : ''}" data-v="${c}" style="background:${c}"></button>`).join('');
@@ -2487,7 +2487,7 @@ optGroup('optColor', setup, 'color');
 $('goBtn').onclick = () => {
   setup.name = ($('inName').value.trim() || 'Alpha').slice(0, 16);
   $('start').hidden = true; game.choosingDen = true;
-  $('hint').innerHTML = '🗺️ Click where you want your territory.<br><span class="small">It needs a free den site (🕳️) close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
+  $('hint').innerHTML = 'Click where you want your territory.<br><span class="small">It needs a free den site close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
 };
 // SECRET: the hidden paw on the start screen makes you the Druid Peak Pack,
 // the famous Yellowstone pack that ruled Lamar Valley from 1996 to 2010.
@@ -2529,18 +2529,18 @@ function druidStart(name){
     createPlayerPack(den, center, {name: 'Druid Peak Pack', size: DRUID.size, area: DRUID.area, gens: DRUID.gens, parentYears: 5, mateName: setup.sex === 'M' ? '42F' : '21M'});
     beginGame();
   };
-  if(MAP !== 3){ $('loading').textContent = '🐺 Building Yellowstone...'; $('loading').hidden = false; setTimeout(() => { buildWorld(3); showMapButtons(); $('loading').hidden = true; go(); }, 40); }
+  if(MAP !== 3){ $('loading').textContent = 'Building Yellowstone...'; $('loading').hidden = false; setTimeout(() => { buildWorld(3); showMapButtons(); $('loading').hidden = true; go(); }, 40); }
   else go();
 }
 $('druidBtn').onclick = showDruidPick;
 function beginGame(){
   for(const id of ['hud', 'side', 'sideBtn', 'top', 'log']) $(id).hidden = false;
   game.started = true; game.lastSeason = seasonOf();
-  log(`🐺 The ${game.player.name} claimed land near ${features[cFeat[game.player.den]].name}.`);
+  log(`The ${game.player.name} claimed land near ${features[cFeat[game.player.den]].name}.`);
   uiDirty = true;
-  if(game.druid) queueEvent({title: `🐺 Secret unlocked: the Druid Peak Pack`, text: `You are <b>wolf ${setup.name}</b>, leader of the legendary <b>Druid Peak Pack</b>:${game.player.wolves.length} wolves living in Lamar Valley, the best elk country in Yellowstone. Your mate is ${game.player.wolves[1].name}.<br><br>Every pack in the park knows your name. Keep it that way for as long as you live (wolves can live up to ${MAX_AGE_YEARS} years).`,
+  if(game.druid) queueEvent({title: `Secret unlocked: the Druid Peak Pack`, text: `You are <b>wolf ${setup.name}</b>, leader of the legendary <b>Druid Peak Pack</b>:${game.player.wolves.length} wolves living in Lamar Valley, the best elk country in Yellowstone. Your mate is ${game.player.wolves[1].name}.<br><br>Every pack in the park knows your name. Keep it that way for as long as you live (wolves can live up to ${MAX_AGE_YEARS} years).`,
     fact: 'The real Druid Peak Pack lived in Lamar Valley from 1996 to 2010. Around 2000 it grew to 37 wolves, one of the biggest packs ever recorded. Its leaders, wolves 21 and 42, are some of the most famous wolves in the world.', buttons: [{label: "Let's go!", main: true}]});
-  else queueEvent({title: `🐺 Welcome, ${setup.name}`, text: `You lead the <b>${game.player.name}</b>: ${game.player.wolves.length} wolves. It's early spring, and pups will be born in April.<br><br>You are ${ageText(game.player.wolves[0])} old, and wolves can live up to ${MAX_AGE_YEARS}. Keep your pack fed, defend your land, and grow for as long as you live. Other packs are watching.`,
+  else queueEvent({title: `Welcome, ${setup.name}`, text: `You lead the <b>${game.player.name}</b>: ${game.player.wolves.length} wolves. It's early spring, and pups will be born in April.<br><br>You are ${ageText(game.player.wolves[0])} old, and wolves can live up to ${MAX_AGE_YEARS}. Keep your pack fed, defend your land, and grow for as long as you live. Other packs are watching.`,
     fact: 'A real wolf pack is a family: usually a mother and father (the breeding pair) and their pups from the last few years.', buttons: [{label: "Let's go!", main: true}]});
 }
 
