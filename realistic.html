@@ -2626,12 +2626,30 @@ function init(){
 }
 if(TEST) init(); else setTimeout(init, 30);
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  navigator.serviceWorker.register('sw.js');
-  // say so once when the offline copy is ready (installed apps on iPad keep their own copy, so it shows there too)
-  navigator.serviceWorker.ready.then(() => caches.open('wolf-pack-v4')).then(c => c.match('./realistic.html')).then(hit => {
-    if(hit && !localStorage.getItem('offlineReady-v4')){ localStorage.setItem('offlineReady-v4', '1'); setTimeout(() => toast('Saved for offline play ✓'), 2500); }
-  }).catch(() => {});
+// TEMP (2026-11-27): #offStat in the corner shows what the offline save is doing, to debug it on Winston's iPad
+const OFF_CACHE = 'wolf-pack-v4';
+function offStat(msg){
+  let el = document.getElementById('offStat');
+  if(!el){ el = document.createElement('div'); el.id = 'offStat';
+    el.style.cssText = 'position:fixed;right:6px;bottom:6px;z-index:99;font:11px/1.3 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.75);padding:3px 7px;border-radius:6px;pointer-events:none;max-width:70vw';
+    document.body.appendChild(el); }
+  el.textContent = 'offline: ' + msg + (navigator.standalone ? ' [app]' : ' [browser]');
+}
+if(location.protocol.startsWith('http')){
+  if(!('serviceWorker' in navigator)) offStat('NOT SUPPORTED (no service worker)');
+  else if(!('caches' in window)) offStat('NOT SUPPORTED (no cache storage)');
+  else {
+    offStat('starting...');
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const w = reg.installing || reg.waiting;
+      if(w){ offStat('saving... (' + w.state + ')');
+        w.addEventListener('statechange', () => offStat(w.state === 'redundant' ? 'SAVE FAILED (install error)' : 'saving... (' + w.state + ')')); }
+      return navigator.serviceWorker.ready;
+    }).then(() => caches.open(OFF_CACHE)).then(c => c.match('./realistic.html')).then(hit => {
+      offStat(hit ? 'saved ✓ ' + (navigator.serviceWorker.controller ? '(on)' : '(reopen app)') : 'NOT SAVED (cache empty)');
+      if(hit && !localStorage.getItem('offlineReady-v4')){ localStorage.setItem('offlineReady-v4', '1'); setTimeout(() => toast('Saved for offline play ✓'), 2500); }
+    }).catch(err => offStat('ERROR ' + (err && (err.name + ': ' + err.message))));
+  }
 }
 </script>
 </body>
