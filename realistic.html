@@ -2626,7 +2626,13 @@ function init(){
 }
 if(TEST) init(); else setTimeout(init, 30);
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js');
+  // say so once when the offline copy is ready (installed apps on iPad keep their own copy, so it shows there too)
+  navigator.serviceWorker.ready.then(() => caches.open('wolf-pack-v4')).then(c => c.match('./realistic.html')).then(hit => {
+    if(hit && !localStorage.getItem('offlineReady-v4')){ localStorage.setItem('offlineReady-v4', '1'); setTimeout(() => toast('Saved for offline play ✓'), 2500); }
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
