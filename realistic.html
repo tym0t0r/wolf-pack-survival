@@ -159,15 +159,19 @@
   /* HOME SCREEN: the chosen map fills the background (a little blurry), your wolf in the middle */
   #start{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);background:rgba(5,8,12,.28);flex-direction:column;gap:clamp(14px,3vh,28px)}
   body.home #hud{z-index:21}
-  body.home #packName{display:flex;align-items:center;gap:6px}
+  body.home #packName{display:none}
   body.home #wood{pointer-events:auto;cursor:pointer}
-  #homeRing{width:min(300px,40vh,62vw);aspect-ratio:1;border-radius:50%;padding:clamp(8px,1.6vh,14px);background:var(--ring);
+  #homeRing{--d:min(300px,40vh,62vw);width:var(--d);height:var(--d);flex:0 0 auto;box-sizing:border-box;border-radius:50%;padding:clamp(8px,1.6vh,14px);background:var(--ring);
     box-shadow:0 0 0 2px rgba(0,0,0,.75),inset 0 2px 2px var(--hi),inset 0 -4px 6px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.6)}
-  #startWolf{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);
+  #startWolf{width:100%;height:100%;flex:0 0 auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);
     box-shadow:inset 0 0 0 2px rgba(0,0,0,.65),inset 0 8px 16px rgba(0,0,0,.65)}
   #goBtn{width:min(340px,70vw);padding:clamp(12px,2.4vh,20px);border-radius:14px;border:2px solid #8a6514;background:linear-gradient(180deg,#ffd76a,#f2c14e 45%,#d9a12c);color:#2a1d04;
     font-weight:900;font-size:clamp(22px,4vh,32px);letter-spacing:3px;text-transform:uppercase;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 8px 22px rgba(0,0,0,.55)}
   #goBtn:hover{filter:brightness(1.08)}
+  #homeTabs{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+  #homeTabs button{width:60px;height:60px;padding:0 0 0 4px;border-radius:0 14px 14px 0;border-left:none;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center}
+  #homeTabs button:hover{filter:brightness(1.2)}
+  #tabHelp{color:#fff;font-weight:900;font-family:Georgia,"Times New Roman",serif}
   #homeSet{position:absolute;left:20px;bottom:20px;width:56px;height:56px;padding:0;border-radius:50%;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center}
   #homeSet:hover{filter:brightness(1.2)}
   #mapsBtn{position:absolute;right:20px;bottom:20px;width:min(230px,44vw);padding:9px 16px 12px;border-radius:12px;text-align:left}
@@ -235,6 +239,7 @@
     #homeSet{left:10px;bottom:10px;width:46px;height:46px;font-size:23px}
     #mapsBtn{right:10px;bottom:10px;padding:6px 12px 8px}
     #mapsBtn b{font-size:16px}
+    #homeTabs button{width:46px;height:46px;font-size:21px}
     .editGrid{grid-template-columns:1fr}
     .editWolf{width:140px;height:140px}
   }
@@ -305,6 +310,11 @@
 <div id="start" class="back" hidden>
   <div id="homeRing" class="frame-wood"><div id="startWolf"></div></div>
   <button id="goBtn">Play</button>
+  <div id="homeTabs">
+    <button id="tab1" class="panel"></button>
+    <button id="tab2" class="panel"></button>
+    <button id="tabHelp" class="panel" title="How to play">?</button>
+  </div>
   <button id="homeSet" class="panel" title="Settings">⚙️</button>
   <button id="mapsBtn" class="panel"><small>Maps</small><b id="mapName"></b></button>
 </div>
@@ -2079,7 +2089,7 @@ function wolfSVG(fur, eyes){
 function refreshAvatar(){
   const svg = wolfSVG(AV.fur, AV.eyes);
   $('startWolf').innerHTML = svg; $('homeRing').className = 'frame-' + AV.frame;
-  if(!game.started){ $('playerName').textContent = setup.name; $('packName').innerHTML = `<span class="dot" style="background:${setup.color};margin:0"></span> Tap to edit`; }
+  if(!game.started) $('playerName').textContent = setup.name;
   const ew = $('editWolf'); if(ew) ew.innerHTML = svg;
   updateProfile();
 }
@@ -2216,8 +2226,14 @@ function showHunting(){
     <div class="fact">💡 <b>${PREY_INFO[show].label}:</b> ${PREY_INFO[show].fact}</div>`, true);
 }
 function setFocus(pr){ game.player.focus = pr; showHunting(); uiDirty = true; }
-function showHelp(){
-  openPanel(`<h2>❓ How to play</h2>
+function showHelp(){ openPanel(helpHTML()); }
+// the ❓ tab on the home screen: how to play + how to install the app
+function showHomeHelp(){
+  $('panelBack').classList.add('onTop');
+  openPanel(helpHTML() + `<h2 style="margin-top:20px">How to install the app</h2>` + installHTML());
+}
+function helpHTML(){
+  return (`<h2>❓ How to play</h2>
     <p><b>Goal:</b> keep your pack alive and thriving for as long as <i>you</i> live. Wolves can live up to 12 years (most die much sooner). When your wolf dies, the game ends and you see how strong a pack you left behind: Legendary, Thriving, Surviving, or Struggling.</p>
     <p>🦌 <b>Food:</b> your pack hunts by itself every day. Better land (more prey) means more food. Use <b>Hunting</b> to pick the prey.</p>
     <p>🐾 <b>Territory:</b> turn on <b>Mark territory</b>, then click or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and click or drag on your own land (you can't give up your den, or land that would cut your territory in two).</p>
@@ -2319,6 +2335,7 @@ function drawDen(X, Y, r, mine){
 }
 function drawMap(){
   const W = innerWidth, H = innerHeight, s = seasonOf(), zoom = view.s / fitS;
+  const homeBg = document.body.classList.contains('home');   // home screen: just the land, no packs or wolves until you press Play
   if(camGoal){ const k = 0.1; view.s += (camGoal.s - view.s) * k; view.x += (camGoal.x - view.x) * k; view.y += (camGoal.y - view.y) * k;
     if(Math.abs(camGoal.x - view.x) + Math.abs(camGoal.y - view.y) < 1){ camGoal = null; clampView(); } }
   moveDots();
@@ -2328,7 +2345,8 @@ function drawMap(){
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(getSeasonCanvas(s), 0, 0, MAP_W, MAP_H);
   if(terrDirty && performance.now() - lastTerr > 120) renderTerritory();
-  if(game.layer === 'territory') ctx.drawImage(terrCanvas, 0, 0, MAP_W, MAP_H);
+  if(homeBg){}
+  else if(game.layer === 'territory') ctx.drawImage(terrCanvas, 0, 0, MAP_W, MAP_H);
   else { ctx.globalAlpha = 0.3; ctx.drawImage(terrCanvas, 0, 0, MAP_W, MAP_H); ctx.globalAlpha = 1; if(heatDirty) renderHeat(); ctx.drawImage(heatCanvas, 0, 0, MAP_W, MAP_H); }
   if(MAPS[MAP].custom === 'yellowstone') drawParkBoundary();
   // mark-territory mode: show where you can claim
@@ -2361,16 +2379,15 @@ function drawMap(){
       ctx.globalAlpha = game.choosingDen ? (denFree(d) ? 1 : 0.4) : 0.75;
       const [X, Y] = S((d % CW + 0.5) * CELL, (((d / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r * 0.95, d === hd); }
     ctx.globalAlpha = 1; }
-  for(const p of packs){ if(p.dead) continue; const [X, Y] = S((p.den % CW + 0.5) * CELL, (((p.den / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r, p.isPlayer); }
+  if(!homeBg) for(const p of packs){ if(p.dead) continue; const [X, Y] = S((p.den % CW + 0.5) * CELL, (((p.den / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r, p.isPlayer); }
   // every wolf as a dot, then any battles happening
-  drawDots(S, zoom);
-  drawBattles(S, zoom);
+  if(!homeBg){ drawDots(S, zoom); drawBattles(S, zoom); }
   // labels
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   const placed = [];
   const fs = Math.round(clamp(11 * Math.sqrt(zoom), 11, 17));
   for(const p of packs){
-    if(p.dead || !p.cells.length) continue;
+    if(homeBg || p.dead || !p.cells.length) continue;
     const [X, Y] = S(p.label[0], p.label[1]); placed.push([X, Y]);
     const name = p.name.replace(/ Pack$/, '');
     ctx.font = `700 ${fs}px "Segoe UI",sans-serif`;
@@ -2560,6 +2577,7 @@ function pickMap(i){
   setTimeout(() => { buildWorld(i); showMapButtons(); if(document.body.classList.contains('home')) homeView(); $('loading').hidden = true; }, 40);
 }
 $('homeSet').onclick = openHomeSettings;
+$('tabHelp').onclick = showHomeHelp;
 $('goBtn').onclick = () => {
   $('start').hidden = true; leaveHome(); game.choosingDen = true;
   $('hint').innerHTML = 'Click where you want your territory.<br><span class="small">It needs a free den site close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
@@ -2717,15 +2735,19 @@ async function installApp(){
     return;
   }
   $('panelBack').classList.add('onTop');
-  openPanel(isApple
-    ? `<h2>Install Wolf Pack</h2>
-       <p><b>1.</b> Tap the <b>Share</b> button (the square with an arrow pointing up). On iPad it's at the top. On iPhone it's at the bottom.</p>
+  openPanel(`<h2>Install Wolf Pack</h2>` + installHTML());
+}
+function installHTML(){
+  if(isInstalled()) return `<p>You already have it installed. You're playing the app right now!</p>`;
+  if(installPrompt) return `<p>Tap the button to put Wolf Pack on your home screen. It works with no internet too!</p><div class="btns"><button class="main" onclick="installApp()">Install now</button></div>`;
+  if(!location.protocol.startsWith('http')) return `<p>Open the game from its website to install it.</p>`;
+  return isApple
+    ? `<p><b>1.</b> Tap the <b>Share</b> button (the square with an arrow pointing up). On iPad it's at the top. On iPhone it's at the bottom.</p>
        <p><b>2.</b> Scroll down and tap <b>Add to Home Screen</b>.</p>
        <p><b>3.</b> Tap <b>Add</b>, then open Wolf Pack from your home screen. It works with no internet too!</p>`
-    : `<h2>Install Wolf Pack</h2>
-       <p>Open your browser's menu and look for <b>Install</b> or <b>Add to Home Screen</b>.</p>
-       <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`);
-};
+    : `<p>Open your browser's menu and look for <b>Install</b> or <b>Add to Home Screen</b>.</p>
+       <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
+}
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
 const OFF_CACHE = 'wolf-pack-v4';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
