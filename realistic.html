@@ -86,6 +86,7 @@
   .sbtn{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);text-align:left;font-size:14px}
   .sbtn:hover{background:rgba(255,255,255,.13)}
   .sbtn.on{background:#3d6b3a;border-color:#7fc77a}
+  #bUnmark.on{background:#7a2e28;border-color:#d0675c}
   .small{font-size:12px;color:#d5dbe0}
 
   /* ---------- top middle: date + speed ---------- */
@@ -131,6 +132,7 @@
   .back{position:absolute;inset:0;z-index:20;background:rgba(5,8,12,.55);display:flex;align-items:center;justify-content:center}
   .back[hidden]{display:none}
   #panelBack{z-index:15}
+  #panelBack.onTop{z-index:25}
   #bigWord{position:absolute;left:50%;top:36%;z-index:12;font-size:min(13vw,104px);font-weight:900;letter-spacing:8px;pointer-events:none;
     text-shadow:0 4px 22px rgba(0,0,0,.75),0 0 3px #000;animation:bigIn 2s ease-out forwards}
   #bigWord.win{color:var(--gold)} #bigWord.lose{color:#e8564a}
@@ -187,6 +189,9 @@
   .opts button.on{background:var(--gold);color:#222;border-color:var(--gold)}
   .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent!important;padding:0!important}
   .sw.on{border-color:#fff!important;box-shadow:0 0 0 2px #000}
+  #installBtn{width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px solid rgba(196,164,104,.6);background:transparent;color:var(--gold);font-weight:700;font-size:15px}
+  #installBtn:hover{background:rgba(242,193,78,.1)}
+  #installBtn[hidden]{display:none}
   #goBtn{width:100%;margin-top:16px;padding:12px;border-radius:10px;border:none;background:var(--gold);color:#222;font-weight:800;font-size:17px}
   #startWolf{width:200px;height:200px;margin:0 auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);border:6px solid #4a2e17;box-shadow:0 0 0 2px #1a0f06,0 6px 16px rgba(0,0,0,.5)}
   #startWolf svg,#profile svg,.editWolf svg{width:100%;height:100%;display:block}
@@ -242,6 +247,7 @@
   <button class="sbtn" id="bRoster">Pack roster</button>
   <button class="sbtn" id="bHunt">Hunting</button>
   <button class="sbtn" id="bMark">Mark territory</button>
+  <button class="sbtn" id="bUnmark">Unmark territory</button>
   <button class="sbtn" id="bHelp">❓ How to play</button>
 </div>
 
@@ -294,6 +300,7 @@
     <div class="field"><span>Map</span><div class="opts" id="optMap"></div><div class="small" id="mapAbout" style="margin-top:6px;color:#c9d0d6"></div></div>
     <div class="field"><span>Pack color</span><div class="opts" id="optColor"></div></div>
     <button id="goBtn">Choose your territory →</button>
+    <button id="installBtn" hidden>Install as an app</button>
     <button id="druidBtn" aria-label="secret">🐾</button>
   </div>
 </div>
@@ -2013,7 +2020,7 @@ function askRestart(){
     <div class="setRow"><button onclick="openSettings()">Cancel</button><button class="danger" onclick="if(!TEST) location.reload()">Yes, restart</button></div>`);
 }
 function openPanel(html, wide){ const el = $('panel'); el.className = 'panel modal' + (wide ? ' wide' : ''); el.innerHTML = `<button class="close" onclick="closePanel()">✕</button>` + html; $('panelBack').hidden = false; panelOpen = true; }
-function closePanel(){ $('panelBack').hidden = true; panelOpen = false; }
+function closePanel(){ $('panelBack').hidden = true; $('panelBack').classList.remove('onTop'); panelOpen = false; }
 
 function log(msg){
   logLines.unshift(`<div><span class="when">${dateText()}</span>${msg}</div>`);
@@ -2189,7 +2196,7 @@ function showHelp(){
   openPanel(`<h2>❓ How to play</h2>
     <p><b>Goal:</b> keep your pack alive and thriving for as long as <i>you</i> live. Wolves can live up to 12 years (most die much sooner). When your wolf dies, the game ends and you see how strong a pack you left behind: Legendary, Thriving, Surviving, or Struggling.</p>
     <p>🦌 <b>Food:</b> your pack hunts by itself every day. Better land (more prey) means more food. Use <b>Hunting</b> to pick the prey.</p>
-    <p>🐾 <b>Territory:</b> turn on <b>Mark territory</b>, then click or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry.</p>
+    <p>🐾 <b>Territory:</b> turn on <b>Mark territory</b>, then click or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and click or drag on your own land (you can't give up your den, or land that would cut your territory in two).</p>
     <p>🕳️ <b>Den sites:</b> every extra den site inside your land (up to 3) makes your pups safer and your litters a little bigger. Real packs move their pups to another den when danger comes close.</p>
     <p>⚔️ <b>Fights:</b> click another pack's land and press <b>Attack</b>. Watch the battle play out in the red zone on the map! Winning takes some of their land, not always all of it. A red zone somewhere else means two other packs are fighting.</p>
     <p>🐺 <b>Dots:</b> every wolf is a dot in its pack's color. Black dots are lone wolves. Point at a dot to see who it is.</p>
@@ -2302,6 +2309,10 @@ function drawMap(){
     ctx.fillStyle = can ? 'rgba(255,255,255,.35)' : 'rgba(255,80,80,.25)';
     for(const c of frontier(P, true)) ctx.fillRect((c % CW) * CELL + 3, ((c / CW) | 0) * CELL + 3, CELL - 6, CELL - 6);
   }
+  if(game.unmark && game.player){
+    const P = game.player; ctx.fillStyle = 'rgba(255,70,60,.3)';
+    for(const c of P.cells) if(c !== P.den) ctx.fillRect((c % CW) * CELL + 3, ((c / CW) | 0) * CELL + 3, CELL - 6, CELL - 6);
+  }
   if(game.choosingDen && hoverCell >= 0){
     const den = denForArea(hoverCell);
     if(den >= 0){
@@ -2312,7 +2323,7 @@ function drawMap(){
       ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo((den % CW + 0.5) * CELL, (((den / CW) | 0) + 0.5) * CELL); ctx.stroke(); ctx.setLineDash([]);
     }
   }
-  if(hoverCell >= 0 && (game.mark || game.choosingDen)){ ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 / view.s; ctx.strokeRect((hoverCell % CW) * CELL, ((hoverCell / CW) | 0) * CELL, CELL, CELL); }
+  if(hoverCell >= 0 && (game.mark || game.unmark || game.choosingDen)){ ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 / view.s; ctx.strokeRect((hoverCell % CW) * CELL, ((hoverCell / CW) | 0) * CELL, CELL, CELL); }
   ctx.restore();
   const S = (mx, my) => [view.x + mx * view.s, view.y + my * view.s];
   // dens
@@ -2364,7 +2375,7 @@ let drag = null;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('mousedown', e => {
   camGoal = null;
-  drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, paint: game.mark && e.button === 0 && game.started};
+  drag = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, paint: (game.mark || game.unmark) && e.button === 0 && game.started};
   if(drag.paint) tryClaim(e);
 });
 window.addEventListener('mousemove', e => {
@@ -2392,7 +2403,7 @@ cv.addEventListener('touchstart', e => {
   const t = e.touches;
   if(t.length === 1){
     const p = touchPt(t[0]); pinch = null;
-    drag = {x: p.clientX, y: p.clientY, vx: view.x, vy: view.y, moved: false, paint: game.mark && game.started};
+    drag = {x: p.clientX, y: p.clientY, vx: view.x, vy: view.y, moved: false, paint: (game.mark || game.unmark) && game.started};
     if(drag.paint) tryClaim(p);
   } else if(t.length === 2){
     drag = null; const [x, y] = touchMid(t[0], t[1]);
@@ -2464,7 +2475,18 @@ function clickMap(e){
   if(!game.started) return;
   if(c >= 0 && cLand[c]) showCellInfo(c);
 }
+let unmarkMsgT = 0;
+function tryUnclaim(e){
+  const P = game.player; if(!P) return;
+  const c = cellAt(e.clientX, e.clientY); if(c < 0 || owner[c] !== P.id) return;
+  const say = m => { if(performance.now() - unmarkMsgT > 1500){ unmarkMsgT = performance.now(); toast(m); } };
+  if(c === P.den){ say("You can't give up your den"); return; }
+  releaseCell(c);
+  if(landSteps(P).size < P.cells.length){ claimCell(P, c); say('That would cut your territory in two'); return; }
+  uiDirty = true;
+}
 function tryClaim(e){
+  if(game.unmark) return tryUnclaim(e);
   const P = game.player; if(!P) return;
   const c = cellAt(e.clientX, e.clientY); if(c < 0 || !cLand[c] || owner[c] !== -1) return;
   const x = c % CW, y = (c / CW) | 0;
@@ -2481,8 +2503,16 @@ document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpe
 $('bRoster').onclick = showRoster;
 $('bHunt').onclick = showHunting;
 $('bHelp').onclick = showHelp;
-$('bMark').onclick = () => { game.mark = !game.mark; $('bMark').classList.toggle('on', game.mark); cv.classList.toggle('marking', game.mark);
-  if(game.mark) toast('Click or drag on empty land next to yours'); };
+// Mark and Unmark: only one can be on at a time
+function setMarkMode(m){
+  game.mark = m === 'mark'; game.unmark = m === 'unmark';
+  $('bMark').classList.toggle('on', game.mark); $('bUnmark').classList.toggle('on', game.unmark);
+  cv.classList.toggle('marking', game.mark || game.unmark);
+  if(game.mark) toast('Click or drag on empty land next to yours');
+  if(game.unmark) toast('Click or drag on your land to give it up');
+}
+$('bMark').onclick = () => setMarkMode(game.mark ? null : 'mark');
+$('bUnmark').onclick = () => setMarkMode(game.unmark ? null : 'unmark');
 
 // ---- start screen ----
 function optGroup(id, obj, key){ document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { obj[key] = b.dataset.v; document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); if(obj === AV || key === 'sex'){ setup.coat = FUR_TO_COAT[AV.fur]; refreshAvatar(); } }); }
@@ -2642,6 +2672,31 @@ function init(){
   requestAnimationFrame(loop);
 }
 if(TEST) init(); else setTimeout(init, 30);
+// INSTALL BUTTON: puts the game on the home screen like a normal app.
+// Chrome, Edge, and Android can install with one tap. iPhones and iPads can't, so we show the steps instead.
+let installPrompt = null;
+const isInstalled = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+if(location.protocol.startsWith('http') && !isInstalled()) $('installBtn').hidden = false;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+$('installBtn').onclick = async () => {
+  if(installPrompt){
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice; installPrompt = null;
+    if(choice.outcome === 'accepted') $('installBtn').hidden = true;
+    return;
+  }
+  $('panelBack').classList.add('onTop');
+  openPanel(isApple
+    ? `<h2>Install Wolf Pack</h2>
+       <p><b>1.</b> Tap the <b>Share</b> button (the square with an arrow pointing up). On iPad it's at the top. On iPhone it's at the bottom.</p>
+       <p><b>2.</b> Scroll down and tap <b>Add to Home Screen</b>.</p>
+       <p><b>3.</b> Tap <b>Add</b>, then open Wolf Pack from your home screen. It works with no internet too!</p>`
+    : `<h2>Install Wolf Pack</h2>
+       <p>Open your browser's menu and look for <b>Install</b> or <b>Add to Home Screen</b>.</p>
+       <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`);
+};
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
 const OFF_CACHE = 'wolf-pack-v4';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
