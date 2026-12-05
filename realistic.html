@@ -463,6 +463,26 @@ const MAPS = [
 ];
 MAPS.push({name: 'Yellowstone', seed: 1872, custom: 'yellowstone', km: 2, denSpacing: 5.5, rivals: 10, bg: '#26301f', fightRate: 0.55, preyMult: {caribou: 0, moose: 0.5, elk: 1.3, bison: 1.4},
   about: 'The real Yellowstone National Park: Yellowstone Lake, Lamar and Hayden valleys, the Grand Canyon of the Yellowstone, geyser basins, and the Absaroka and Gallatin ranges.'});
+
+// ---- five more maps (2026-12-05): not islands, the land runs off the edges of the map ----
+const BIG = {ex: 5, ey: 5, round: 2};
+MAPS.push(
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Cedar Coast', about: 'Rainy forest running down to a rocky ocean coast in the west, with snowy mountains along the east. Lots of deer and elk.', preyMult: {elk: 1.2, deer: 1.4, moose: 0.5, caribou: 0, bison: 0}, seed: 311, land: 0.2, rough: 0.6, slope: [0.35, 0], seaW: 0.2, coastRough: 0.55, fjordX: 0.45,
+   capes: [[0.09, 0.3, 0.03, 0.05, 0.35], [0.07, 0.72, 0.04, 0.03, 0.3], [0.13, 0.52, 0.02, 0.02, 0.25]],
+   coastX: 0.32, ridge: {x: 0.9, tilt: 0.12, width: 0.08}, bays: [[0.22, 0.42, 0.08, 0.02, 0.4]], lakeMin: 0.03,
+   tempBase: 0.34, tempGrad: 0.28, moistAdd: 0.22, moistNoise: 0.3, wetSpots: [[0.62, 0.55, 0.12, -0.5]]},
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'High Divide', about: 'A big snowy mountain range with alpine lakes and canyons, forest valleys, and a grassy basin. The toughest winters.', preyMult: {elk: 1.3, deer: 1, moose: 0.8, caribou: 0.2, bison: 0.3}, seed: 312, land: 0.1, rough: 0.5, slope: [0, 0.3], ridge: {x: 0.45, tilt: 0.15, width: 0.12}, coastX: 0.2,
+   extraRidges: [[0.78, 0.07, -0.1, 0.4], [0.22, 0.05, 0.2, 0.3]], lakeMin: 0.035, lakes: {n: 2, x: 0.3, w: 0.4, y: 0.2, h: 0.6},
+   tempBase: 0.55, tempGrad: 0.2, moistNoise: 0.25},
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Sagebrush Plains', about: 'Wide open grassland cut by canyons, with rivers lined with trees and a patch of wooded hills. Home of the bison.', preyMult: {bison: 1.4, deer: 1.2, elk: 0.8, moose: 0, caribou: 0}, seed: 313, land: 0.16, rough: 0.3, plateau: [0.6, 0.65, 0.22, 0.16],
+   extraRidges: [[0.08, 0.05, 0.1, 0.25]], hills: [[0.33, 0.35, 0.07, 0.3]], wetSpots: [[0.33, 0.35, 0.09, 0.55]], lakeMin: 0.04,
+   tempBase: 0.5, tempGrad: 0.2, moistAdd: -0.3, moistNoise: 0.2},
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Barren Grounds', tundraDen: 0.7, caribouWinter: 0.9, about: 'Cold, treeless tundra full of ponds, with islands off the north coast and spruce forest in the south. Follow the caribou.', preyMult: {caribou: 1.8, moose: 0.6, elk: 0, bison: 0, deer: 0}, seed: 314, land: 0.17, rough: 0.4, slope: [0, 0.3], seaN: 0.14, coastRough: 0.5,
+   capes: [[0.3, 0.06, 0.04, 0.025, 0.3], [0.7, 0.08, 0.05, 0.02, 0.3]], hills: [[0.7, 0.6, 0.08, 0.35], [0.25, 0.72, 0.06, 0.25]],
+   lakes: {n: 30, x: 0.05, w: 0.9, y: 0.25, h: 0.7}, pondR: 0.35, lakeMin: 0.01, tempBase: -0.1, tempGrad: 0.45, moistNoise: 0.2},
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Boreal Forest', about: 'Endless spruce forest with lakes everywhere, open bogs, and bare hilltops. Moose country.', preyMult: {moose: 1.4, caribou: 0.8, deer: 0.6, elk: 0.3, bison: 0.3}, seed: 315, land: 0.2, rough: 0.38, slope: [0.1, 0.1], shield: [0.5, 0.5, 0.45, 0.45],
+   lakes: {n: 18, x: 0.05, w: 0.9, y: 0.05, h: 0.9}, pondR: 0.8, bigLakes: [[0.4, 0.4, 0.03, 0.14]], lakeMin: 0.01,
+   hills: [[0.2, 0.2, 0.08, 0.35]], wetSpots: [[0.65, 0.78, 0.1, -0.45]], tempBase: 0.24, tempGrad: 0.35, moistNoise: 0.25});
 let MAP = 0;
 let pxB, pxS, pxN, pxD; // per-pixel terrain info for painting
 
@@ -654,7 +674,7 @@ function genTerrain(){
   const M = MAPS[MAP], bowls = [];
   if(M.custom === 'yellowstone') ysHeights(h, moist, temp, plat);
   else {
-  for(let k = 0; k < M.lakes.n; k++) bowls.push({x: M.lakes.x + wr() * M.lakes.w, y: M.lakes.y + wr() * M.lakes.h, r: 0.018 + wr() * 0.024, d: 0.12 + wr() * 0.07});
+  for(let k = 0; k < M.lakes.n; k++) bowls.push({x: M.lakes.x + wr() * M.lakes.w, y: M.lakes.y + wr() * M.lakes.h, r: (0.018 + wr() * 0.024) * (M.pondR || 1), d: 0.12 + wr() * 0.07});
   for(const [bx, by, br, bdp] of M.bigLakes) bowls.push({x: bx + wr() * 0.04, y: by + wr() * 0.04, r: br, d: bdp});
 
   for(let ty = 0; ty < TH; ty++) for(let tx = 0; tx < TW; tx++){
@@ -685,6 +705,11 @@ function genTerrain(){
     e += sh * (fbm(nShield, nx * 24, ny * 24, 2) - 0.5) * 0.14;
     for(const b of bowls){ const q = ((nx - b.x) ** 2 + (ny - b.y) ** 2) / (b.r * b.r); if(q < 9) e -= b.d * Math.exp(-0.5 * q); }
     e += (fbm(nDet, nx * 16, ny * 16, 3) - 0.5) * 0.05;
+    for(const [ex2, ew, et, eh] of (M.extraRidges || [])){ const q = (nx - ex2 - (ny - 0.5) * et - (fbm(nWig, ny * 3, 7.1 + ex2, 3) - 0.5) * 0.12) / ew; e += Math.exp(-0.5 * q * q) * (0.1 + eh * rg * rg); }
+    for(const [hx, hy, hr, hh] of (M.hills || [])) e += hh * Math.exp(-0.5 * (((nx - hx) / hr) ** 2 + ((ny - hy) / hr) ** 2)) * (0.6 + 0.4 * rg);
+    if(M.slope) e += (nx - 0.5) * M.slope[0] + (ny - 0.5) * M.slope[1];
+    if(M.seaW){ const edgeX = M.seaW + (fbm(nShape, ny * 4, 7.7, 4) - 0.5) * 0.14; e -= 0.6 / (1 + Math.exp(-(edgeX - nx) / 0.02)); }
+    if(M.seaN){ const edgeY = M.seaN + (fbm(nShape, nx * 4, 3.3, 4) - 0.5) * 0.12; e -= 0.6 / (1 + Math.exp(-(edgeY - ny) / 0.02)); }
     // ragged shorelines: extra bumps only right at the coast make coves, points, and little islands
     if(M.coastRough){
       const near = Math.exp(-((e / 0.14) ** 2)), west = M.fjordX ? 1 + 1.6 * clamp((M.fjordX - nx) / M.fjordX, 0, 1) : 1;
@@ -703,9 +728,11 @@ function genTerrain(){
     const shadow = clamp((nx - ridgeX) / 0.06, 0, 1) * clamp(1 - (nx - ridgeX - 0.08) / 0.34, 0, 1) * clamp((ny - 0.36) / 0.2, 0, 1);
     m -= shadow * 0.4;
     m += clamp((nx - 0.62) / 0.2, 0, 1) * 0.12;
-    moist[i] = m;
+    if(M.moistNoise) m += (fbm(nMoist, nx * 9 + 3, ny * 9 + 5, 3) - 0.5) * M.moistNoise * 2;
+    for(const [wx, wy, wrr, wa] of (M.wetSpots || [])) m += wa * Math.exp(-0.5 * (((nx - wx) / wrr) ** 2 + ((ny - wy) / wrr) ** 2));
+    moist[i] = m + (M.moistAdd || 0);
     // cold in the north and up high
-    temp[i] = ny * 1.05 - Math.max(0, e) * 0.6 + (fbm(nMoist, nx * 5 + 9, ny * 5, 2) - 0.5) * 0.1;
+    temp[i] = (M.tempBase !== undefined ? M.tempBase + ny * M.tempGrad : ny * 1.05) - Math.max(0, e) * 0.6 + (fbm(nMoist, nx * 5 + 9, ny * 5, 2) - 0.5) * 0.1;
   }
   }
 
@@ -733,7 +760,7 @@ function genTerrain(){
   const biome = new Uint8Array(N);
   for(let i = 0; i < N; i++){
     if(filled[i] <= 0 && h[i] <= 0){ biome[i] = OCEAN; continue; }
-    if(filled[i] - h[i] > 0.006 && (!ysOnly || ysLakeMask[i])){ biome[i] = LAKE; continue; }
+    if(filled[i] - h[i] > (M.lakeMin || 0.006) && (!ysOnly || ysLakeMask[i])){ biome[i] = LAKE; continue; }
     biome[i] = landBiome(h[i], temp[i], moist[i]);
   }
   // remove tiny puddle-lakes
@@ -1033,7 +1060,7 @@ function buildCells(){
     cHab.small[c] = clamp(0.45 * cWater[c] + 0.3 * (fF + fB) + 0.2 * fG, 0, 1);
     for(const p of ['elk','bison','deer','moose','caribou']) cHab[p][c] = clamp(cHab[p][c] * (0.7 + 0.3 * cWater[c]), 0, 1);
     // good dens: dug into forest or hillsides, close to water, not on bare rock
-    cDen[c] = clamp((fF + fB) * 0.9 + fA * 0.5 + fG * 0.45 - fR * 1.2 - fT * 0.3, 0, 1) * (0.3 + 0.7 * cWater[c]) * (cH[c] < 0.6 ? 1 : 0.3);
+    cDen[c] = clamp((fF + fB) * 0.9 + fA * 0.5 + fG * 0.45 - fR * 1.2 + fT * (MAPS[MAP].tundraDen || -0.3), 0, 1) * (0.3 + 0.7 * cWater[c]) * (cH[c] < 0.6 ? 1 : 0.3);
   }
   // nearest named place for each area
   for(let c = 0; c < NC; c++){ const x = (c % CW + 0.5) * CELL, y = (((c / CW) | 0) + 0.5) * CELL; let best = -1, bd = 1e12;
@@ -1080,7 +1107,7 @@ function preyMult(pr, c, m){
   const summer = m >= 5 && m <= 7, winter = m === 11 || m <= 2;
   if(pr === 'elk'){ if(summer) return cHigh[c] ? 1.5 : 0.6; if(winter) return cHigh[c] ? 0.25 : 1.35; }
   if(pr === 'bison' && winter) return cHigh[c] ? 0.3 : 1.15;
-  if(pr === 'caribou'){ if(summer) return cTundra[c] ? 1.3 : 0.35; if(winter) return cTundra[c] ? 0.4 : 1.4; }
+  if(pr === 'caribou'){ if(summer) return cTundra[c] ? 1.3 : 0.35; if(winter) return cTundra[c] ? (MAPS[MAP].caribouWinter || 0.4) : 1.4; }   // Barren Grounds: some herds stay out on the tundra all winter
   if(pr === 'small' && winter) return 0.5;
   return 1;
 }
