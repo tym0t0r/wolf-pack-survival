@@ -13,6 +13,7 @@ self.addEventListener('activate', e => {
 });
 
 // Online: get the newest file (and save it). Offline: use the saved copy.
+// Opening the game always asks the website for the newest version (no-cache), so updates show right away.
 // Opening a page with no internet always gets the saved game, whatever address the iPad uses.
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -20,7 +21,7 @@ self.addEventListener('fetch', e => {
   const nav = req.mode === 'navigate';
   e.respondWith((async () => {
     try{
-      const res = await withTimeout(fetch(req), nav ? 4000 : 8000);
+      const res = await withTimeout(fetch(nav ? new Request(req.url, {cache: 'no-cache', credentials: 'same-origin'}) : req), nav ? 4000 : 8000);
       if(res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }catch(err){
