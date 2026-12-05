@@ -172,18 +172,26 @@
   #homeTabs button{width:88px;height:88px;padding:0 0 0 4px;border-radius:0 18px 18px 0;border-left:none;font-size:40px;line-height:1;display:flex;align-items:center;justify-content:center}
   #homeTabs button:hover{filter:brightness(1.2)}
   #tabHelp{color:#fff;font-weight:900;font-family:Georgia,"Times New Roman",serif}
-  #homeTabs .tabWord{font:800 13px/1.15 "Segoe UI",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#e8dcc0}
+  #homeTabs svg{width:64%;height:64%;display:block}
   .recGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
   .recGrid div{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
   .recGrid small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
   .recGrid b{display:block;font-size:24px;margin-top:3px;color:var(--gold)}
   .recGrid span{font-size:12px;color:#c9d0d6}
   #factsScreen{z-index:22;background:rgba(5,8,12,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);flex-direction:column;padding:20px;gap:16px}
-  .factCard{width:min(620px,100%);min-height:min(300px,50vh);padding:26px 30px;border-radius:16px;display:flex;flex-direction:column;justify-content:center}
-  .factCard small{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-  .factCard h2{margin:6px 0 12px;font-size:clamp(24px,4vh,32px);color:var(--gold)}
-  .factCard p{margin:0;font-size:clamp(16px,2.4vh,20px);line-height:1.55}
-  .factNav{display:flex;align-items:center;gap:14px;width:min(620px,100%)}
+  .factCard{width:min(1100px,100%);height:min(700px,calc(100% - 130px));padding:28px 34px;border-radius:18px;display:grid;grid-template-columns:250px 1fr;gap:30px;overflow:auto}
+  .factSide{display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--line);padding-right:26px}
+  .factSide small{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+  .factChapter{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#c9d0d6}
+  .factBig{margin-top:auto;margin-bottom:auto;padding:18px 16px;border-radius:14px;background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.35);text-align:center}
+  .factBig b{display:block;font-size:clamp(34px,6vh,54px);line-height:1.05;color:var(--gold)}
+  .factBig span{display:block;margin-top:6px;font-size:14px;color:#f5e2b0;line-height:1.35}
+  .factMain h2{margin:0 0 12px;font-size:clamp(26px,4.4vh,38px);color:var(--gold)}
+  .factMain p{margin:0 0 14px;font-size:clamp(16px,2.5vh,20px);line-height:1.55}
+  .factMain h3{margin:16px 0 8px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+  .factMain ul{margin:0;padding-left:22px}
+  .factMain li{margin:0 0 9px;font-size:clamp(15px,2.2vh,18px);line-height:1.5}
+  .factNav{display:flex;align-items:center;gap:14px;width:min(1100px,100%)}
   .factNav button{padding:12px 20px;border-radius:12px;font-weight:800;font-size:17px}
   .factNav button:disabled{opacity:.35;cursor:default}
   #factDots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
@@ -258,9 +266,11 @@
     #mapsBtn{right:10px;bottom:10px;padding:8px 14px 10px}
     #mapsBtn b{font-size:20px}
     #homeTabs{gap:22px}
+    .factCard{grid-template-columns:1fr;height:calc(100% - 120px);padding:20px 20px;gap:14px}
+    .factSide{border-right:none;border-bottom:1px solid var(--line);padding:0 0 14px}
+    .factBig{margin:0;padding:10px}
     @media (min-height:501px){ #homeTabs{top:40%} }
     #homeTabs button{width:66px;height:66px;font-size:30px}
-    #homeTabs .tabWord{font-size:11px}
     .editGrid{grid-template-columns:1fr}
     .editWolf{width:140px;height:140px}
   }
@@ -298,7 +308,7 @@
   <button class="sbtn" id="bHunt">Hunting</button>
   <button class="sbtn" id="bMark">Mark territory</button>
   <button class="sbtn" id="bUnmark">Unmark territory</button>
-  <button class="sbtn" id="bHelp">❓ How to play</button>
+  <button class="sbtn" id="bHelp">How to play</button>
 </div>
 
 <div id="top" class="panel" hidden>
@@ -333,15 +343,18 @@
   <div id="homeRing" class="frame-wood"><div id="startWolf"></div></div>
   <button id="goBtn">Play</button>
   <div id="homeTabs">
-    <button id="tabRecords" class="panel" title="Pack records"><span class="tabWord">Pack<br>records</span></button>
-    <button id="tabFacts" class="panel" title="Wolf facts"><span class="tabWord">Wolf<br>facts</span></button>
+    <button id="tabRecords" class="panel" title="Pack records" aria-label="Pack records"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11H9v3c0 4 3 7 7 7M34 11h5v3c0 4-3 7-7 7" fill="none" stroke="#c9922a" stroke-width="3"/><polygon points="14,8 24,8 24,28 17,24 14,16" fill="#d9a12c"/><polygon points="24,8 34,8 34,16 31,24 24,28" fill="#ffd76a"/><polygon points="14,8 34,8 33,10.5 15,10.5" fill="#fff3c4"/><polygon points="21,27 27,27 26,34 22,34" fill="#b9842a"/><polygon points="13,40 14,34 24,34 24,40" fill="#c9922a"/><polygon points="24,34 34,34 35,40 24,40" fill="#f2c14e"/></svg></button>
+    <button id="tabFacts" class="panel" title="Wolf facts" aria-label="Wolf facts"><svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="4,13 24,16 44,13 44,40 24,43 4,40" fill="#6e4422"/><polygon points="24,15 7,11 7,37 24,40" fill="#e6dcc4"/><polygon points="24,15 41,11 41,37 24,40" fill="#fffaf0"/><polygon points="24,15 7,11 7,20" fill="#fff" opacity=".35"/><path d="M11 18l9 1.5M11 23l9 1.5M11 28l9 1.5M28 19.5l9-1.5M28 24.5l9-1.5M28 29.5l9-1.5" stroke="#b9a888" stroke-width="1.4"/><polygon points="22,15 26,15 26,41 22,41" fill="#c9922a" opacity=".55"/></svg></button>
     <button id="tabHelp" class="panel" title="How to play">?</button>
   </div>
   <button id="homeSet" class="panel" title="Settings">⚙️</button>
   <button id="mapsBtn" class="panel"><small>Maps</small><b id="mapName"></b></button>
 </div>
 <div id="factsScreen" class="back" hidden>
-  <div class="factCard panel"><small id="factNum"></small><h2 id="factTitle"></h2><p id="factText"></p></div>
+  <div class="factCard panel" id="factCard">
+    <div class="factSide"><small id="factNum"></small><div class="factChapter" id="factChapter"></div><div class="factBig"><b id="factBig"></b><span id="factBigLabel"></span></div></div>
+    <div class="factMain"><h2 id="factTitle"></h2><p id="factText"></p><h3>More facts</h3><ul id="factMore"></ul></div>
+  </div>
   <div class="factNav"><button id="factPrev" class="panel">‹ Back</button><div id="factDots"></div><button id="factNext" class="panel">Next ›</button></div>
   <button id="factsDone" class="panel">Done</button>
 </div>
@@ -2101,29 +2114,145 @@ function showRecords(){
       ${r.history.map(h => `<tr><td>${h.name}</td><td>${h.pack}</td><td>${h.map}</td><td>${h.years}</td><td>${h.rank}</td></tr>`).join('')}</table>` : ''}`, true);
 }
 // ---- WOLF FACTS: a little book about real wolves, one page at a time ----
+// WOLF FACTS: the pages of the wolf book. ch = chapter, big = the big number on the left
 const WOLF_FACTS = [
-  ['A pack is a family', 'Most wolf packs are one family: a mother and father and their pups from the last few years. Yellowstone packs usually have about 10 wolves, but a few have grown to more than 30.'],
-  ['Howls carry for miles', 'Wolves howl to find each other and to warn other packs to stay away. On a quiet night a howl can be heard about 6 miles (10 km) away in a forest, and even farther across open land.'],
-  ['One giant meal', 'A hungry wolf can eat up to about 20 pounds (9 kg) of meat at once. After a big meal it may go several days without eating again.'],
-  ['Most hunts fail', 'Hunting elk and moose is hard and dangerous. Wolves fail most of their hunts, and one kick from an elk or moose can break a wolf\'s ribs or jaw.'],
-  ['Built to travel', 'Wolves can sprint about 35 miles per hour (56 km/h) for a short burst. Most of the time they trot, and they can cover 30 miles (50 km) or more in a single day.'],
-  ['Tiny pups', 'Pups are born in a den in spring, usually 4 to 6 at a time. They are born blind and deaf and weigh about 1 pound (half a kilogram). Their eyes open when they are about 2 weeks old.'],
-  ['Everyone helps', 'The whole pack helps raise the pups. Older brothers and sisters babysit, and wolves carry meat home in their stomachs and bring it back up for the pups to eat.'],
-  ['Gone, then back', 'People wiped out the wolves in Yellowstone by the 1920s. In 1995 and 1996, 31 gray wolves from Canada were set free in the park, and wolves have lived there ever since.'],
-  ['Changing the land', 'With wolves back, Yellowstone\'s elk started moving around more. Scientists are still studying how much this helped willows, aspen trees, and beavers come back in some places.'],
-  ['Not always gray', 'Gray wolves can be gray, black, white, or tan. About half of the wolves in Yellowstone are black. The gene for black fur came from dogs long ago.'],
-  ['Keep out!', 'Packs mark the edges of their land with scent and howls so other packs know it is taken. Fights with other packs are one of the most common ways wild wolves die.'],
-  ['Leaving home', 'Most young wolves leave their family when they are 1 to 3 years old to find a mate and start a pack of their own. A wolf named OR-7 walked more than 1,000 miles (1,600 km) from Oregon into California.'],
-  ['A super nose', 'A wolf\'s sense of smell is far stronger than ours. When the wind blows the right way, a wolf can smell prey more than a mile (1.6 km) away.'],
-  ['42 teeth', 'Wolves have 42 teeth. The long canine teeth grab and hold, and special back teeth called carnassials slice meat like scissors.'],
-  ['Big feet', 'A wolf\'s footprint can be 4 to 5 inches (10 to 13 cm) long. Big, wide paws work like snowshoes, so wolves can walk on deep snow.'],
-  ['Short, wild lives', 'Most wild wolves live only 4 to 5 years, and few reach 10. Wolf 21, the famous leader of the Druid Peak Pack, lived to about 9.']];
+  {ch: 'Pack life', title: 'A pack is a family', big: '~10', bigLabel: 'wolves in a typical Yellowstone pack',
+    text: 'Most wolf packs are one family: a mother and father (the breeding pair) and their pups from the last one to three years. Sometimes a pack adopts a wolf from outside the family.',
+    more: ['The parents usually lead. They decide where the pack travels and when it hunts.',
+      'The old idea of a fierce "alpha" fighting its way to the top came from studies of unrelated wolves kept together in zoos. In the wild, the leaders are usually just the mom and dad.',
+      'The biggest Yellowstone pack ever, the Druid Peak Pack, had 37 wolves in 2001.',
+      'Packs with more adult wolves usually win fights against smaller packs.']},
+  {ch: 'Pack life', title: 'Talking with their bodies', big: 'Tail up', bigLabel: 'means a wolf feels confident',
+    text: 'Wolves say a lot without making a sound. A confident wolf stands tall with its ears and tail up. A wolf showing respect crouches low, tucks its tail, and licks the leader\'s face.',
+    more: ['A "play bow" (front legs down, back end up) is an invitation to play.',
+      'Raised fur along the back and bared teeth are a warning to back off.',
+      'Pups and young wolves play-fight all the time. It builds the skills they will need for hunting and for defending their land.',
+      'Pack members greet each other with wagging tails, nose touches, and lots of excitement, especially after time apart.']},
+  {ch: 'Pack life', title: 'Howling', big: '6 miles', bigLabel: '(10 km): how far a howl can carry in a forest',
+    text: 'Wolves howl to bring the pack together, to find a wolf that got separated, and to tell other packs that this land is taken. Across open land, a howl can carry even farther.',
+    more: ['Every wolf has its own voice. Scientists can tell individual wolves apart by their howls.',
+      'When a pack howls together, each wolf uses a different pitch, which can make the pack sound bigger than it really is.',
+      'Wolves also bark, growl, whimper, and whine. A bark is usually an alarm.',
+      'Wolves howl most in winter, during the mating season.']},
+  {ch: 'Pack life', title: 'Scent and borders', big: 'Keep out', bigLabel: 'is the message of a scent mark',
+    text: 'Packs mark the edges of their land with urine, droppings, and scratches in the ground. These scent marks tell every passing wolf who lives there and how recently they walked by.',
+    more: ['Like dogs, the leaders raise a leg to mark.',
+      'Wolves leave more scent marks along their borders than in the middle of their land.',
+      'Between two territories there is often a "buffer zone" where wolves rarely go. Deer and elk can be safer there.',
+      'Fights with other packs are one of the most common ways wild wolves die, so respecting borders matters.']},
+  {ch: 'Pack life', title: 'Territory', big: '1,000+', bigLabel: 'square miles: the size of some Arctic territories',
+    text: 'A pack\'s territory is the land it lives on and defends. Where prey is plentiful a territory can be under 50 square miles, but where food is scarce, like the far north, it can be over 1,000.',
+    more: ['Less food means a pack needs more land.',
+      'Wolves patrol their land, often traveling along its edges.',
+      'Territories can change when packs grow, shrink, or fight over land.',
+      'The den is usually near the middle of the territory, where it is safest.']},
+  {ch: 'Hunting and food', title: 'Most hunts fail', big: 'Most', bigLabel: 'hunts end without a catch',
+    text: 'Hunting big animals is hard and dangerous. Wolves chase herds to test them, watching for an animal that is young, old, sick, or hurt. Most chases end with nothing.',
+    more: ['In Yellowstone, elk are the main prey, especially in winter. Wolves also hunt bison, deer, and moose.',
+      'One kick from an elk or moose can break a wolf\'s ribs or jaw. Many old wolves carry healed injuries.',
+      'Working together, a pack can bring down an animal many times bigger than a single wolf.',
+      'Ravens follow wolves to share their kills, and some people call them "wolf birds."']},
+  {ch: 'Hunting and food', title: 'Feast or famine', big: '20 lb', bigLabel: '(9 kg) of meat in one meal',
+    text: 'Wolves can go days without eating, then eat a huge amount at once. A hungry wolf can swallow about 20 pounds of meat in a single meal.',
+    more: ['Wolves may go a week or more between big meals.',
+      'They eat almost everything: meat, organs, and even some bone and hair.',
+      'Wolf kills feed lots of other animals too: ravens, eagles, magpies, coyotes, and bears all eat the leftovers, especially in winter.',
+      'In summer, wolves also catch smaller animals like beavers and ground squirrels. Some coastal wolves even catch salmon.']},
+  {ch: 'Bodies and senses', title: 'Built to travel', big: '35 mph', bigLabel: '(56 km/h) in a short sprint',
+    text: 'Wolves can sprint fast for a short time, but their real power is endurance. They trot at about 5 miles per hour for hours and can cover 30 miles or more in one day.',
+    more: ['Long legs and a narrow chest help wolves move through deep snow.',
+      'Big, wide paws spread out like snowshoes.',
+      'Wolves often walk in single file in deep snow, stepping in the leader\'s tracks to save energy.',
+      'A wolf\'s footprint can be 4 to 5 inches (10 to 13 cm) long.']},
+  {ch: 'Bodies and senses', title: 'A super nose', big: '1 mile+', bigLabel: '(1.6 km): how far away a wolf can smell prey',
+    text: 'A wolf\'s sense of smell is far stronger than ours. When the wind blows the right way, wolves can smell prey more than a mile away, and they use smell to read the scent marks of other packs.',
+    more: ['Wolves can hear howls from miles away and pick up high sounds people cannot hear.',
+      'Their eyes are very good at spotting movement and seeing in dim light.',
+      'A shiny layer at the back of the eye makes wolf eyes glow in a flashlight or headlights.',
+      'Pups are born with blue eyes that usually turn gold or amber as they grow.']},
+  {ch: 'Bodies and senses', title: 'Teeth, size, and fur', big: '42', bigLabel: 'teeth in a wolf\'s mouth',
+    text: 'Long canine teeth grab and hold prey, and special back teeth called carnassials slice meat like scissors. Strong jaws can crack big bones to get the marrow inside.',
+    more: ['An adult gray wolf weighs around 100 pounds (45 kg). Males are bigger than females.',
+      'Wolves stand about 2.5 feet (75 cm) tall at the shoulder.',
+      'Their winter coat has two layers: soft, thick underfur for warmth and long guard hairs that shed snow and rain.',
+      'With a winter coat, a wolf can curl up and sleep outside in temperatures far below freezing, its bushy tail covering its nose.']},
+  {ch: 'Bodies and senses', title: 'Not always gray', big: '~half', bigLabel: 'of Yellowstone\'s wolves are black',
+    text: 'Gray wolves can be gray, black, white, tan, or a mix. In Yellowstone, about half of the wolves are black. The gene for black fur came from dogs long ago.',
+    more: ['Black wolves often turn gray or silver as they get older.',
+      'Arctic wolves, which live in the far north, are white all year.',
+      'Fur color doesn\'t decide who leads. Black and gray wolves can be in the same family.',
+      'Wolves shed their thick winter coat in spring and grow it back in fall.']},
+  {ch: 'Pups', title: 'Born in the den', big: '4-6', bigLabel: 'pups in a typical litter',
+    text: 'Wolves mate in late winter, and the pups are born about two months later, in April in Yellowstone. The mother gives birth in a den dug into a hillside or under tree roots.',
+    more: ['Newborn pups are blind and deaf and weigh about 1 pound (half a kilogram).',
+      'Their eyes open at about 2 weeks old.',
+      'They first come out of the den at about 3 weeks old.',
+      'Some den sites are used again year after year, even by different generations of the same pack.']},
+  {ch: 'Pups', title: 'Growing up', big: '1 year', bigLabel: 'to grow to almost adult size',
+    text: 'The whole pack helps raise the pups. Older brothers and sisters babysit and play with them, and wolves carry meat home in their stomachs and bring it back up for the pups to eat.',
+    more: ['Pups start eating meat when they are about a month old.',
+      'In summer the pack moves the pups to a "rendezvous site", an open meeting spot where they wait while the adults hunt.',
+      'By their first fall or winter, pups start following the pack on hunts.',
+      'Many pups don\'t survive their first year. Diseases like parvovirus and distemper hit Yellowstone pups hard in some years.']},
+  {ch: 'Pups', title: 'Leaving home', big: '1,000+', bigLabel: 'miles walked by the wolf OR-7',
+    text: 'Most young wolves leave their family when they are 1 to 3 years old. They set out alone to find a mate and a place to start a pack of their own.',
+    more: ['A wolf named OR-7 left his pack in Oregon in 2011 and walked more than 1,000 miles (1,600 km).',
+      'OR-7 was the first wild wolf known in California in nearly 90 years. He later found a mate and started his own pack in Oregon.',
+      'Life as a lone wolf is risky: there is no pack to help hunt, and other packs may attack a stranger.',
+      'Wolves that leave home spread wolves into new places.']},
+  {ch: 'Life and death', title: 'Short, wild lives', big: '4-5', bigLabel: 'years: how long most wild wolves live',
+    text: 'Life in the wild is tough. Most wild wolves live only 4 or 5 years, and few reach 10. Wolves in zoos can live much longer.',
+    more: ['In Yellowstone, the most common causes of death are fights with other wolves, injuries from prey, disease, and starvation.',
+      'Outside protected parks, people cause many wolf deaths.',
+      'Wolf 21, the famous leader of the Druid Peak Pack, lived to about 9.',
+      'An older wolf\'s experience can make it a better hunter and leader, even when it is not the strongest.']},
+  {ch: 'Yellowstone', title: 'Gone, then back', big: '1995', bigLabel: 'the year wolves returned to Yellowstone',
+    text: 'People wiped out the wolves in Yellowstone by the 1920s. For about 70 years the park had none. Then, in 1995 and 1996, 31 gray wolves from Canada were set free in the park.',
+    more: ['In 1997, 10 more wolves were brought from Montana, for 41 in all.',
+      'Today Yellowstone usually has around 100 wolves in about 8 to 10 packs.',
+      'Lamar Valley is one of the best places in the world to watch wild wolves.',
+      'Scientists have studied Yellowstone\'s wolves every year since they came back, which is why we know so much about them.']},
+  {ch: 'Yellowstone', title: 'Changing the land', big: 'Ripple', bigLabel: 'effects from one animal',
+    text: 'When wolves came back, Yellowstone\'s elk began moving around more and spending less time in some places. Scientists call these chains of changes a "trophic cascade."',
+    more: ['Some studies found that willows and aspen trees grew back in places where elk had eaten them down.',
+      'Scientists are still debating how much of that change came from wolves and how much came from other things, like bears, weather, and people.',
+      'Coyote numbers dropped in parts of the park after wolves returned.',
+      'Wolf kills became an important winter food source for scavengers like ravens, eagles, and bears.']},
+  {ch: 'Yellowstone', title: 'Famous wolves', big: '21 + 42', bigLabel: 'the Druid Peak Pack\'s legendary leaders',
+    text: 'Wolf 21 and wolf 42 led the Druid Peak Pack in Lamar Valley, one of the most-watched wolf packs in history. Together they raised many litters of pups.',
+    more: ['Wolf watchers say 21 never lost a fight, and that he let beaten rivals go instead of killing them.',
+      '42 became the pack\'s breeding female in 2000 and was known as a strong, caring leader.',
+      'Wolf 06, a female from the Lamar Canyon Pack, was famous for being an amazing elk hunter.',
+      'Wolves in Yellowstone are named by numbers from their research collars, like 21M and 42F (M for male, F for female).']},
+  {ch: 'Wolves and the world', title: 'Wolf relatives', big: '15,000+', bigLabel: 'years ago: when dogs came from wolves',
+    text: 'Every pet dog is descended from ancient wolves that lived alongside people thousands of years ago. Wolves and dogs are still close enough relatives to have puppies together.',
+    more: ['Coyotes are smaller cousins of the wolf.',
+      'The red wolf is one of the rarest wolves in the world. Only a few dozen live in the wild, all in eastern North Carolina.',
+      'The Ethiopian wolf lives high in the mountains of Africa and eats mostly rodents.',
+      'Arctic wolves and Mexican gray wolves are kinds of gray wolf.']},
+  {ch: 'Wolves and the world', title: 'Wolves around the world', big: '~200,000', bigLabel: 'gray wolves living in the wild',
+    text: 'Gray wolves live across North America, Europe, and Asia, from forests and mountains to deserts and the Arctic. They are one of the most widespread land mammals on Earth.',
+    more: ['Canada has around 60,000 wolves, and Alaska around 10,000.',
+      'By the 1960s, wolves were almost gone from the lower 48 United States, except northern Minnesota.',
+      'Laws protecting endangered animals helped wolves come back to places like Wisconsin, Michigan, and the northern Rockies.',
+      'Wolves are also returning to parts of Europe where they disappeared long ago.']},
+  {ch: 'Wolves and the world', title: 'Wolves and people', big: 'Very rare', bigLabel: 'attacks on people',
+    text: 'Wild wolves are usually shy and avoid people. Attacks on humans are extremely rare. Wolves that get used to being fed by people can lose that fear, which is why you should never feed wild animals.',
+    more: ['People have told stories about wolves for thousands of years, from fairy tales to myths about wolves raising heroes.',
+      'Wolves sometimes kill farm animals like sheep and cattle, which is why ranchers and wolves have a long, difficult history.',
+      'Guard dogs, fences, and flags called fladry can help keep wolves away from farm animals.',
+      'Watching wolves from a safe distance with binoculars or a spotting scope is the best way to see them.']}];
+
 let factPage = 0;
 function showFact(i){
   factPage = clamp(i, 0, WOLF_FACTS.length - 1);
-  const [title, text] = WOLF_FACTS[factPage];
-  $('factNum').textContent = `Wolf fact ${factPage + 1} of ${WOLF_FACTS.length}`;
-  $('factTitle').textContent = title; $('factText').textContent = text;
+  const f = WOLF_FACTS[factPage];
+  $('factNum').textContent = `Page ${factPage + 1} of ${WOLF_FACTS.length}`;
+  $('factChapter').textContent = f.ch;
+  $('factBig').textContent = f.big; $('factBigLabel').textContent = f.bigLabel;
+  $('factTitle').textContent = f.title; $('factText').textContent = f.text;
+  $('factMore').innerHTML = f.more.map(m => `<li>${m}</li>`).join('');
+  $('factCard').scrollTop = 0;
   $('factDots').innerHTML = WOLF_FACTS.map((f, j) => `<i class="${j === factPage ? 'on' : ''}"></i>`).join('');
   $('factPrev').disabled = factPage === 0; $('factNext').disabled = factPage === WOLF_FACTS.length - 1;
 }
@@ -2335,19 +2464,19 @@ function showHomeHelp(){
   openPanel(helpHTML() + `<h2 style="margin-top:20px">How to install the app</h2>` + installHTML());
 }
 function helpHTML(){
-  return (`<h2>❓ How to play</h2>
+  return (`<h2>How to play</h2>
     <p><b>Goal:</b> keep your pack alive and thriving for as long as <i>you</i> live. Wolves can live up to 12 years (most die much sooner). When your wolf dies, the game ends and you see how strong a pack you left behind: Legendary, Thriving, Surviving, or Struggling.</p>
-    <p>🦌 <b>Food:</b> your pack hunts by itself every day. Better land (more prey) means more food. Use <b>Hunting</b> to pick the prey.</p>
-    <p>🐾 <b>Territory:</b> turn on <b>Mark territory</b>, then click or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and click or drag on your own land (you can't give up your den, or land that would cut your territory in two).</p>
-    <p>🕳️ <b>Den sites:</b> every extra den site inside your land (up to 3) makes your pups safer and your litters a little bigger. Real packs move their pups to another den when danger comes close.</p>
-    <p>⚔️ <b>Fights:</b> click another pack's land and press <b>Attack</b>. Watch the battle play out in the red zone on the map! Winning takes some of their land, not always all of it. A red zone somewhere else means two other packs are fighting.</p>
-    <p>🐺 <b>Dots:</b> every wolf is a dot in its pack's color. Black dots are lone wolves. Point at a dot to see who it is.</p>
-    <p>🐺 <b>New wolves:</b> lone wolves (black dots) and wolves from other packs may ask to join you.</p>
-    <p>🌊 <b>Islands:</b> on Caribou Coast and Thunder Isle, wolves can cross short stretches of water (up to about 15 km) to claim land on nearby islands. Real wolves do this too: wolves reached Isle Royale by walking across winter ice.</p>
-    <p>🌱 <b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to valleys in winter.</p>
-    <p>🗺️ <b>Map:</b> scroll to zoom, drag to move. Click any area to see its prey and water.</p>
-    <p>🐺 <b>Your wolf:</b> click your picture in the top-left corner to change its fur, eyes, and frame.</p>
-    <p>⏸ <b>Space bar</b> pauses.</p>`);
+    <p><b>Food:</b> your pack hunts by itself every day. Better land (more prey) means more food. Use <b>Hunting</b> to pick the prey.</p>
+    <p><b>Territory:</b> turn on <b>Mark territory</b>, then click or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and click or drag on your own land (you can't give up your den, or land that would cut your territory in two).</p>
+    <p><b>Den sites:</b> every extra den site inside your land (up to 3) makes your pups safer and your litters a little bigger. Real packs move their pups to another den when danger comes close.</p>
+    <p><b>Fights:</b> click another pack's land and press <b>Attack</b>. Watch the battle play out in the red zone on the map! Winning takes some of their land, not always all of it. A red zone somewhere else means two other packs are fighting.</p>
+    <p><b>Dots:</b> every wolf is a dot in its pack's color. Black dots are lone wolves. Point at a dot to see who it is.</p>
+    <p><b>New wolves:</b> lone wolves (black dots) and wolves from other packs may ask to join you.</p>
+    <p><b>Islands:</b> on Caribou Coast and Thunder Isle, wolves can cross short stretches of water (up to about 15 km) to claim land on nearby islands. Real wolves do this too: wolves reached Isle Royale by walking across winter ice.</p>
+    <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to valleys in winter.</p>
+    <p><b>Map:</b> scroll to zoom, drag to move. Click any area to see its prey and water.</p>
+    <p><b>Your wolf:</b> click your picture in the top-left corner to change its fur, eyes, and frame.</p>
+    <p><b>Space bar</b> pauses.</p>`);
 }
 
 // =====================================================================
