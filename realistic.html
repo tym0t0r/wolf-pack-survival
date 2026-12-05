@@ -168,16 +168,34 @@
   #goBtn{width:min(340px,70vw);padding:clamp(12px,2.4vh,20px);border-radius:14px;border:2px solid #8a6514;background:linear-gradient(180deg,#ffd76a,#f2c14e 45%,#d9a12c);color:#2a1d04;
     font-weight:900;font-size:clamp(22px,4vh,32px);letter-spacing:3px;text-transform:uppercase;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 8px 22px rgba(0,0,0,.55)}
   #goBtn:hover{filter:brightness(1.08)}
-  #homeTabs{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:22px}
-  #homeTabs button{width:72px;height:72px;padding:0 0 0 4px;border-radius:0 16px 16px 0;border-left:none;font-size:34px;line-height:1;display:flex;align-items:center;justify-content:center}
+  #homeTabs{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:34px}
+  #homeTabs button{width:88px;height:88px;padding:0 0 0 4px;border-radius:0 18px 18px 0;border-left:none;font-size:40px;line-height:1;display:flex;align-items:center;justify-content:center}
   #homeTabs button:hover{filter:brightness(1.2)}
   #tabHelp{color:#fff;font-weight:900;font-family:Georgia,"Times New Roman",serif}
+  #homeTabs .tabWord{font:800 13px/1.15 "Segoe UI",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#e8dcc0}
+  .recGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+  .recGrid div{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+  .recGrid small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .recGrid b{display:block;font-size:24px;margin-top:3px;color:var(--gold)}
+  .recGrid span{font-size:12px;color:#c9d0d6}
+  #factsScreen{z-index:22;background:rgba(5,8,12,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);flex-direction:column;padding:20px;gap:16px}
+  .factCard{width:min(620px,100%);min-height:min(300px,50vh);padding:26px 30px;border-radius:16px;display:flex;flex-direction:column;justify-content:center}
+  .factCard small{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+  .factCard h2{margin:6px 0 12px;font-size:clamp(24px,4vh,32px);color:var(--gold)}
+  .factCard p{margin:0;font-size:clamp(16px,2.4vh,20px);line-height:1.55}
+  .factNav{display:flex;align-items:center;gap:14px;width:min(620px,100%)}
+  .factNav button{padding:12px 20px;border-radius:12px;font-weight:800;font-size:17px}
+  .factNav button:disabled{opacity:.35;cursor:default}
+  #factDots{flex:1;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+  #factDots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}
+  #factDots i.on{background:var(--gold)}
+  #factsDone{padding:10px 28px;border-radius:10px;font-weight:700;font-size:16px}
   #homeSet{position:absolute;left:20px;bottom:20px;width:56px;height:56px;padding:0;border-radius:50%;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center}
   #homeSet:hover{filter:brightness(1.2)}
-  #mapsBtn{position:absolute;right:20px;bottom:20px;width:min(230px,44vw);padding:9px 16px 12px;border-radius:12px;text-align:left}
+  #mapsBtn{position:absolute;right:20px;bottom:20px;width:min(310px,46vw);padding:12px 20px 16px;border-radius:14px;text-align:left}
   #mapsBtn:hover{filter:brightness(1.2)}
-  #mapsBtn small{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-  #mapsBtn b{display:block;margin-top:2px;font-size:20px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mapsBtn small{display:block;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+  #mapsBtn b{display:block;margin-top:3px;font-size:27px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #mapsScreen{z-index:22;background:rgba(5,8,12,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);flex-direction:column;padding:20px}
   #mapsScreen h2{margin:0 0 18px;font-size:30px;letter-spacing:1px}
   .mapGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:min(960px,100%);max-height:calc(100% - 150px);overflow:auto}
@@ -237,13 +255,16 @@
     #info{right:8px;top:8px;width:min(296px,calc(100% - 16px));max-height:calc(100% - 16px)}
     #toast{font-size:20px}
     #homeSet{left:10px;bottom:10px;width:46px;height:46px;font-size:23px}
-    #mapsBtn{right:10px;bottom:10px;padding:6px 12px 8px}
-    #mapsBtn b{font-size:16px}
-    #homeTabs{gap:16px}
-    #homeTabs button{width:56px;height:56px;font-size:26px}
+    #mapsBtn{right:10px;bottom:10px;padding:8px 14px 10px}
+    #mapsBtn b{font-size:20px}
+    #homeTabs{gap:22px}
+    @media (min-height:501px){ #homeTabs{top:40%} }
+    #homeTabs button{width:66px;height:66px;font-size:30px}
+    #homeTabs .tabWord{font-size:11px}
     .editGrid{grid-template-columns:1fr}
     .editWolf{width:140px;height:140px}
   }
+  @media (max-height:500px){ #homeTabs{gap:12px} #homeTabs button{width:60px;height:60px} }
   @media (max-width:700px){
     #top{top:auto;bottom:8px;left:8px;right:8px;transform:none;justify-content:space-between;padding:5px 10px;gap:8px}
     #date{min-width:0}
@@ -312,12 +333,17 @@
   <div id="homeRing" class="frame-wood"><div id="startWolf"></div></div>
   <button id="goBtn">Play</button>
   <div id="homeTabs">
-    <button id="tab1" class="panel"></button>
-    <button id="tab2" class="panel"></button>
+    <button id="tabRecords" class="panel" title="Pack records"><span class="tabWord">Pack<br>records</span></button>
+    <button id="tabFacts" class="panel" title="Wolf facts"><span class="tabWord">Wolf<br>facts</span></button>
     <button id="tabHelp" class="panel" title="How to play">?</button>
   </div>
   <button id="homeSet" class="panel" title="Settings">⚙️</button>
   <button id="mapsBtn" class="panel"><small>Maps</small><b id="mapName"></b></button>
+</div>
+<div id="factsScreen" class="back" hidden>
+  <div class="factCard panel"><small id="factNum"></small><h2 id="factTitle"></h2><p id="factText"></p></div>
+  <div class="factNav"><button id="factPrev" class="panel">‹ Back</button><div id="factDots"></div><button id="factNext" class="panel">Next ›</button></div>
+  <button id="factsDone" class="panel">Done</button>
 </div>
 <div id="mapsScreen" class="back" hidden>
   <button id="druidBtn" aria-label="secret">🐾</button>
@@ -1367,6 +1393,7 @@ function simulateDay(){
   for(const p of packs){ if(p.dead) continue; packDay(p, d, m); }
   loneDay(m);
   if(game.day % 7 === 0) weekly(m);
+  if(game.day % 7 === 0 && !TEST) saveRecords(false);
   if(TEST){ if(game.day % 360 === 1) realYearTick();
     if(d === 330){ const al = packs.filter(q => !q.dead && !q.isPlayer); al.forEach(q => { RS.packSizes.push(q.wolves.length); RS.terr.push(q.cells.length * KM2_PER_AREA); }); RS.packCount.push(al.length); } }
   for(const p of packs) if(!p.dead) cleanupPack(p);
@@ -2001,6 +2028,7 @@ function legacyRating(n){
 }
 function endOfLife(P, me){
   const left = P.wolves.filter(w => w.alive), [rank, words] = legacyRating(left.length);
+  if(!TEST) saveRecords(true, left.length, rank);
   const led = (game.day / DAYS_PER_YEAR).toFixed(1), oldAge = me && me.cause === 'of old age';
   if(!left.length) for(const c of [...P.cells]) releaseCell(c);
   const how = me ? `<b>${me.name}</b> died ${me.cause || ''} at <b>${ageText(me)}</b> old, after leading the ${P.name} for <b>${led} years</b>.` : `You led the ${P.name} for <b>${led} years</b>.`;
@@ -2034,7 +2062,80 @@ function nextEvent(){
   $('eventBack').hidden = false;
 }
 // leaving the home screen: the name badge goes back to normal (it comes back when the game starts)
-function leaveHome(){ document.body.classList.remove('home'); view.s = fitS; centerView(); $('hud').hidden = true; $('mapsScreen').hidden = true; }
+function leaveHome(){ document.body.classList.remove('home'); view.s = fitS; centerView(); $('hud').hidden = true; $('mapsScreen').hidden = true; $('factsScreen').hidden = true; }
+// ---- PACK RECORDS: your best results, saved on this device ----
+const RECORDS_KEY = 'wolfPackRecords';
+const RANKS = ['Gone', 'Struggling', 'Surviving', 'Thriving', 'Legendary'];
+function loadRecords(){ try { return JSON.parse(localStorage.getItem(RECORDS_KEY)) || {}; } catch(e){ return {}; } }
+// called every game week (final = false) and when your wolf dies (final = true)
+function saveRecords(final, leftCount, rank){
+  const P = game.player; if(!P) return;
+  const r = loadRecords(), years = game.day / DAYS_PER_YEAR, km = P.cells.length * KM2_PER_AREA;
+  r.biggestPack = Math.max(r.biggestPack || 0, P.wolves.length, game.stats.biggest || 0);
+  r.mostLand = Math.max(r.mostLand || 0, Math.round(km));
+  r.longestLed = Math.max(r.longestLed || 0, +years.toFixed(1));
+  r.mostPups = Math.max(r.mostPups || 0, game.stats.pupsBorn);
+  r.mostWins = Math.max(r.mostWins || 0, game.stats.wins);
+  if(final){
+    r.lives = (r.lives || 0) + 1;
+    if(!r.bestRank || RANKS.indexOf(rank) > RANKS.indexOf(r.bestRank)) r.bestRank = rank;
+    r.history = [{name: setup.name, pack: P.name, map: MAPS[MAP].name, years: +years.toFixed(1), left: leftCount, rank}, ...(r.history || [])].slice(0, 5);
+  }
+  try { localStorage.setItem(RECORDS_KEY, JSON.stringify(r)); } catch(e){ console.warn('could not save records', e); }
+}
+function showRecords(){
+  const r = loadRecords(), tile = (label, value, note) => `<div><small>${label}</small><b>${value}</b>${note ? `<span>${note}</span>` : ''}</div>`;
+  $('panelBack').classList.add('onTop');
+  if(!r.biggestPack){ openPanel(`<h2>Pack records</h2><p>No records yet. Press <b>Play</b> and lead your first pack!</p>`); return; }
+  openPanel(`<h2>Pack records</h2>
+    <div class="recGrid">
+      ${tile('Best legacy', r.bestRank || '-', r.bestRank ? '' : 'finish a life to get one')}
+      ${tile('Biggest pack', r.biggestPack, 'wolves')}
+      ${tile('Most land', r.mostLand.toLocaleString(), 'km²')}
+      ${tile('Longest leader', r.longestLed, 'years')}
+      ${tile('Most pups', r.mostPups, 'in one life')}
+      ${tile('Most fights won', r.mostWins, 'in one life')}
+      ${tile('Lives played', r.lives || 0)}
+    </div>
+    ${(r.history || []).length ? `<h2 style="font-size:18px;margin-top:16px">Last lives</h2><table class="list"><tr><th>Wolf</th><th>Pack</th><th>Map</th><th>Years</th><th>Legacy</th></tr>
+      ${r.history.map(h => `<tr><td>${h.name}</td><td>${h.pack}</td><td>${h.map}</td><td>${h.years}</td><td>${h.rank}</td></tr>`).join('')}</table>` : ''}`, true);
+}
+// ---- WOLF FACTS: a little book about real wolves, one page at a time ----
+const WOLF_FACTS = [
+  ['A pack is a family', 'Most wolf packs are one family: a mother and father and their pups from the last few years. Yellowstone packs usually have about 10 wolves, but a few have grown to more than 30.'],
+  ['Howls carry for miles', 'Wolves howl to find each other and to warn other packs to stay away. On a quiet night a howl can be heard about 6 miles (10 km) away in a forest, and even farther across open land.'],
+  ['One giant meal', 'A hungry wolf can eat up to about 20 pounds (9 kg) of meat at once. After a big meal it may go several days without eating again.'],
+  ['Most hunts fail', 'Hunting elk and moose is hard and dangerous. Wolves fail most of their hunts, and one kick from an elk or moose can break a wolf\'s ribs or jaw.'],
+  ['Built to travel', 'Wolves can sprint about 35 miles per hour (56 km/h) for a short burst. Most of the time they trot, and they can cover 30 miles (50 km) or more in a single day.'],
+  ['Tiny pups', 'Pups are born in a den in spring, usually 4 to 6 at a time. They are born blind and deaf and weigh about 1 pound (half a kilogram). Their eyes open when they are about 2 weeks old.'],
+  ['Everyone helps', 'The whole pack helps raise the pups. Older brothers and sisters babysit, and wolves carry meat home in their stomachs and bring it back up for the pups to eat.'],
+  ['Gone, then back', 'People wiped out the wolves in Yellowstone by the 1920s. In 1995 and 1996, 31 gray wolves from Canada were set free in the park, and wolves have lived there ever since.'],
+  ['Changing the land', 'With wolves back, Yellowstone\'s elk started moving around more. Scientists are still studying how much this helped willows, aspen trees, and beavers come back in some places.'],
+  ['Not always gray', 'Gray wolves can be gray, black, white, or tan. About half of the wolves in Yellowstone are black. The gene for black fur came from dogs long ago.'],
+  ['Keep out!', 'Packs mark the edges of their land with scent and howls so other packs know it is taken. Fights with other packs are one of the most common ways wild wolves die.'],
+  ['Leaving home', 'Most young wolves leave their family when they are 1 to 3 years old to find a mate and start a pack of their own. A wolf named OR-7 walked more than 1,000 miles (1,600 km) from Oregon into California.'],
+  ['A super nose', 'A wolf\'s sense of smell is far stronger than ours. When the wind blows the right way, a wolf can smell prey more than a mile (1.6 km) away.'],
+  ['42 teeth', 'Wolves have 42 teeth. The long canine teeth grab and hold, and special back teeth called carnassials slice meat like scissors.'],
+  ['Big feet', 'A wolf\'s footprint can be 4 to 5 inches (10 to 13 cm) long. Big, wide paws work like snowshoes, so wolves can walk on deep snow.'],
+  ['Short, wild lives', 'Most wild wolves live only 4 to 5 years, and few reach 10. Wolf 21, the famous leader of the Druid Peak Pack, lived to about 9.']];
+let factPage = 0;
+function showFact(i){
+  factPage = clamp(i, 0, WOLF_FACTS.length - 1);
+  const [title, text] = WOLF_FACTS[factPage];
+  $('factNum').textContent = `Wolf fact ${factPage + 1} of ${WOLF_FACTS.length}`;
+  $('factTitle').textContent = title; $('factText').textContent = text;
+  $('factDots').innerHTML = WOLF_FACTS.map((f, j) => `<i class="${j === factPage ? 'on' : ''}"></i>`).join('');
+  $('factPrev').disabled = factPage === 0; $('factNext').disabled = factPage === WOLF_FACTS.length - 1;
+}
+function openFacts(){ showFact(factPage); $('factsScreen').hidden = false; }
+$('factPrev').onclick = () => showFact(factPage - 1);
+$('factNext').onclick = () => showFact(factPage + 1);
+$('factsDone').onclick = () => { $('factsScreen').hidden = true; };
+// swipe left or right to flip pages, or use the arrow keys
+let factSwipe = null;
+$('factsScreen').addEventListener('touchstart', e => { factSwipe = e.touches[0].clientX; }, {passive: true});
+$('factsScreen').addEventListener('touchend', e => { if(factSwipe === null) return; const dx = e.changedTouches[0].clientX - factSwipe; factSwipe = null; if(Math.abs(dx) > 50) showFact(factPage + (dx < 0 ? 1 : -1)); });
+addEventListener('keydown', e => { if($('factsScreen').hidden) return; if(e.key === 'ArrowRight') showFact(factPage + 1); if(e.key === 'ArrowLeft') showFact(factPage - 1); if(e.key === 'Escape') $('factsScreen').hidden = true; });
 function openHomeSettings(){
   $('panelBack').classList.add('onTop');
   openPanel(`<h2>Settings</h2><div class="setRow col">
@@ -2579,6 +2680,8 @@ function pickMap(i){
 }
 $('homeSet').onclick = openHomeSettings;
 $('tabHelp').onclick = showHomeHelp;
+$('tabRecords').onclick = showRecords;
+$('tabFacts').onclick = openFacts;
 $('goBtn').onclick = () => {
   $('start').hidden = true; leaveHome(); game.choosingDen = true;
   $('hint').innerHTML = 'Click where you want your territory.<br><span class="small">It needs a free den site close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
