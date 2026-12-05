@@ -132,7 +132,6 @@
   .back{position:absolute;inset:0;z-index:20;background:rgba(5,8,12,.55);display:flex;align-items:center;justify-content:center}
   .back[hidden]{display:none}
   #panelBack{z-index:15}
-  #panelBack.onTop{z-index:25}
   #bigWord{position:absolute;left:50%;top:36%;z-index:12;font-size:min(13vw,104px);font-weight:900;letter-spacing:8px;pointer-events:none;
     text-shadow:0 4px 22px rgba(0,0,0,.75),0 0 3px #000;animation:bigIn 2s ease-out forwards}
   #bigWord.win{color:var(--gold)} #bigWord.lose{color:#e8564a}
@@ -189,9 +188,6 @@
   .opts button.on{background:var(--gold);color:#222;border-color:var(--gold)}
   .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent!important;padding:0!important}
   .sw.on{border-color:#fff!important;box-shadow:0 0 0 2px #000}
-  #installBtn{width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px solid rgba(196,164,104,.6);background:transparent;color:var(--gold);font-weight:700;font-size:15px}
-  #installBtn:hover{background:rgba(242,193,78,.1)}
-  #installBtn[hidden]{display:none}
   #goBtn{width:100%;margin-top:16px;padding:12px;border-radius:10px;border:none;background:var(--gold);color:#222;font-weight:800;font-size:17px}
   #startWolf{width:200px;height:200px;margin:0 auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);border:6px solid #4a2e17;box-shadow:0 0 0 2px #1a0f06,0 6px 16px rgba(0,0,0,.5)}
   #startWolf svg,#profile svg,.editWolf svg{width:100%;height:100%;display:block}
@@ -300,7 +296,6 @@
     <div class="field"><span>Map</span><div class="opts" id="optMap"></div><div class="small" id="mapAbout" style="margin-top:6px;color:#c9d0d6"></div></div>
     <div class="field"><span>Pack color</span><div class="opts" id="optColor"></div></div>
     <button id="goBtn">Choose your territory →</button>
-    <button id="installBtn" hidden>Install as an app</button>
     <button id="druidBtn" aria-label="secret">🐾</button>
   </div>
 </div>
@@ -2020,7 +2015,7 @@ function askRestart(){
     <div class="setRow"><button onclick="openSettings()">Cancel</button><button class="danger" onclick="if(!TEST) location.reload()">Yes, restart</button></div>`);
 }
 function openPanel(html, wide){ const el = $('panel'); el.className = 'panel modal' + (wide ? ' wide' : ''); el.innerHTML = `<button class="close" onclick="closePanel()">✕</button>` + html; $('panelBack').hidden = false; panelOpen = true; }
-function closePanel(){ $('panelBack').hidden = true; $('panelBack').classList.remove('onTop'); panelOpen = false; }
+function closePanel(){ $('panelBack').hidden = true; panelOpen = false; }
 
 function log(msg){
   logLines.unshift(`<div><span class="when">${dateText()}</span>${msg}</div>`);
@@ -2672,31 +2667,6 @@ function init(){
   requestAnimationFrame(loop);
 }
 if(TEST) init(); else setTimeout(init, 30);
-// INSTALL BUTTON: puts the game on the home screen like a normal app.
-// Chrome, Edge, and Android can install with one tap. iPhones and iPads can't, so we show the steps instead.
-let installPrompt = null;
-const isInstalled = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
-if(location.protocol.startsWith('http') && !isInstalled()) $('installBtn').hidden = false;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
-addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
-$('installBtn').onclick = async () => {
-  if(installPrompt){
-    installPrompt.prompt();
-    const choice = await installPrompt.userChoice; installPrompt = null;
-    if(choice.outcome === 'accepted') $('installBtn').hidden = true;
-    return;
-  }
-  $('panelBack').classList.add('onTop');
-  openPanel(isApple
-    ? `<h2>Install Wolf Pack</h2>
-       <p><b>1.</b> Tap the <b>Share</b> button (the square with an arrow pointing up). On iPad it's at the top. On iPhone it's at the bottom.</p>
-       <p><b>2.</b> Scroll down and tap <b>Add to Home Screen</b>.</p>
-       <p><b>3.</b> Tap <b>Add</b>, then open Wolf Pack from your home screen. It works with no internet too!</p>`
-    : `<h2>Install Wolf Pack</h2>
-       <p>Open your browser's menu and look for <b>Install</b> or <b>Add to Home Screen</b>.</p>
-       <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`);
-};
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
 const OFF_CACHE = 'wolf-pack-v4';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
