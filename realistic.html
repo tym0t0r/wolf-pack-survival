@@ -132,6 +132,7 @@
   .back{position:absolute;inset:0;z-index:20;background:rgba(5,8,12,.55);display:flex;align-items:center;justify-content:center}
   .back[hidden]{display:none}
   #panelBack{z-index:15}
+  #panelBack.onTop{z-index:25}
   #bigWord{position:absolute;left:50%;top:36%;z-index:12;font-size:min(13vw,104px);font-weight:900;letter-spacing:8px;pointer-events:none;
     text-shadow:0 4px 22px rgba(0,0,0,.75),0 0 3px #000;animation:bigIn 2s ease-out forwards}
   #bigWord.win{color:var(--gold)} #bigWord.lose{color:#e8564a}
@@ -155,8 +156,35 @@
   .tag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700}
 
   /* ---------- start screen ---------- */
-  #start{backdrop-filter:blur(3px)}
-  .startCard{width:min(800px,96vw);padding:22px 26px;max-height:94vh;overflow:auto;position:relative}
+  /* HOME SCREEN: the chosen map fills the background (a little blurry), your wolf in the middle */
+  #start{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);background:rgba(5,8,12,.28);flex-direction:column;gap:clamp(14px,3vh,28px)}
+  body.home #hud{z-index:21}
+  body.home #packName{display:flex;align-items:center;gap:6px}
+  body.home #wood{pointer-events:auto;cursor:pointer}
+  #homeRing{width:min(300px,40vh,62vw);aspect-ratio:1;border-radius:50%;padding:clamp(8px,1.6vh,14px);background:var(--ring);
+    box-shadow:0 0 0 2px rgba(0,0,0,.75),inset 0 2px 2px var(--hi),inset 0 -4px 6px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.6)}
+  #startWolf{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.65),inset 0 8px 16px rgba(0,0,0,.65)}
+  #goBtn{width:min(340px,70vw);padding:clamp(12px,2.4vh,20px);border-radius:14px;border:2px solid #8a6514;background:linear-gradient(180deg,#ffd76a,#f2c14e 45%,#d9a12c);color:#2a1d04;
+    font-weight:900;font-size:clamp(22px,4vh,32px);letter-spacing:3px;text-transform:uppercase;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 8px 22px rgba(0,0,0,.55)}
+  #goBtn:hover{filter:brightness(1.08)}
+  #homeSet{position:absolute;left:20px;bottom:20px;width:56px;height:56px;padding:0;border-radius:50%;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center}
+  #homeSet:hover{filter:brightness(1.2)}
+  #mapsBtn{position:absolute;right:20px;bottom:20px;width:min(230px,44vw);padding:9px 16px 12px;border-radius:12px;text-align:left}
+  #mapsBtn:hover{filter:brightness(1.2)}
+  #mapsBtn small{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+  #mapsBtn b{display:block;margin-top:2px;font-size:20px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mapsScreen{z-index:22;background:rgba(5,8,12,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);flex-direction:column;padding:20px}
+  #mapsScreen h2{margin:0 0 18px;font-size:30px;letter-spacing:1px}
+  .mapGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:min(960px,100%);max-height:calc(100% - 150px);overflow:auto}
+  .mapCard{padding:16px 18px;border-radius:12px;text-align:left;border:2px solid rgba(196,164,104,.4);display:flex;flex-direction:column;justify-content:flex-start}
+  body.home #toast{z-index:24}
+  .mapCard:hover{filter:brightness(1.18)}
+  .mapCard.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 8px 22px rgba(0,0,0,.5)}
+  .mapCard b{display:block;font-size:20px;margin-bottom:6px}
+  .mapCard.on b{color:var(--gold)}
+  .mapCard span{font-size:13px;color:#c9d0d6;line-height:1.4}
+  #mapsBack{margin-top:18px;padding:10px 28px;border-radius:10px;font-weight:700;font-size:16px}
   #setBtn{position:absolute;right:14px;bottom:12px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e8dcc0}
   #setBtn[hidden]{display:none}
   #setBtn{font-size:22px;line-height:1}
@@ -173,13 +201,8 @@
   .druidGrid .pic{width:112px;height:112px;border-radius:50%;overflow:hidden;border:6px solid;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%)}
   .druidGrid .pic svg{width:100%;height:100%;display:block}
   .druidGrid b{font-size:19px} .druidGrid span{font-size:12px;color:var(--muted);text-align:center}
-  .startGrid{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
-  .avatarCol{text-align:center}
-  .avatarCol .small{margin-top:8px;color:var(--muted)}
   .eyeDot{width:30px;height:30px;border-radius:50%!important;padding:0!important;border:3px solid transparent!important}
   .eyeDot.on{border-color:#fff!important;box-shadow:0 0 0 2px #000}
-  .startCard h1{margin:0;font-size:34px;letter-spacing:1px}
-  .startCard .tagline{color:#c9d0d6;margin:4px 0 18px}
   .field{margin:12px 0}
   .field>span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
   .field input{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font-size:16px}
@@ -188,10 +211,9 @@
   .opts button.on{background:var(--gold);color:#222;border-color:var(--gold)}
   .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent!important;padding:0!important}
   .sw.on{border-color:#fff!important;box-shadow:0 0 0 2px #000}
-  #goBtn{width:100%;margin-top:16px;padding:12px;border-radius:10px;border:none;background:var(--gold);color:#222;font-weight:800;font-size:17px}
-  #startWolf{width:200px;height:200px;margin:0 auto;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);border:6px solid #4a2e17;box-shadow:0 0 0 2px #1a0f06,0 6px 16px rgba(0,0,0,.5)}
   #startWolf svg,#profile svg,.editWolf svg{width:100%;height:100%;display:block}
   .editGrid{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
+  .setRow.col{flex-direction:column}
   .editWolf{width:220px;height:220px;border-radius:50%;overflow:hidden;margin:0 auto;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);box-shadow:0 0 0 6px #4a2e17,0 0 0 8px #1a0f06}
   #loading{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:20px;background:#1c426e}
 
@@ -210,6 +232,11 @@
     body.sideOpen #side:not([hidden]){display:flex}
     #info{right:8px;top:8px;width:min(296px,calc(100% - 16px));max-height:calc(100% - 16px)}
     #toast{font-size:20px}
+    #homeSet{left:10px;bottom:10px;width:46px;height:46px;font-size:23px}
+    #mapsBtn{right:10px;bottom:10px;padding:6px 12px 8px}
+    #mapsBtn b{font-size:16px}
+    .editGrid{grid-template-columns:1fr}
+    .editWolf{width:140px;height:140px}
   }
   @media (max-width:700px){
     #top{top:auto;bottom:8px;left:8px;right:8px;transform:none;justify-content:space-between;padding:5px 10px;gap:8px}
@@ -276,28 +303,16 @@
   <div class="btns"><button class="sbtn" id="druidCancel">Back</button></div>
 </div></div>
 <div id="start" class="back" hidden>
-  <div class="panel startCard">
-    <h1>Wolf Pack Survival</h1>
-    <div class="tagline">You are the alpha. Keep your pack alive through the seasons.</div>
-    <div class="startGrid">
-      <div class="avatarCol"><div id="startWolf"></div><div class="small" id="wolfCaption">Your wolf</div></div>
-      <div>
-        <label class="field"><span>Your name</span><input id="inName" maxlength="16" value="Winston"></label>
-        <div class="field"><span>Your alpha wolf is</span><div class="opts" id="optSex">
-          <button data-v="M" class="on">♂ Male</button><button data-v="F">♀ Female</button></div></div>
-        <div class="field"><span>Fur</span><div class="opts" id="optFur">
-          <button data-v="wild" class="on">Wild</button><button data-v="gray">Gray</button><button data-v="black">Black</button><button data-v="white">White</button><button data-v="brown">Brown</button><button data-v="red">Red</button></div></div>
-        <div class="field"><span>Eyes</span><div class="opts" id="optEyes">
-          <button class="eyeDot on" data-v="amber" title="Amber" style="background:#de9228"></button><button class="eyeDot" data-v="gold" title="Gold" style="background:#e4c43c"></button><button class="eyeDot" data-v="green" title="Green" style="background:#78b046"></button><button class="eyeDot" data-v="blue" title="Ice blue" style="background:#82bee8"></button><button class="eyeDot" data-v="brown" title="Brown" style="background:#784822"></button></div></div>
-        <div class="field"><span>Frame</span><div class="opts" id="optFrame">
-          <button data-v="wood" class="on">Wood</button><button data-v="bronze">Bronze</button><button data-v="silver">Silver</button><button data-v="gold">Gold</button><button data-v="stone">Stone</button></div></div>
-      </div>
-    </div>
-    <div class="field"><span>Map</span><div class="opts" id="optMap"></div><div class="small" id="mapAbout" style="margin-top:6px;color:#c9d0d6"></div></div>
-    <div class="field"><span>Pack color</span><div class="opts" id="optColor"></div></div>
-    <button id="goBtn">Choose your territory →</button>
-    <button id="druidBtn" aria-label="secret">🐾</button>
-  </div>
+  <div id="homeRing" class="frame-wood"><div id="startWolf"></div></div>
+  <button id="goBtn">Play</button>
+  <button id="homeSet" class="panel" title="Settings">⚙️</button>
+  <button id="mapsBtn" class="panel"><small>Maps</small><b id="mapName"></b></button>
+</div>
+<div id="mapsScreen" class="back" hidden>
+  <button id="druidBtn" aria-label="secret">🐾</button>
+  <h2>Choose a map</h2>
+  <div class="mapGrid" id="mapGrid"></div>
+  <button id="mapsBack" class="panel">Back</button>
 </div>
 <div id="loading">Growing forests and carving rivers...</div>
 
@@ -2007,6 +2022,14 @@ function nextEvent(){
   }
   $('eventBack').hidden = false;
 }
+// leaving the home screen: the name badge goes back to normal (it comes back when the game starts)
+function leaveHome(){ document.body.classList.remove('home'); view.s = fitS; centerView(); $('hud').hidden = true; $('mapsScreen').hidden = true; }
+function openHomeSettings(){
+  $('panelBack').classList.add('onTop');
+  openPanel(`<h2>Settings</h2><div class="setRow col">
+    <button onclick="showHelp()">How to play</button>
+    ${installAvailable ? `<button onclick="installApp()">Install as an app</button>` : ''}</div>`);
+}
 function openSettings(){
   openPanel(`<h2>Settings</h2><div class="setRow"><button class="danger" onclick="askRestart()">Restart game</button></div>`);
 }
@@ -2015,7 +2038,7 @@ function askRestart(){
     <div class="setRow"><button onclick="openSettings()">Cancel</button><button class="danger" onclick="if(!TEST) location.reload()">Yes, restart</button></div>`);
 }
 function openPanel(html, wide){ const el = $('panel'); el.className = 'panel modal' + (wide ? ' wide' : ''); el.innerHTML = `<button class="close" onclick="closePanel()">✕</button>` + html; $('panelBack').hidden = false; panelOpen = true; }
-function closePanel(){ $('panelBack').hidden = true; panelOpen = false; }
+function closePanel(){ $('panelBack').hidden = true; $('panelBack').classList.remove('onTop'); panelOpen = false; }
 
 function log(msg){
   logLines.unshift(`<div><span class="when">${dateText()}</span>${msg}</div>`);
@@ -2055,8 +2078,8 @@ function wolfSVG(fur, eyes){
 }
 function refreshAvatar(){
   const svg = wolfSVG(AV.fur, AV.eyes);
-  $('startWolf').innerHTML = svg;
-  $('wolfCaption').textContent = (setup.sex === 'F' ? 'Female' : 'Male') + ' · ' + AV.fur + ' fur · ' + AV.eyes + ' eyes';
+  $('startWolf').innerHTML = svg; $('homeRing').className = 'frame-' + AV.frame;
+  if(!game.started){ $('playerName').textContent = setup.name; $('packName').innerHTML = `<span class="dot" style="background:${setup.color};margin:0"></span> Tap to edit`; }
   const ew = $('editWolf'); if(ew) ew.innerHTML = svg;
   updateProfile();
 }
@@ -2065,15 +2088,21 @@ function updateProfile(){ $('profile').innerHTML = wolfSVG(AV.fur, AV.eyes); $('
 const EYE_CHOICES = [['amber', 'Amber', '#e8a33a'], ['gold', 'Gold', '#e8c63a'], ['green', 'Green', '#7cbc4a'], ['blue', 'Ice blue', '#7ec0ec'], ['brown', 'Brown', '#8a5428']];
 const FRAME_CHOICES = [['wood', 'Wood'], ['bronze', 'Bronze'], ['silver', 'Silver'], ['gold', 'Gold'], ['stone', 'Stone']];
 function showEditWolf(){
-  if(!game.started) return;
+  const home = !game.started;   // before the game starts you can change everything
   const opt = (key, list) => list.map(([v, label, color]) => `<button class="${color ? 'eyeDot ' : ''}${AV[key] === v ? 'on' : ''}" ${color ? `style="background:${color}" title="${label}"` : ''} onclick="setAV('${key}','${v}')">${color ? '' : label}</button>`).join('');
+  if(home) $('panelBack').classList.add('onTop');
   openPanel(`<h2>Your wolf</h2>
     <div class="editGrid"><div id="editWolf" class="editWolf">${wolfSVG(AV.fur, AV.eyes)}</div><div>
+    ${home ? `<label class="field"><span>Your name</span><input id="inName" maxlength="16" value="${setup.name.replace(/"/g, '&quot;')}" oninput="setName(this.value)"></label>
+    <div class="field"><span>Your alpha wolf is</span><div class="opts">${[['M', '♂ Male'], ['F', '♀ Female']].map(([v, l]) => `<button class="${setup.sex === v ? 'on' : ''}" onclick="setSetup('sex','${v}')">${l}</button>`).join('')}</div></div>` : ''}
     <div class="field"><span>Fur</span><div class="opts">${opt('fur', [['wild', 'Wild'], ['gray', 'Gray'], ['black', 'Black'], ['white', 'White'], ['brown', 'Brown'], ['red', 'Red']])}</div></div>
     <div class="field"><span>Eyes</span><div class="opts">${opt('eyes', EYE_CHOICES)}</div></div>
     <div class="field"><span>Frame</span><div class="opts">${opt('frame', FRAME_CHOICES)}</div></div>
-    <p class="small" style="color:var(--muted)">Male or female was picked when the game started.</p></div></div>`, true);
+    ${home ? `<div class="field"><span>Pack color</span><div class="opts">${PLAYER_COLORS.map(c => `<button class="sw ${setup.color === c ? 'on' : ''}" style="background:${c}" onclick="setSetup('color','${c}')"></button>`).join('')}</div></div>`
+      : `<p class="small" style="color:var(--muted)">Name, male or female, and pack color were picked when the game started.</p>`}</div></div>`, true);
 }
+function setName(v){ setup.name = v.trim().slice(0, 16) || 'Alpha'; $('playerName').textContent = setup.name; }
+function setSetup(k, v){ setup[k] = v; refreshAvatar(); showEditWolf(); }
 function setAV(k, v){ AV[k] = v; if(k === 'fur' && game.player){ const a = game.player.wolves.find(w => w.id === game.player.alphaId); if(a) a.coat = FUR_TO_COAT[v]; } refreshAvatar(); showEditWolf(); }
 function barHTML(parts){ const tot = parts.reduce((s, p) => s + p[0], 0) || 1; return parts.map(([v, col]) => `<div style="width:${v / tot * 100}%;background:${col}"></div>`).join(''); }
 const condWord = c => c > 75 ? 'Well fed' : c > 50 ? 'Fed' : c > 25 ? 'Hungry' : 'Starving';
@@ -2223,7 +2252,11 @@ function resize(){
   if(!resize.done){ view.s = fitS; view.x = (innerWidth - MAP_W * fitS) / 2; view.y = (innerHeight - MAP_H * fitS) / 2; resize.done = true; }
   else view.s *= fitS / old;
   clampView();
+  if(document.body.classList.contains('home')) homeView();
 }
+// home screen: zoom the map so it fills the whole screen (no empty sea around it)
+function homeView(){ view.s = Math.min(Math.max(innerWidth / MAP_W, innerHeight / MAP_H), fitS * 4); centerView(); }
+function centerView(){ view.x = (innerWidth - MAP_W * view.s) / 2; view.y = (innerHeight - MAP_H * view.s) / 2; }
 function clampView(){
   view.s = clamp(view.s, fitS * 0.8, fitS * 4);
   const w = MAP_W * view.s, h = MAP_H * view.s;
@@ -2510,24 +2543,25 @@ $('bMark').onclick = () => setMarkMode(game.mark ? null : 'mark');
 $('bUnmark').onclick = () => setMarkMode(game.unmark ? null : 'unmark');
 
 // ---- start screen ----
-function optGroup(id, obj, key){ document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { obj[key] = b.dataset.v; document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); if(obj === AV || key === 'sex'){ setup.coat = FUR_TO_COAT[AV.fur]; refreshAvatar(); } }); }
-optGroup('optSex', setup, 'sex'); optGroup('optFur', AV, 'fur'); optGroup('optEyes', AV, 'eyes'); optGroup('optFrame', AV, 'frame');
 $('profileRing').onclick = showEditWolf;
+$('wood').onclick = () => { if(!game.started) showEditWolf(); };
+// the Maps button shows the chosen map; pressing it opens the map chooser screen
 function showMapButtons(){
-  $('optMap').innerHTML = MAPS.map((m, i) => `<button class="${i === MAP ? 'on' : ''}" onclick="pickMap(${i})">${m.name}</button>`).join('');
-  $('mapAbout').textContent = MAPS[MAP].about;
+  $('mapName').textContent = MAPS[MAP].name;
+  $('mapGrid').innerHTML = MAPS.map((m, i) => `<button class="mapCard panel ${i === MAP ? 'on' : ''}" onclick="chooseMap(${i})"><b>${m.name}</b><span>${m.about}</span></button>`).join('');
   $('druidBtn').hidden = MAPS[MAP].custom !== 'yellowstone';   // the secret paw only shows on Yellowstone
 }
+$('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
+$('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
+function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
 function pickMap(i){
   if(i === MAP) return;
   $('loading').textContent = `Building ${MAPS[i].name}...`; $('loading').hidden = false;
-  setTimeout(() => { buildWorld(i); showMapButtons(); $('loading').hidden = true; }, 40);
+  setTimeout(() => { buildWorld(i); showMapButtons(); if(document.body.classList.contains('home')) homeView(); $('loading').hidden = true; }, 40);
 }
-$('optColor').innerHTML = PLAYER_COLORS.map((c, i) => `<button class="sw ${i === 0 ? 'on' : ''}" data-v="${c}" style="background:${c}"></button>`).join('');
-optGroup('optColor', setup, 'color');
+$('homeSet').onclick = openHomeSettings;
 $('goBtn').onclick = () => {
-  setup.name = ($('inName').value.trim() || 'Alpha').slice(0, 16);
-  $('start').hidden = true; game.choosingDen = true;
+  $('start').hidden = true; leaveHome(); game.choosingDen = true;
   $('hint').innerHTML = 'Click where you want your territory.<br><span class="small">It needs a free den site close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
 };
 // SECRET: the hidden paw on the start screen makes you the Druid Peak Pack,
@@ -2552,7 +2586,7 @@ function becomeDruid(k){
 }
 $('druidCancel').onclick = () => { $('druidPick').hidden = true; };
 function druidStart(name){
-  setup.name = name || ($('inName').value.trim() || 'Alpha').slice(0, 16);
+  if(name) setup.name = name;
   const cellOf = (lat, lon) => { const [x, y] = ysPx(lat, lon); return idx(clamp(Math.floor(x / CELL), 0, CW - 1), clamp(Math.floor(y / CELL), 0, CH - 1)); };
   const go = () => {
     const center = cellOf(...DRUID.center); let den = cellOf(...DRUID.den);
@@ -2566,7 +2600,7 @@ function druidStart(name){
     // move into the den site closest to Druid Peak (or dig one there)
     let best = -1, bd = 1e9; for(const d of denSites){ const dd = cellDist(d, den); if(cLand[d] && owner[d] === -1 && dd < bd){ bd = dd; best = d; } }
     if(best >= 0 && bd <= 3 * LIN) den = best; else { if(!cLand[den]) den = center; denSites.push(den); }
-    $('start').hidden = true; game.choosingDen = false; $('hint').hidden = true; game.druid = true;
+    $('start').hidden = true; leaveHome(); game.choosingDen = false; $('hint').hidden = true; game.druid = true;
     createPlayerPack(den, center, {name: 'Druid Peak Pack', size: DRUID.size, area: DRUID.area, gens: DRUID.gens, parentYears: 5, mateName: setup.sex === 'M' ? '42F' : '21M'});
     beginGame();
   };
@@ -2663,10 +2697,35 @@ function init(){
   for(const k of ['fur', 'eyes', 'frame']) if(params.has(k)) AV[k] = params.get(k);
   if(params.has('sex')) setup.sex = params.get('sex');
   refreshAvatar(); showMapButtons();
-  $('start').hidden = false;
+  $('start').hidden = false; document.body.classList.add('home'); $('hud').hidden = false; homeView();
   requestAnimationFrame(loop);
 }
 if(TEST) init(); else setTimeout(init, 30);
+// INSTALL BUTTON: puts the game on the home screen like a normal app.
+// Chrome, Edge, and Android can install with one tap. iPhones and iPads can't, so we show the steps instead.
+let installPrompt = null;
+const isInstalled = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+let installAvailable = location.protocol.startsWith('http') && !isInstalled();   // the Install button lives in the home screen's Settings
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+addEventListener('appinstalled', () => { installAvailable = false; closePanel(); });
+async function installApp(){
+  if(installPrompt){
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice; installPrompt = null;
+    if(choice.outcome === 'accepted'){ installAvailable = false; closePanel(); }
+    return;
+  }
+  $('panelBack').classList.add('onTop');
+  openPanel(isApple
+    ? `<h2>Install Wolf Pack</h2>
+       <p><b>1.</b> Tap the <b>Share</b> button (the square with an arrow pointing up). On iPad it's at the top. On iPhone it's at the bottom.</p>
+       <p><b>2.</b> Scroll down and tap <b>Add to Home Screen</b>.</p>
+       <p><b>3.</b> Tap <b>Add</b>, then open Wolf Pack from your home screen. It works with no internet too!</p>`
+    : `<h2>Install Wolf Pack</h2>
+       <p>Open your browser's menu and look for <b>Install</b> or <b>Add to Home Screen</b>.</p>
+       <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`);
+};
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
 const OFF_CACHE = 'wolf-pack-v4';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
