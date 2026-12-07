@@ -2945,7 +2945,7 @@ function showMapButtons(){
 $('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
 $('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
 // the globe shows the whole Wolf World (the picture loads the first time you open it)
-$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg'; $('worldScreen').hidden = false; };
+$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=2'; $('worldScreen').hidden = false; };
 $('worldBack').onclick = $('worldScreen').onclick = e => { if(e.target.id !== 'worldImg' && e.target.id !== 'worldWrap') $('worldScreen').hidden = true; };
 function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
 function pickMap(i){
