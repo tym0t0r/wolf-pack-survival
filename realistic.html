@@ -519,7 +519,7 @@ const LANDS = {
            // backbone lines [x1, y1, x2, y2, how wide]: it arcs east, then curls down and back to the southwest
            spine: [[0.1, 0.34, 0.3, 0.18, 0.13], [0.3, 0.18, 0.55, 0.25, 0.18], [0.55, 0.25, 0.77, 0.3, 0.17], [0.77, 0.3, 0.73, 0.6, 0.17], [0.73, 0.6, 0.6, 0.84, 0.16],
                    [0.28, 0.24, 0.34, 0.42, 0.13], [0.42, 0.3, 0.58, 0.44, 0.12], [0.72, 0.62, 0.55, 0.7, 0.13],   // fill the bay: Cedar's south lobe, High Divide's southwest, Sagebrush reaching west
-                   [0.8, 0.66, 0.92, 0.74, 0.05], [0.56, 0.14, 0.62, 0.05, 0.05]],
+                   [0.56, 0.14, 0.62, 0.05, 0.05]],
            bays: [], capes: [[0.17, 0.08, 0.02, 0.015, 0.3], [0.94, 0.46, 0.015, 0.02, 0.3], [0.46, 0.9, 0.02, 0.015, 0.3]]},
   north:  {seed: 402, cols: 1, rows: 2, ex: 0.46, ey: 0.46, round: 1.8, warp: 0.26,
            bays: [[0.96, 0.3, 0.16, 0.06, 0.5], [0.4, 0.02, 0.06, 0.08, 0.4]], capes: [[0.06, 0.7, 0.1, 0.05, 0.3], [0.28, 0.86, 0.14, 0.08, 0.35], [0.78, 0.8, 0.13, 0.1, 0.35]]},   // The Frozen North, top to bottom
@@ -2945,7 +2945,7 @@ function showMapButtons(){
 $('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
 $('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
 // the globe shows the whole Wolf World (the picture loads the first time you open it)
-$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=2'; $('worldScreen').hidden = false; };
+$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=3'; $('worldScreen').hidden = false; };
 $('worldBack').onclick = $('worldScreen').onclick = e => { if(e.target.id !== 'worldImg' && e.target.id !== 'worldWrap') $('worldScreen').hidden = true; };
 function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
 function pickMap(i){
