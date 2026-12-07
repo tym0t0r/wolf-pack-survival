@@ -637,14 +637,178 @@ const YS_PLACES = [
   ['Gardiner', 'town', 45.03, -110.71, 0], ['West Yellowstone', 'town', 44.66, -111.10, 0], ['Cooke City', 'town', 45.02, -109.93, 0],
 ];
 
+// Yellowstone's settings for the park builder
+const PARK_YS = {...YS, base: 2380, vary: [180, 50], rangeBase: 2350, hA: 1300, hB: 2600, grassBelow: 2000, temp: [0.5, 2100, 3000, 0.3, 0.6],
+  ranges: YS_RANGES, rivers: YS_RIVERS, lakes: YS_LAKES, grass: YS_GRASS, canyons: YS_CANYONS, thermal: YS_THERMAL, roads: YS_ROADS, boundary: YS_BOUNDARY, places: YS_PLACES};
+MAPS.find(m => m.custom === 'yellowstone').real = PARK_YS;
+
+// =====================================================================
+//  FIVE MORE NATIONAL PARKS (2026-12-06), built the same way from real places.
+//  Close to the real thing, but not exact: mountains, rivers and lakes are where they really are, the small details are made up.
+//  Ranges: [points, top height (m), half-width (km)]. Rivers: [points with elevation (m), half-width (km)].
+//  Lakes: [water level (m), ovals [lat, lon, half-length km, half-width km, turn degrees]]. Places: [name, type, lat, lon, always shown].
+//  hA/hB turn meters into the game's height (0.5 = treeline, 0.8 = snow). temp: [warmth, at meters, cooler every m, lowest, highest].
+// =====================================================================
+const kmLonAt = lat => 111.32 * Math.cos(lat * Math.PI / 180);
+const PARK_GT = {lon0: -111.20, lat0: 44.12, kmLon: kmLonAt(43.78), kmLat: 111, W: 100, H: 75,
+  base: 2060, vary: [140, 40], rangeBase: 2060, hA: 1833, hB: 2333, grassBelow: 2110, temp: [0.5, 2100, 3000, 0.3, 0.6],
+  ranges: [
+    [[[44.06, -110.79], [43.95, -110.78], [43.85, -110.77], [43.79, -110.78], [43.74, -110.80], [43.66, -110.86], [43.58, -110.90], [43.50, -110.95]], 3350, 4],   // Teton Range
+    [[[43.741, -110.802]], 2700, 1.6], [[[43.835, -110.776]], 2500, 1.4],                                    // Grand Teton, Mount Moran
+    [[[43.55, -110.55], [43.47, -110.32], [43.42, -110.10]], 3200, 6],                                       // Gros Ventre Range
+    [[[43.80, -110.42], [43.70, -110.33]], 2850, 7],                                                         // Mount Leidy Highlands
+    [[[44.05, -110.32], [43.95, -110.15]], 3000, 8],                                                         // Teton Wilderness
+    [[[44.12, -110.75], [44.12, -110.40]], 2450, 5],                                                         // edge of the Yellowstone Plateau
+    [[[43.845, -110.60]], 2360, 1.5], [[[43.645, -110.69]], 2300, 1.1],                                      // Signal Mountain, Blacktail Butte
+    [[[43.95, -111.15], [43.60, -111.15]], 1950, 6]],                                                        // Teton Valley, Idaho (low)
+  rivers: [
+    [[[44.13, -110.67, 2100], [44.06, -110.68, 2066]], 1.5],                                                                         // Snake River (into Jackson Lake)
+    [[[43.858, -110.588, 2060], [43.865, -110.545, 2052], [43.82, -110.55, 2030], [43.76, -110.62, 1995], [43.70, -110.68, 1970],
+      [43.655, -110.715, 1955], [43.58, -110.77, 1920], [43.50, -110.82, 1890], [43.44, -110.80, 1875]], 1.6],                         // Snake River (Oxbow Bend to Jackson)
+    [[[43.62, -110.28, 2300], [43.63, -110.45, 2150], [43.62, -110.58, 2030], [43.60, -110.70, 1960], [43.585, -110.76, 1925]], 1.3], // Gros Ventre River
+    [[[43.90, -110.20, 2250], [43.84, -110.40, 2100], [43.85, -110.52, 2052]], 1.2],                                                // Buffalo Fork
+    [[[44.00, -110.40, 2300], [43.92, -110.48, 2150], [43.865, -110.53, 2052]], 1]],                                                // Pacific Creek
+  lakes: [
+    [2064, [[44.00, -110.70, 3, 6.5, 10], [43.92, -110.665, 5.5, 5], [43.87, -110.64, 3.5, 2.5]]],   // Jackson Lake
+    [2067, [[43.765, -110.726, 1.0, 2.0, 20]]], [2096, [[43.81, -110.733, 0.9, 2.0]]],               // Jenny Lake, Leigh Lake
+    [2018, [[43.64, -110.80, 0.8, 1.2]]], [2100, [[43.91, -110.51, 0.6, 1.5, -30]]], [2105, [[43.888, -110.535, 0.6, 2, -60]]]],   // Phelps, Two Ocean, Emma Matilda
+  grass: [[43.70, -110.65, 7, 12, 10], [43.80, -110.55, 5, 5], [43.55, -110.76, 4, 6], [43.62, -110.52, 5, 3], [43.90, -110.42, 3, 3]],
+  roads: [[[43.48, -110.76], [43.55, -110.73], [43.65, -110.70], [43.75, -110.62], [43.82, -110.555], [43.876, -110.575], [43.90, -110.64], [44.00, -110.685], [44.11, -110.67]],
+          [[43.655, -110.715], [43.72, -110.72], [43.77, -110.71], [43.84, -110.63], [43.876, -110.575]], [[43.86, -110.55], [43.83, -110.35], [43.80, -110.18]]],
+  boundary: [[44.06, -110.82], [44.06, -110.62], [43.95, -110.55], [43.90, -110.43], [43.83, -110.43], [43.75, -110.55], [43.65, -110.62], [43.60, -110.68],
+             [43.57, -110.75], [43.60, -110.84], [43.70, -110.88], [43.82, -110.88], [43.95, -110.87], [44.06, -110.82]],
+  places: [['Grand Teton', 'peak', 43.741, -110.802, 1], ['Mount Moran', 'peak', 43.835, -110.776, 1], ['Teton Range', 'range', 43.66, -110.90, 1], ['Jackson Lake', 'lake', 43.95, -110.67, 1],
+    ['Jenny Lake', 'lake', 43.765, -110.726, 0], ['Leigh Lake', 'lake', 43.81, -110.733, 0], ['Phelps Lake', 'lake', 43.64, -110.80, 0], ['Two Ocean Lake', 'lake', 43.91, -110.51, 0],
+    ['Snake River', 'river', 43.72, -110.66, 1], ['Gros Ventre River', 'river', 43.62, -110.52, 1], ['Buffalo Fork', 'river', 43.845, -110.38, 0], ['Pacific Creek', 'creek', 43.95, -110.45, 0],
+    ['Jackson Hole', 'place', 43.70, -110.63, 1], ['Antelope Flats', 'place', 43.67, -110.64, 0], ['Oxbow Bend', 'place', 43.867, -110.545, 0], ['Signal Mountain', 'peak', 43.845, -110.60, 0],
+    ['Blacktail Butte', 'peak', 43.645, -110.69, 0], ['Gros Ventre Range', 'range', 43.50, -110.40, 0], ['Mount Leidy', 'peak', 43.73, -110.36, 0], ['Moose', 'town', 43.655, -110.715, 0],
+    ['Jackson', 'town', 43.48, -110.76, 0], ['Colter Bay', 'place', 43.90, -110.64, 0], ['Elk Refuge', 'place', 43.52, -110.72, 0]]};
+
+const PARK_GL = {lon0: -114.60, lat0: 49.05, kmLon: kmLonAt(48.65), kmLat: 111, W: 120, H: 90,
+  base: 1300, vary: [160, 50], rangeBase: 1300, hA: 800, hB: 2500, temp: [0.52, 1000, 3000, 0.1, 0.6], tNoise: 0.04,
+  ranges: [
+    [[[49.05, -114.15], [48.95, -114.05], [48.85, -113.95], [48.75, -113.85]], 2500, 3.2],                                            // Livingston Range
+    [[[49.05, -113.80], [48.92, -113.80], [48.80, -113.75], [48.70, -113.72], [48.60, -113.62], [48.50, -113.50], [48.40, -113.40], [48.30, -113.30]], 2550, 3.8],   // Lewis Range (Continental Divide)
+    [[[48.925, -113.848]], 1800, 1.5], [[[48.62, -114.05]], 1900, 3],                                                              // Mount Cleveland, Apgar Mountains
+    [[[49.05, -114.55], [48.75, -114.48]], 2150, 5], [[[48.40, -113.80], [48.30, -113.55]], 2300, 5],                             // Whitefish Range, Flathead Range
+    [[[48.90, -113.10], [48.40, -113.05]], 1150, 10]],                                                                             // the plains are lower
+  rivers: [
+    [[[49.05, -114.47, 1200], [48.95, -114.40, 1150], [48.85, -114.30, 1100], [48.75, -114.22, 1050], [48.65, -114.12, 1000], [48.52, -114.02, 965]], 1.5],   // North Fork Flathead
+    [[[48.32, -113.35, 1500], [48.35, -113.55, 1350], [48.40, -113.75, 1200], [48.45, -113.90, 1050], [48.50, -114.00, 965]], 1.5],                        // Middle Fork Flathead
+    [[[48.50, -114.00, 965], [48.42, -114.15, 950], [48.30, -114.25, 920]], 1.8],                                                                          // Flathead River
+    [[[48.75, -113.77, 1500], [48.69, -113.82, 1200], [48.655, -113.85, 975]], 1],                                                                         // McDonald Creek
+    [[[48.66, -113.66, 1450], [48.70, -113.55, 1370], [48.79, -113.42, 1355], [48.90, -113.40, 1320], [49.05, -113.33, 1290]], 1.2],                       // St. Mary River
+    [[[48.93, -113.70, 1500], [49.00, -113.64, 1350], [49.05, -113.60, 1300]], 1],                                                                         // Belly River
+    [[[48.48, -113.42, 1585], [48.50, -113.25, 1450], [48.48, -113.05, 1300]], 1]],                                                                        // Two Medicine Creek
+  lakes: [
+    [961, [[48.59, -113.91, 8, 1.3, -49]]], [1366, [[48.71, -113.53, 6, 1.1, -33], [48.775, -113.42, 2.5, 0.8, -60]]],           // Lake McDonald, St. Mary Lake
+    [1230, [[48.84, -114.18, 4, 0.6, -40]]], [1225, [[48.94, -114.33, 3, 0.5, -30]]], [1280, [[49.02, -113.90, 0.7, 4, 10]]],     // Bowman, Kintla, Waterton
+    [1580, [[48.485, -113.37, 1.6, 0.5, -10]]], [1460, [[48.83, -113.52, 2.2, 0.6, -30]]], [1300, [[48.88, -114.20, 2.4, 0.5, -45]]]],   // Two Medicine, Sherburne, Quartz
+  grass: [[48.75, -113.15, 10, 35], [48.52, -113.25, 8, 8], [48.90, -114.38, 2, 4], [48.65, -113.35, 3, 6]],
+  roads: [[[48.495, -113.98], [48.53, -113.99], [48.58, -113.93], [48.62, -113.88], [48.67, -113.82], [48.73, -113.79], [48.696, -113.718], [48.70, -113.66], [48.695, -113.52], [48.745, -113.44]],
+          [[48.495, -113.98], [48.44, -113.85], [48.36, -113.65], [48.32, -113.45], [48.31, -113.35], [48.42, -113.22]], [[48.745, -113.44], [48.85, -113.43], [49.0, -113.40]],
+          [[48.745, -113.44], [48.60, -113.33], [48.48, -113.22]], [[48.83, -113.43], [48.80, -113.65]]],
+  boundary: [[49.0, -114.37], [49.0, -113.68], [48.90, -113.55], [48.75, -113.45], [48.60, -113.40], [48.50, -113.35], [48.40, -113.30], [48.32, -113.36],
+             [48.36, -113.60], [48.43, -113.85], [48.50, -114.00], [48.62, -114.12], [48.75, -114.22], [48.88, -114.32], [49.0, -114.37]],
+  places: [['Lake McDonald', 'lake', 48.59, -113.91, 1], ['St. Mary Lake', 'lake', 48.71, -113.53, 1], ['Bowman Lake', 'lake', 48.84, -114.18, 0], ['Kintla Lake', 'lake', 48.94, -114.33, 0],
+    ['Waterton Lake', 'lake', 49.02, -113.90, 0], ['Two Medicine Lake', 'lake', 48.485, -113.37, 0], ['Sherburne Lake', 'lake', 48.83, -113.52, 0],
+    ['Logan Pass', 'place', 48.696, -113.718, 1], ['Mount Cleveland', 'peak', 48.925, -113.848, 1], ['Going-to-the-Sun Mountain', 'peak', 48.705, -113.65, 0], ['Livingston Range', 'range', 48.90, -114.02, 1],
+    ['Lewis Range', 'range', 48.55, -113.55, 1], ['North Fork Flathead', 'river', 48.80, -114.26, 1], ['Middle Fork Flathead', 'river', 48.40, -113.73, 0], ['St. Mary River', 'river', 48.92, -113.39, 0],
+    ['Belly River', 'river', 48.98, -113.66, 0], ['McDonald Creek', 'creek', 48.70, -113.80, 0], ['Many Glacier', 'place', 48.80, -113.67, 0], ['Polebridge', 'town', 48.78, -114.28, 0],
+    ['West Glacier', 'town', 48.495, -113.98, 0], ['St. Mary', 'town', 48.745, -113.44, 0], ['Blackfeet Prairie', 'place', 48.70, -113.15, 0]]};
+
+const PARK_DN = {lon0: -152.0, lat0: 64.10, kmLon: kmLonAt(63.42), kmLat: 111, W: 200, H: 150,
+  baseNS: [400, 900], vary: [200, 60], rangeBase: 700, hA: -67, hB: 3333, temp: [0.36, 500, 1500, 0.02, 0.46], tNoise: 0.03, meadows: 2, riverDepth: 160,
+  ranges: [
+    [[[62.85, -152.0], [62.95, -151.5], [63.07, -151.0], [63.15, -150.6], [63.22, -150.2], [63.28, -149.8], [63.33, -149.4], [63.38, -149.0], [63.42, -148.4]], 2700, 6.5],   // Alaska Range
+    [[[63.069, -151.007]], 6000, 4], [[[62.96, -151.40]], 4800, 3], [[[63.10, -150.55]], 3600, 3],                                                                     // Denali, Mount Foraker, Mount Brooks
+    [[[63.75, -148.95], [63.72, -149.30], [63.68, -149.70]], 1650, 4],                                                                                                  // Outer Range (Mount Healy)
+    [[[63.62, -150.80], [63.50, -151.05]], 1350, 5], [[[63.55, -149.85]], 1550, 4], [[[63.45, -150.60], [63.50, -149.60]], 1250, 6]],                               // Kantishna Hills, Polychrome, foothills
+  rivers: [
+    [[[63.30, -148.30, 900], [63.40, -148.80, 700], [63.55, -148.85, 560], [63.73, -148.90, 500], [63.86, -148.97, 420], [64.10, -149.10, 370]], 1.5],   // Nenana River
+    [[[63.55, -149.25, 1100], [63.65, -149.27, 850], [63.73, -149.29, 800], [63.85, -149.25, 650], [64.10, -149.20, 450]], 0.9],                          // Savage River
+    [[[63.50, -149.50, 1100], [63.67, -149.45, 820], [63.80, -149.45, 650], [64.10, -149.60, 430]], 0.9],                                                 // Sanctuary River
+    [[[63.40, -149.60, 1100], [63.55, -149.58, 900], [63.66, -149.58, 800], [63.85, -149.60, 600], [64.10, -149.70, 420]], 1.2],                          // Teklanika River
+    [[[63.40, -150.05, 1100], [63.52, -150.05, 900], [63.65, -150.10, 750], [63.85, -150.15, 550], [64.10, -150.20, 400]], 1.4],                          // Toklat River
+    [[[63.35, -150.45, 750], [63.45, -150.70, 650], [63.52, -151.00, 580], [63.60, -151.40, 500], [63.75, -151.80, 420], [63.85, -152.0, 380]], 1.6],    // McKinley River
+    [[[63.20, -151.40, 800], [63.40, -151.50, 600], [63.55, -151.70, 480]], 1.2]],                                                                        // Foraker River
+  lakes: [[610, [[63.48, -150.875, 0.5, 2.3, 5]]], [380, [[63.92, -151.25, 1.8, 1.1]]], [370, [[63.98, -150.75, 1.4, 0.9]]], [360, [[64.03, -151.65, 2.2, 1.3, 20]]]],   // Wonder Lake, ponds on the flats
+  roads: [[[63.73, -148.89], [63.72, -149.00], [63.71, -149.29], [63.68, -149.47], [63.66, -149.58], [63.61, -149.66], [63.58, -149.75], [63.55, -149.83], [63.52, -150.04],
+           [63.47, -150.15], [63.44, -150.22], [63.43, -150.31], [63.45, -150.60], [63.47, -150.87], [63.53, -151.00]],
+          [[63.39, -148.95], [63.55, -148.86], [63.73, -148.89], [63.86, -148.97], [64.10, -149.03]]],
+  boundary: [[63.75, -148.88], [63.95, -149.30], [63.95, -150.00], [64.00, -150.80], [63.95, -151.50], [63.60, -151.98], [62.80, -151.98], [62.82, -151.40],
+             [62.95, -150.70], [63.10, -150.00], [63.25, -149.30], [63.35, -149.00], [63.60, -148.88], [63.75, -148.88]],
+  places: [['Denali', 'peak', 63.069, -151.007, 1], ['Mount Foraker', 'peak', 62.96, -151.40, 1], ['Alaska Range', 'range', 63.25, -150.00, 1], ['Wonder Lake', 'lake', 63.48, -150.875, 1],
+    ['Toklat River', 'river', 63.62, -150.09, 1], ['Teklanika River', 'river', 63.70, -149.58, 1], ['Savage River', 'river', 63.78, -149.27, 0], ['Sanctuary River', 'river', 63.75, -149.45, 0],
+    ['McKinley River', 'river', 63.58, -151.30, 1], ['Nenana River', 'river', 63.62, -148.86, 0], ['Foraker River', 'river', 63.42, -151.52, 0], ['Polychrome Pass', 'place', 63.55, -149.83, 0],
+    ['Sable Pass', 'place', 63.58, -149.75, 0], ['Eielson', 'place', 63.43, -150.31, 0], ['Kantishna Hills', 'range', 63.58, -150.90, 0], ['Mount Healy', 'peak', 63.75, -148.98, 0],
+    ['Outer Range', 'range', 63.71, -149.45, 0], ['Muldrow Glacier', 'place', 63.28, -150.55, 0], ['Kantishna', 'town', 63.53, -151.00, 0], ['Healy', 'town', 63.86, -148.97, 0],
+    ['East Fork', 'river', 63.55, -149.88, 0]]};
+
+const PARK_VO = {lon0: -93.35, lat0: 48.75, kmLon: kmLonAt(48.48), kmLat: 111, W: 80, H: 60,
+  base: 372, vary: [36, 14], rangeBase: 372, hA: 150, hB: 1000, temp: [0.43, 0, 1e9, 0.3, 0.6], tNoise: 0.06, meadows: 2, riverDepth: 60, lakeIslands: 0.64, lakeRough: 1.4,
+  ranges: [[[[48.52, -93.00], [48.52, -92.75]], 410, 4]],    // the rocky middle of the Kabetogama Peninsula
+  lakes: [
+    [338, [[48.62, -93.15, 14, 6, -5], [48.635, -92.95, 10, 4, 10], [48.60, -92.78, 9, 4, -15], [48.68, -93.30, 6, 8], [48.71, -92.85, 9, 4], [48.70, -92.62, 6, 3]]],   // Rainy Lake
+    [341, [[48.45, -93.02, 7, 2.2, -20], [48.47, -92.90, 4, 1.8, -30], [48.43, -93.10, 3, 1.5]]],                                                                       // Kabetogama Lake
+    [340, [[48.45, -92.75, 6, 2, -10], [48.43, -92.62, 5, 2.5, 10], [48.50, -92.66, 3, 2]]],                                                                            // Namakan Lake
+    [338, [[48.38, -92.48, 1.5, 5, 15]]], [337, [[48.27, -92.48, 1.5, 3]]],                                                                                             // Sand Point Lake, Crane Lake
+    [380, [[48.54, -93.00, 0.5, 1.2]]], [385, [[48.50, -92.80, 0.4, 1.2]]], [390, [[48.505, -92.88, 0.6, 0.6]]], [360, [[48.33, -92.70, 1.0, 0.6]]], [365, [[48.30, -93.15, 1.2, 0.8]]]],   // little lakes
+  roads: [[[48.58, -93.17], [48.52, -93.25], [48.45, -93.30]], [[48.44, -93.03], [48.35, -93.00], [48.25, -93.00]], [[48.43, -92.85], [48.35, -92.90], [48.30, -93.00]],
+          [[48.60, -93.35], [48.45, -93.20], [48.21, -92.95]]],
+  boundary: [[48.62, -93.20], [48.66, -92.95], [48.62, -92.70], [48.53, -92.55], [48.45, -92.45], [48.35, -92.45], [48.33, -92.60], [48.40, -92.75], [48.40, -92.95],
+             [48.42, -93.10], [48.50, -93.18], [48.58, -93.20], [48.62, -93.20]],
+  places: [['Rainy Lake', 'lake', 48.62, -93.05, 1], ['Kabetogama Lake', 'lake', 48.45, -93.00, 1], ['Namakan Lake', 'lake', 48.45, -92.70, 1], ['Sand Point Lake', 'lake', 48.38, -92.48, 0],
+    ['Crane Lake', 'lake', 48.27, -92.48, 0], ['Kabetogama Peninsula', 'place', 48.53, -92.90, 1], ['Locator Lake', 'lake', 48.54, -93.00, 0], ['Cruiser Lake', 'lake', 48.50, -92.80, 0],
+    ['Shoepack Lake', 'lake', 48.505, -92.88, 0], ['Ash River', 'river', 48.38, -92.88, 0], ['Black Bay', 'place', 48.57, -93.28, 0], ['Kettle Falls', 'place', 48.50, -92.64, 0],
+    ['International Falls', 'town', 48.60, -93.35, 0], ['Ontario, Canada', 'place', 48.73, -93.00, 0]]};
+
+const PARK_IR = {lon0: -89.31, lat0: 48.28, kmLon: kmLonAt(48.02), kmLat: 111, W: 76, H: 57,
+  base: 225, vary: [40, 14], rangeBase: 225, hA: 183, hB: 900, seaLevel: 183, temp: [0.43, 0, 1e9, 0.3, 0.6], tNoise: 0.06, meadows: 2, riverDepth: 40,
+  land: [[[[47.88, -89.18], [47.93, -89.03]], 4.4], [[[47.93, -89.03], [48.02, -88.80], [48.10, -88.60]], 6.6], [[[48.10, -88.60], [48.185, -88.42]], 2.8],
+         [[[48.15, -88.64], [48.17, -88.57]], 0.6], [[[48.215, -88.37]], 0.5]],                                                   // the island, Amygdaloid Island, Passage Island
+  bays: [[47.955, -88.83, 5, 1.8, -20], [47.905, -89.15, 3, 0.7, -25], [48.09, -88.68, 0.4, 2, 60], [48.125, -88.53, 4, 0.35, -35]],   // Siskiwit Bay, Washington Harbor, McCargoe Cove, Rock Harbor
+  ranges: [[[[47.89, -89.15], [47.98, -88.95], [48.06, -88.72], [48.15, -88.48]], 390, 2.5], [[[47.95, -89.10], [48.05, -88.85], [48.10, -88.70]], 330, 1.5]],   // Greenstone Ridge, Minong Ridge
+  lakes: [[200, [[48.005, -88.82, 6, 1.3, -27]]], [260, [[47.985, -89.00, 1.6, 0.6, -25]]], [215, [[48.04, -88.71, 1.2, 0.6]]], [205, [[48.07, -88.67, 1.2, 0.35, -30]]],
+          [235, [[47.895, -89.07, 1.0, 0.5]]], [210, [[48.10, -88.64, 1.2, 0.4, -30]]]],   // Siskiwit, Desor, Richie, Chickenbone, Feldtmann, Sargent
+  places: [['Lake Superior', 'lake', 47.83, -88.60, 1], ['Siskiwit Lake', 'lake', 48.005, -88.82, 1], ['Lake Desor', 'lake', 47.985, -89.00, 0], ['Lake Richie', 'lake', 48.04, -88.71, 0],
+    ['Chickenbone Lake', 'lake', 48.07, -88.67, 0], ['Feldtmann Lake', 'lake', 47.895, -89.07, 0], ['Sargent Lake', 'lake', 48.10, -88.64, 0], ['Greenstone Ridge', 'range', 48.04, -88.78, 1],
+    ['Minong Ridge', 'range', 48.06, -88.87, 0], ['Mount Desor', 'peak', 47.975, -88.97, 0], ['Siskiwit Bay', 'place', 47.955, -88.83, 1], ['Washington Harbor', 'place', 47.905, -89.15, 0],
+    ['Rock Harbor', 'place', 48.125, -88.53, 0], ['McCargoe Cove', 'place', 48.09, -88.68, 0], ['Blake Point', 'place', 48.185, -88.42, 0], ['Windigo', 'town', 47.912, -89.157, 0]]};
+
+MAPS.push(
+  {name: 'Grand Teton', park: true, real: PARK_GT, seed: 1929, km: 1.25, packScale: 0.7, denSpacing: 9, rivals: 7, bg: '#26301f', fightRate: 0.6,
+   preyMult: {elk: 1.4, moose: 0.9, bison: 0.7, deer: 1, caribou: 0},
+   about: 'The real Grand Teton National Park: the jagged Teton Range rising over Jackson Hole, Jackson Lake, the Snake River, and sagebrush flats full of elk.'},
+  {name: 'Glacier', park: true, real: PARK_GL, seed: 1910, km: 1.5, packScale: 0.8, denSpacing: 9, rivals: 7, bg: '#26301f', fightRate: 0.6,
+   preyMult: {elk: 1.2, deer: 1.3, moose: 0.9, bison: 0, caribou: 0},
+   about: 'The real Glacier National Park: the Continental Divide, Lake McDonald and St. Mary Lake, Logan Pass, the North Fork valley, and prairie in the east.'},
+  {name: 'Denali', park: true, real: PARK_DN, seed: 1917, km: 2.5, packScale: 1.4, denSpacing: 9, rivals: 12, bg: '#26301f', fightRate: 0.6, tundraDen: 0.7, caribouWinter: 0.8,
+   preyMult: {caribou: 1.6, moose: 1.3, elk: 0, deer: 0, bison: 0},
+   about: 'The real Denali National Park: Denali, the tallest mountain in North America, the Alaska Range, wide tundra valleys, big rivers, caribou, and moose.'},
+  {name: 'Voyageurs', park: true, real: PARK_VO, seed: 1975, km: 1, packScale: 0.35, denSpacing: 9, rivals: 9, bg: '#26301f', fightRate: 0.6,
+   preyMult: {deer: 1.5, moose: 0.7, elk: 0, bison: 0, caribou: 0},
+   about: 'The real Voyageurs National Park: the Kabetogama Peninsula between Rainy, Kabetogama, and Namakan lakes, with hundreds of islands. Deer and beaver country.'},
+  {name: 'Isle Royale', park: true, real: PARK_IR, seed: 1940, km: 0.95, packScale: 0.18, denSpacing: 4.5, rivals: 3, fightRate: 0.6,
+   preyMult: {moose: 1.8, deer: 0, elk: 0, bison: 0, caribou: 0},
+   about: 'The real Isle Royale: a long, wild island in Lake Superior. Moose and wolves have lived here together for decades, and scientists have watched them the whole time.'});
+
 let ysLakeMask = new Uint8Array(TW * TH);   // only the real lakes hold water
-function ysHeights(h, moist, temp, plat){
+// ---- REAL PARKS: every park is a list of real places. This turns the list into land. ----
+// x, y below are km from the map's top-left corner.
+const parkKm = (P, lat, lon) => [(lon - P.lon0) * P.kmLon, (P.lat0 - lat) * P.kmLat];
+const parkPx = (P, lat, lon) => { const [x, y] = parkKm(P, lat, lon); return [x * MAP_W / P.W, y * MAP_H / P.H]; };
+function realHeights(P, h, moist, temp, plat){
   const S = WORLD_SEED * 101, nA = makeNoise(S + 1), nB = makeNoise(S + 2), nM = makeNoise(S + 3);
-  const ranges = YS_RANGES.map(([pts, peak, w]) => [pts.map(([la, lo]) => [...ysKm(la, lo), 0]), peak, w]);
-  const rivers = YS_RIVERS.map(([pts, w]) => [pts.map(([la, lo, el]) => [...ysKm(la, lo), el]), w]);
-  const lakes = YS_LAKES.map(([lev, ells]) => [lev, ells.map(([la, lo, rx, ry, rot]) => [...ysKm(la, lo), rx, ry, (rot || 0) * Math.PI / 180])]);
-  const grass = YS_GRASS.map(([la, lo, rx, ry, rot]) => [...ysKm(la, lo), rx, ry, (rot || 0) * Math.PI / 180]);
-  const cany = YS_CANYONS.map(([la, lo, r]) => [...ysKm(la, lo), r]);
+  const km = (la, lo) => parkKm(P, la, lo);
+  const ranges = P.ranges.map(([pts, peak, w]) => [pts.map(([la, lo]) => [...km(la, lo), 0]), peak, w]);
+  const rivers = (P.rivers || []).map(([pts, w]) => [pts.map(([la, lo, el]) => [...km(la, lo), el]), w]);
+  const lakes = (P.lakes || []).map(([lev, ells]) => [lev, ells.map(([la, lo, rx, ry, rot]) => [...km(la, lo), rx, ry, (rot || 0) * Math.PI / 180])]);
+  const grass = (P.grass || []).map(([la, lo, rx, ry, rot]) => [...km(la, lo), rx, ry, (rot || 0) * Math.PI / 180]);
+  const cany = (P.canyons || []).map(([la, lo, r]) => [...km(la, lo), r]);
+  const land = (P.land || []).map(([pts, w]) => [pts.map(([la, lo]) => [...km(la, lo), 0]), w]);          // islands: land only near these lines
+  const bays = (P.bays || []).map(([la, lo, rx, ry, rot]) => [...km(la, lo), rx, ry, (rot || 0) * Math.PI / 180]);   // bays cut into an island's coast
+  const [t0, tRef, tLapse, tMin, tMax] = P.temp;
   const inEll = (x, y, [cx, cy, rx, ry, a]) => { const dx = x - cx, dy = y - cy, u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a); return (u / rx) ** 2 + (v / ry) ** 2; };
   const near = (x, y, pts) => {   // distance to a line of points, and the elevation along it
     if(pts.length === 1) return [Math.hypot(x - pts[0][0], y - pts[0][1]), pts[0][2]];
@@ -657,38 +821,49 @@ function ysHeights(h, moist, temp, plat){
     return [best, el];
   };
   for(let ty = 0; ty < TH; ty++) for(let tx = 0; tx < TW; tx++){
-    const i = ty * TW + tx, x = (tx + 0.5) / TW * YS.W, y = (ty + 0.5) / TH * YS.H;
-    // the high, rolling Yellowstone Plateau, about 2,400 m
-    let m = 2380 + (fbm(nA, x * 0.05, y * 0.05, 4) - 0.5) * 180 + (fbm(nB, x * 0.25, y * 0.25, 3) - 0.5) * 50;
+    const i = ty * TW + tx, x = (tx + 0.5) / TW * P.W, y = (ty + 0.5) / TH * P.H;
+    // the ground between the mountains (Yellowstone: the high, rolling plateau, about 2,400 m)
+    const base = P.baseNS ? P.baseNS[0] + (P.baseNS[1] - P.baseNS[0]) * y / P.H : P.base;
+    let m = base + (fbm(nA, x * 0.05, y * 0.05, 4) - 0.5) * P.vary[0] + (fbm(nB, x * 0.25, y * 0.25, 3) - 0.5) * P.vary[1];
     const rg = 1 - Math.abs(fbm(nB, x * 0.12 + 7, y * 0.12, 4) * 2 - 1);
     const wig = (fbm(nM, x * 0.09 + 31, y * 0.09, 3) - 0.5) * 2;
-    for(const [pts, peak, w] of ranges){ const [d0] = near(x, y, pts), d = Math.max(0, d0 + wig * w * 0.9); if(d < w * 3) m += (peak - 2350) * Math.exp(-0.5 * (d / w) ** 2) * (0.7 + 0.35 * rg); }
-    // lakes get a rim so they hold water
+    for(const [pts, peak, w] of ranges){ const [d0] = near(x, y, pts), d = Math.max(0, d0 + wig * w * 0.9); if(d < w * 3) m += (peak - P.rangeBase) * Math.exp(-0.5 * (d / w) ** 2) * (0.7 + 0.35 * rg); }
+    // islands: everything far from the island's lines is open water (like Lake Superior)
+    let sea = false;
+    if(land.length){
+      let dl = 1e9; for(const [pts, w] of land){ const [d0] = near(x, y, pts); dl = Math.min(dl, d0 / w); }
+      dl += (fbm(nM, x * 0.35, y * 0.35, 3) - 0.5) * 0.9;
+      for(const e of bays) if(inEll(x, y, e) < 1) dl = Math.max(dl, 1.2);
+      if(dl > 1){ sea = true; m = P.seaLevel - 40 - Math.min(dl - 1, 3) * 60; }   // deeper farther from shore
+      else if(dl > 0.75) m = Math.min(m, P.seaLevel + 8 + (1 - dl) * 120);   // low ground at the shore
+    }
+    // lakes get a rim so they hold water (some lakes have islands)
     let lakeLev = 0, inLake = false;
-    for(const [lev, ells] of lakes){ let q = 1e9; for(const e of ells) q = Math.min(q, inEll(x, y, e)); if(q < 1){ inLake = true; lakeLev = lev; } else if(q < 2.2) m = Math.max(m, lev + 25); }
+    if(!sea) for(const [lev, ells] of lakes){ let q = 1e9; for(const e of ells) q = Math.min(q, inEll(x, y, e)); if(P.lakeRough) q += (fbm(nB, x * 0.4 + 20, y * 0.4, 3) - 0.5) * P.lakeRough; if(q < 1){ inLake = true; lakeLev = lev; } else if(q < 2.2) m = Math.max(m, lev + 25); }
+    if(inLake && P.lakeIslands && fbm(nA, x * 0.6 + 50, y * 0.6, 3) > P.lakeIslands){ inLake = false; m = lakeLev + 12; }
     // rivers carve their valleys, so the water follows the real rivers
-    for(const [pts, w] of rivers){ const [d0, el] = near(x, y, pts), d = Math.max(0, d0 + wig * w * 0.5); if(d < w * 4) m = Math.min(m, el + 420 * (d / w) ** 2 - (d < w * 0.4 ? 8 : 0)); }
+    if(!sea) for(const [pts, w] of rivers){ const [d0, el] = near(x, y, pts), d = Math.max(0, d0 + wig * w * 0.5); if(d < w * 4) m = Math.min(m, el + (P.riverDepth || 420) * (d / w) ** 2 - (d < w * 0.4 ? 8 : 0)); }
     if(inLake) m = lakeLev - 30;
     ysLakeMask[i] = inLake ? 1 : 0;
-    h[i] = (m - 1300) / 2600;
+    h[i] = (m - P.hA) / P.hB;
     // grassland valleys, little forest meadows, and dry sagebrush down low
     let g = 0; for(const e of grass){ const q = inEll(x, y, e); if(q < 1) g = Math.max(g, 1 - q * 0.6); }
-    if(fbm(nM, x * 0.15, y * 0.15, 3) > 0.68) g = Math.max(g, 0.7);
-    if(m < 2000) g = Math.max(g, 0.8);
-    for(const [la, lo, r] of YS_THERMAL){ const [cx, cy] = ysKm(la, lo); if(Math.hypot(x - cx, y - cy) < r) g = 1; }   // no trees in geyser basins
+    if(fbm(nM, x * 0.15, y * 0.15, 3) > (P.meadows || 0.68)) g = Math.max(g, 0.7);
+    if(m < (P.grassBelow || -1e9)) g = Math.max(g, 0.8);
+    for(const [la, lo, r] of (P.thermal || [])){ const [cx, cy] = km(la, lo); if(Math.hypot(x - cx, y - cy) < r) g = 1; }   // no trees in geyser basins
     moist[i] = g > 0.5 ? 0.2 : 0.6;
-    temp[i] = clamp(0.5 - (m - 2100) / 3000, 0.3, 0.6);   // lodgepole pine up high, mixed forest lower down, no tundra
+    temp[i] = clamp(t0 - (m - tRef) / tLapse + (P.tNoise ? (fbm(nB, x * 0.2 + 90, y * 0.2, 3) - 0.5) * P.tNoise * 2 : 0), tMin, tMax);
     let pl = 0; for(const [cx, cy, r] of cany) pl = Math.max(pl, Math.exp(-0.5 * ((x - cx) ** 2 + (y - cy) ** 2) / (r * r)));
     plat[i] = pl;
   }
 }
-function ysFeatures(){ for(const [name, type, lat, lon, major] of YS_PLACES){ const [x, y] = ysPx(lat, lon); features.push({name, type, x, y, major: !!major}); } }
+function realFeatures(P){ for(const [name, type, lat, lon, major] of P.places){ const [x, y] = parkPx(P, lat, lon); features.push({name, type, x, y, major: !!major}); } }
 // geyser basins (under the trees) and roads (on top)
-function drawYellowstoneExtras(g, s, layer){
+function drawParkExtras(P, g, s, layer){
   if(layer === 'ground'){
     const r = mulberry32(77);
-    for(const [la, lo, km] of YS_THERMAL){
-      const [cx, cy] = ysPx(la, lo), R = km * MAP_W / YS.W;
+    for(const [la, lo, km] of (P.thermal || [])){
+      const [cx, cy] = parkPx(P, la, lo), R = km * MAP_W / P.W;
       for(let k = 0; k < 7; k++){ const x = cx + (r() - 0.5) * R, y = cy + (r() - 0.5) * R, rr = R * (0.3 + r() * 0.4);
         const gr = g.createRadialGradient(x, y, 0, x, y, rr);
         gr.addColorStop(0, s === 'winter' ? 'rgba(250,250,246,.95)' : 'rgba(236,230,210,.95)'); gr.addColorStop(0.7, 'rgba(214,160,80,.6)'); gr.addColorStop(1, 'rgba(180,120,60,0)');
@@ -700,16 +875,16 @@ function drawYellowstoneExtras(g, s, layer){
     g.lineCap = 'round'; g.lineJoin = 'round';
     for(const [w, col] of [[2.4, 'rgba(250,240,215,.75)'], [1.1, '#a8352a']]){
       g.lineWidth = w; g.strokeStyle = col;
-      for(const road of YS_ROADS){ g.beginPath(); road.forEach(([la, lo], k) => { const [x, y] = ysPx(la, lo); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+      for(const road of (P.roads || [])){ g.beginPath(); road.forEach(([la, lo], k) => { const [x, y] = parkPx(P, la, lo); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
     }
   }
 }
 // the park boundary, drawn on top of everything on the map
-function drawParkBoundary(){
+function drawParkBoundary(P){
   ctx.lineJoin = 'round';
   for(const [w, col, dash] of [[3.2, 'rgba(25,18,8,.6)', []], [1.6, '#f3d27a', [7, 5]]]){
     ctx.lineWidth = w / view.s; ctx.strokeStyle = col; ctx.setLineDash(dash.map(v => v / view.s));
-    ctx.beginPath(); YS_BOUNDARY.forEach(([la, lo], k) => { const [x, y] = ysPx(la, lo); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    ctx.beginPath(); P.boundary.forEach(([la, lo], k) => { const [x, y] = parkPx(P, la, lo); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
   }
   ctx.setLineDash([]);
 }
@@ -807,7 +982,7 @@ function genTerrain(){
   const h = new Float32Array(N), moist = new Float32Array(N), temp = new Float32Array(N), plat = new Float32Array(N);
   const nz = {nShape: makeNoise(S+1), nRidge: makeNoise(S+2), nWig: makeNoise(S+3), nDet: makeNoise(S+4), nMoist: makeNoise(S+5), nShield: makeNoise(S+6), nWarp: makeNoise(S+8), nCoast: makeNoise(S+9)};
   const wr = mulberry32(WORLD_SEED * 101 + 7);
-  if(M.custom === 'yellowstone') ysHeights(h, moist, temp, plat);
+  if(M.real) realHeights(M.real, h, moist, temp, plat);
   else {
   const bowls = makeBowls(M, wr);
   // connected maps: the map next door (and its lakes), so the land can be blended at the border
@@ -851,7 +1026,7 @@ function genTerrain(){
     }
   }
   // ---- terrain type for each spot ----
-  const ysOnly = M.custom === 'yellowstone';
+  const ysOnly = !!M.real;   // real parks: only the real lakes hold water
   const biome = new Uint8Array(N);
   for(let i = 0; i < N; i++){
     if(filled[i] <= 0 && h[i] <= 0){ biome[i] = OCEAN; continue; }
@@ -900,7 +1075,7 @@ function landBiome(e, t, m){
 
 // ---- give names to lakes, rivers, canyons, peaks and other places ----
 function genFeatures(){
-  if(MAPS[MAP].custom === 'yellowstone'){ ysFeatures(); return; }
+  if(MAPS[MAP].real){ realFeatures(MAPS[MAP].real); return; }
   const wr = rand;   // new place names every game (so packs get new names too)
   const pool = shuffle([...FEATURE_WORDS], wr), used = new Set();
   const take = forced => { if(forced && !used.has(forced)){ used.add(forced); return forced; } while(pool.length){ const n = pool.pop(); if(!used.has(n)){ used.add(n); return n; } } return 'Nameless'; };
@@ -1011,14 +1186,14 @@ function paintSeason(s){
   }
   g.putImageData(img, 0, 0);
   g.scale(RES, RES);
-  const ysMap = MAPS[MAP].custom === 'yellowstone';
-  if(ysMap) drawYellowstoneExtras(g, s, 'ground');
+  const ysMap = MAPS[MAP].real;
+  if(ysMap) drawParkExtras(ysMap, g, s, 'ground');
   drawTrees(g, s);
   const rl = document.createElement('canvas'); rl.width = PW; rl.height = PH;
   const rg = rl.getContext('2d'); rg.scale(RES, RES); drawRivers(rg, s);
   rg.setTransform(1, 0, 0, 1, 0, 0); rg.globalCompositeOperation = 'destination-out'; rg.drawImage(waterMask(), 0, 0);
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(rl, 0, 0); g.scale(RES, RES);
-  if(ysMap) drawYellowstoneExtras(g, s, 'roads');
+  if(ysMap) drawParkExtras(ysMap, g, s, 'roads');
   return cv;
 }
 // a picture that is solid wherever the map is lake or sea (same pixels as the painted water)
@@ -2717,7 +2892,7 @@ function drawMap(){
   if(homeBg){}
   else if(game.layer === 'territory') ctx.drawImage(terrCanvas, 0, 0, MAP_W, MAP_H);
   else { ctx.globalAlpha = 0.3; ctx.drawImage(terrCanvas, 0, 0, MAP_W, MAP_H); ctx.globalAlpha = 1; if(heatDirty) renderHeat(); ctx.drawImage(heatCanvas, 0, 0, MAP_W, MAP_H); }
-  if(MAPS[MAP].custom === 'yellowstone') drawParkBoundary();
+  if(MAPS[MAP].real && MAPS[MAP].real.boundary) drawParkBoundary(MAPS[MAP].real);
   // mark-territory mode: show where you can claim
   if(game.mark && game.player){
     const P = game.player, can = P.cells.length < capOf(P);
@@ -2745,7 +2920,10 @@ function drawMap(){
   const r = clamp(4 * Math.sqrt(zoom), 4, 8);
   { const hd = game.choosingDen && hoverCell >= 0 ? denForArea(hoverCell) : -1, used = new Set(packs.filter(p => !p.dead).map(p => p.den));
     for(const d of denSites){ if(used.has(d)) continue;
-      ctx.globalAlpha = game.choosingDen ? (denFree(d) ? 1 : 0.4) : 0.75;
+      // hide den sites you can't use: taken ones while you pick your spot, and ones inside another pack's land
+      const mine = game.player && owner[d] === game.player.id;
+      if(game.choosingDen ? !denFree(d) : (owner[d] !== -1 && !mine)) continue;
+      ctx.globalAlpha = game.choosingDen ? 1 : 0.75;
       const [X, Y] = S((d % CW + 0.5) * CELL, (((d / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r * 0.95, d === hd); }
     ctx.globalAlpha = 1; }
   if(!homeBg) for(const p of packs){ if(p.dead) continue; const [X, Y] = S((p.den % CW + 0.5) * CELL, (((p.den / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r, p.isPlayer); }
@@ -3008,7 +3186,8 @@ $('druidBtn').onclick = showDruidPick;
 function beginGame(){
   for(const id of ['hud', 'side', 'sideBtn', 'top', 'log', 'setBtn']) $(id).hidden = false;
   game.started = true; game.lastSeason = seasonOf();
-  log(`The ${game.player.name} claimed land near ${features[cFeat[game.player.den]].name}.`);
+  const nearPlace = features[cFeat[game.player.den]];
+  log(`The ${game.player.name} claimed land${nearPlace ? ' near ' + nearPlace.name : ''}.`);
   uiDirty = true;
   if(game.druid) queueEvent({title: `Secret unlocked: the Druid Peak Pack`, text: `You are <b>wolf ${setup.name}</b>, leader of the legendary <b>Druid Peak Pack</b>:${game.player.wolves.length} wolves living in Lamar Valley, the best elk country in Yellowstone. Your mate is ${game.player.wolves[1].name}.<br><br>Every pack in the park knows your name. Keep it that way for as long as you live (wolves can live up to ${MAX_AGE_YEARS} years).`,
     fact: 'The real Druid Peak Pack lived in Lamar Valley from 1996 to 2010. Around 2000 it grew to 37 wolves, one of the biggest packs ever recorded. Its leaders, wolves 21 and 42, are some of the most famous wolves in the world.', buttons: [{label: "Let's go!", main: true}]});
@@ -3033,7 +3212,7 @@ window.addEventListener('resize', resize);
 
 function buildWorld(i){
   MAP = i; WORLD_SEED = MAPS[i].seed;
-  const km = MAPS[i].km || 5; KM2_PER_AREA = km * km; AREA = 25 / KM2_PER_AREA; LIN = 5 / km;
+  const km = MAPS[i].km || 5; KM2_PER_AREA = km * km; AREA = 25 / KM2_PER_AREA * (MAPS[i].packScale || 1); LIN = 5 / km;   // packScale: smaller territories (Isle Royale) or bigger (Denali)
   // wipe the old world
   features.length = 0;
   for(const a of [cLand, cH, cWater, cDen, cHigh, cTundra, cMain, cFeat, cTemp]) a.fill(0);
