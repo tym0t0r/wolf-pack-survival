@@ -495,14 +495,14 @@ const LANDS = {
                    [0.8, 0.66, 0.92, 0.74, 0.05], [0.56, 0.14, 0.62, 0.05, 0.05]],
            bays: [], capes: [[0.17, 0.08, 0.02, 0.015, 0.3], [0.94, 0.46, 0.015, 0.02, 0.3], [0.46, 0.9, 0.02, 0.015, 0.3]]},
   north:  {seed: 402, cols: 1, rows: 2, ex: 0.46, ey: 0.46, round: 1.8, warp: 0.26,
-           bays: [[0.96, 0.3, 0.16, 0.06, 0.5], [0.4, 0.02, 0.06, 0.08, 0.4]], capes: [[0.06, 0.7, 0.1, 0.05, 0.3]]},   // The Frozen North, top to bottom
+           bays: [[0.96, 0.3, 0.16, 0.06, 0.5], [0.4, 0.02, 0.06, 0.08, 0.4]], capes: [[0.06, 0.7, 0.1, 0.05, 0.3], [0.28, 0.86, 0.14, 0.08, 0.35], [0.78, 0.8, 0.13, 0.1, 0.35]]},   // The Frozen North, top to bottom
 };
 const CONTINENT = {
   'Cedar Coast':      {group: LANDS.divide, col: 0, row: 0, next: {E: 'High Divide'}, edgeSea: 85, land: 0.3, seaW: 0, coastX: 0.24, ridge: {x: 0.6, tilt: 0.12, width: 0.07}, extraRidges: [[0.6, 0.05, 0.12, 0.3]], preyMult: {elk: 1.4, deer: 1.6, moose: 0.5, caribou: 0, bison: 0}},
   'High Divide':      {group: LANDS.divide, col: 1, row: 0, next: {W: 'Cedar Coast', S: 'Sagebrush Plains'}, denSpacing: 6.6, edgeSea: 85, land: 0.28, coastRough: 0.4, bays: []},
   'Sagebrush Plains': {group: LANDS.divide, col: 1, row: 1, next: {N: 'High Divide'}, denSpacing: 5.8, edgeSea: 85, land: 0.3, coastRough: 0.35, bays: [], capes: []},
   'Barren Grounds':   {group: LANDS.north, col: 0, row: 0, next: {S: 'Boreal Forest'}, edgeSea: 85, land: 0.37, seaN: 0, preyMult: {caribou: 2.1, moose: 0.8, elk: 0, bison: 0, deer: 0}},
-  'Boreal Forest':    {group: LANDS.north, col: 0, row: 1, next: {N: 'Barren Grounds'}, preyMult: {moose: 1.6, caribou: 1, deer: 0.6, elk: 0.3, bison: 0.3}, edgeSea: 85, land: 0.37, coastRough: 0.35, bays: []},
+  'Boreal Forest':    {group: LANDS.north, col: 0, row: 1, next: {N: 'Barren Grounds'}, denSpacing: 7.4, preyMult: {moose: 1.6, caribou: 1, deer: 0.6, elk: 0.3, bison: 0.3}, edgeSea: 85, land: 0.43, tempBase: 0.32, moistAdd: 0.15, wetSpots: [], coastRough: 0.35, bays: []},
 };
 for(const m of MAPS) Object.assign(m, CONTINENT[m.name] || {});
 let MAP = 0;
