@@ -496,20 +496,20 @@ MAPS.push({name: 'Yellowstone', park: true, seed: 1872, custom: 'yellowstone', k
 // ---- five more maps (2026-12-05); made into continents below (2026-12-06) ----
 const BIG = {ex: 5, ey: 5, round: 2};
 MAPS.push(
-  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Cedar Coast', about: 'Rainy forest running down to a rocky ocean coast in the west, with snowy mountains along the east. Lots of deer and elk.', preyMult: {elk: 1.2, deer: 1.4, moose: 0.5, caribou: 0, bison: 0}, seed: 311, land: 0.2, rough: 0.6, slope: [0.35, 0], seaW: 0.2, coastRough: 0.55, fjordX: 0.45,
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Cedar Coast', about: 'Great Divide, west. Rainy forest running down to a rocky ocean coast in the west, with snowy mountains along the east. Lots of deer and elk.', preyMult: {elk: 1.2, deer: 1.4, moose: 0.5, caribou: 0, bison: 0}, seed: 311, land: 0.2, rough: 0.6, slope: [0.35, 0], seaW: 0.2, coastRough: 0.55, fjordX: 0.45,
    capes: [[0.09, 0.3, 0.03, 0.05, 0.35], [0.07, 0.72, 0.04, 0.03, 0.3], [0.13, 0.52, 0.02, 0.02, 0.25]],
    coastX: 0.32, ridge: {x: 0.9, tilt: 0.12, width: 0.08}, bays: [[0.22, 0.42, 0.08, 0.02, 0.4]], lakeMin: 0.03,
    tempBase: 0.34, tempGrad: 0.28, moistAdd: 0.22, moistNoise: 0.3, wetSpots: [[0.62, 0.55, 0.12, -0.5]]},
-  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'High Divide', about: 'A big snowy mountain range with alpine lakes and canyons, forest valleys, and a grassy basin. The toughest winters.', preyMult: {elk: 1.3, deer: 1, moose: 0.8, caribou: 0.2, bison: 0.3}, seed: 312, land: 0.1, rough: 0.5, slope: [0, 0.3], ridge: {x: 0.45, tilt: 0.15, width: 0.12}, coastX: 0.2,
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'High Divide', about: 'Great Divide, middle. A big snowy mountain range with alpine lakes and canyons, forest valleys, and a grassy basin. The toughest winters.', preyMult: {elk: 1.3, deer: 1, moose: 0.8, caribou: 0.2, bison: 0.3}, seed: 312, land: 0.1, rough: 0.5, slope: [0, 0.3], ridge: {x: 0.45, tilt: 0.15, width: 0.12}, coastX: 0.2,
    extraRidges: [[0.78, 0.07, -0.1, 0.4], [0.22, 0.05, 0.2, 0.3]], lakeMin: 0.035, lakes: {n: 2, x: 0.3, w: 0.4, y: 0.2, h: 0.6},
    tempBase: 0.55, tempGrad: 0.2, moistNoise: 0.25},
-  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Sagebrush Plains', about: 'Wide open grassland cut by canyons, with rivers lined with trees and a patch of wooded hills. Home of the bison.', preyMult: {bison: 1.4, deer: 1.2, elk: 0.8, moose: 0, caribou: 0}, seed: 313, land: 0.16, rough: 0.3, plateau: [0.6, 0.65, 0.22, 0.16],
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Sagebrush Plains', about: 'Great Divide, south. Wide open grassland cut by canyons, with rivers lined with trees and a patch of wooded hills. Home of the bison.', preyMult: {bison: 1.4, deer: 1.2, elk: 0.8, moose: 0, caribou: 0}, seed: 313, land: 0.16, rough: 0.3, plateau: [0.6, 0.65, 0.22, 0.16],
    extraRidges: [[0.08, 0.05, 0.1, 0.25]], hills: [[0.33, 0.35, 0.07, 0.3]], wetSpots: [[0.33, 0.35, 0.09, 0.55]], lakeMin: 0.04,
    tempBase: 0.5, tempGrad: 0.2, moistAdd: -0.3, moistNoise: 0.2},
-  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Barren Grounds', tundraDen: 0.7, caribouWinter: 0.9, about: 'Cold, treeless tundra full of ponds, with islands off the north coast and spruce forest in the south. Follow the caribou.', preyMult: {caribou: 1.8, moose: 0.6, elk: 0, bison: 0, deer: 0}, seed: 314, land: 0.17, rough: 0.4, slope: [0, 0.3], seaN: 0.14, coastRough: 0.5,
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Barren Grounds', tundraDen: 0.7, caribouWinter: 0.9, about: 'Frozen North, top. Cold, treeless tundra full of ponds, with islands off the north coast and spruce forest in the south. Follow the caribou.', preyMult: {caribou: 1.8, moose: 0.6, elk: 0, bison: 0, deer: 0}, seed: 314, land: 0.17, rough: 0.4, slope: [0, 0.3], seaN: 0.14, coastRough: 0.5,
    capes: [[0.3, 0.06, 0.04, 0.025, 0.3], [0.7, 0.08, 0.05, 0.02, 0.3]], hills: [[0.7, 0.6, 0.08, 0.35], [0.25, 0.72, 0.06, 0.25]],
    lakes: {n: 30, x: 0.05, w: 0.9, y: 0.25, h: 0.7}, pondR: 0.35, lakeMin: 0.01, tempBase: -0.1, tempGrad: 0.45, moistNoise: 0.2},
-  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Boreal Forest', about: 'Endless spruce forest with lakes everywhere, open bogs, and bare hilltops. Moose country.', preyMult: {moose: 1.4, caribou: 0.8, deer: 0.6, elk: 0.3, bison: 0.3}, seed: 315, land: 0.2, rough: 0.38, slope: [0.1, 0.1], shield: [0.5, 0.5, 0.45, 0.45],
+  {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Boreal Forest', about: 'Frozen North, bottom. Endless spruce forest with lakes everywhere, open bogs, and bare hilltops. Moose country.', preyMult: {moose: 1.4, caribou: 0.8, deer: 0.6, elk: 0.3, bison: 0.3}, seed: 315, land: 0.2, rough: 0.38, slope: [0.1, 0.1], shield: [0.5, 0.5, 0.45, 0.45],
    lakes: {n: 18, x: 0.05, w: 0.9, y: 0.05, h: 0.9}, pondR: 0.8, bigLakes: [[0.4, 0.4, 0.03, 0.14]], lakeMin: 0.01,
    hills: [[0.2, 0.2, 0.08, 0.35]], wetSpots: [[0.65, 0.78, 0.1, -0.45]], tempBase: 0.24, tempGrad: 0.35, moistNoise: 0.25});
 // ---- 2026-12-06: two connected lands. Each map is still its own map, but the land keeps going across the border. ----
@@ -2764,7 +2764,7 @@ function showHunting(){
   }
   const kills = Object.entries(P.kills).map(([k, v]) => `${PREY_INFO[k].label}: ${v}`).join(' · ') || 'none yet';
   const show = P.focus === 'auto' ? auto : P.focus;
-  openPanel(`<h2>Hunting</h2><p>${n} wolves can hunt right now. Click a row to choose what your pack hunts.</p>
+  openPanel(`<h2>Hunting</h2><p>${n} wolves can hunt right now. Tap a row to choose what your pack hunts.</p>
     <table class="list"><tr><th>Prey</th><th>In your land</th><th>Catch chance</th><th>Meat</th><th>Danger</th></tr>${rows}</table>
     <p class="small">Kills so far: ${kills}</p>
     <div class="fact">💡 <b>${PREY_INFO[show].label}:</b> ${PREY_INFO[show].fact}</div>`, true);
@@ -2779,17 +2779,22 @@ function showHomeHelp(){
 function helpHTML(){
   return (`<h2>How to play</h2>
     <p><b>Goal:</b> keep your pack alive and thriving for as long as <i>you</i> live. Wolves can live up to 12 years (most die much sooner). When your wolf dies, the game ends and you see how strong a pack you left behind: Legendary, Thriving, Surviving, or Struggling.</p>
+    <p><b>Your wolf:</b> on the home screen, tap your name badge in the top-left corner to pick your name, male or female, pack color, fur, eyes, and frame. Your wolf is saved on this device, so it stays the same after Play again. You can't change it during a game.</p>
+    <p><b>Maps:</b> tap <b>Maps</b> to choose where to play. The Wolf World has eight continents: three islands, the Great Divide (Cedar Coast, High Divide, and Sagebrush Plains are joined together), and the Frozen North (Barren Grounds and Boreal Forest are joined). Each map is played on its own. Tap the <b>globe</b> in the top-right corner to see the whole Wolf World.</p>
+    <p><b>National Parks:</b> Yellowstone, Grand Teton, Glacier, Denali, Voyageurs, and Isle Royale are built from real places: the real mountains, rivers, lakes, and names. Each park has the prey that really lives there.</p>
+    <p><b>Starting:</b> press <b>Play</b>, then tap where you want your territory. It needs a free den site close by. Only den sites you can use are shown.</p>
+    <p><b>Speed:</b> the buttons at the bottom pause the game or make it go faster. On a computer, the space bar pauses.</p>
     <p><b>Food:</b> your pack hunts by itself every day. Better land (more prey) means more food. Use <b>Hunting</b> to pick the prey.</p>
-    <p><b>Territory:</b> turn on <b>Mark territory</b>, then click or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and click or drag on your own land (you can't give up your den, or land that would cut your territory in two).</p>
+    <p><b>Territory:</b> turn on <b>Mark territory</b>, then tap or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and tap or drag on your own land (you can't give up your den, or land that would cut your territory in two).</p>
     <p><b>Den sites:</b> every extra den site inside your land (up to 3) makes your pups safer and your litters a little bigger. Real packs move their pups to another den when danger comes close.</p>
-    <p><b>Fights:</b> click another pack's land and press <b>Attack</b>. Watch the battle play out in the red zone on the map! Winning takes some of their land, not always all of it. A red zone somewhere else means two other packs are fighting.</p>
-    <p><b>Dots:</b> every wolf is a dot in its pack's color. Black dots are lone wolves. Point at a dot to see who it is.</p>
+    <p><b>Fights:</b> tap another pack's land and press <b>Attack</b>. Watch the battle play out in the red zone on the map! Winning takes some of their land, not always all of it. A red zone somewhere else means two other packs are fighting.</p>
+    <p><b>Dots:</b> every wolf is a dot in its pack's color. Black dots are lone wolves. Tap a dot to see who it is.</p>
     <p><b>New wolves:</b> lone wolves (black dots) and wolves from other packs may ask to join you.</p>
-    <p><b>Islands:</b> on Caribou Coast and Thunder Isle, wolves can cross short stretches of water (up to about 15 km) to claim land on nearby islands. Real wolves do this too: wolves reached Isle Royale by walking across winter ice.</p>
-    <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to valleys in winter.</p>
-    <p><b>Map:</b> scroll to zoom, drag to move. Click any area to see its prey and water.</p>
-    <p><b>Your wolf:</b> click your picture in the top-left corner to change its fur, eyes, and frame.</p>
-    <p><b>Space bar</b> pauses.</p>`);
+    <p><b>Islands:</b> on Caribou Coast and Thunder Isle, wolves can cross short stretches of water (up to about 15 km) to claim land on nearby islands. Isle Royale is one island in Lake Superior with only a few packs and moose to hunt. Real wolves first reached it by walking across winter ice.</p>
+    <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
+    <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
+    <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
+    <p><b>Home screen tabs:</b> the trophy shows your <b>Pack records</b>, the book is <b>Wolf facts</b> about real wolves, and the question mark is this help.</p>`);
 }
 
 // =====================================================================
@@ -3048,7 +3053,7 @@ function hover(e){
     const denOf = packs.find(p => !p.dead && p.den === hoverCell);
     if(denOf) t = `Den of the ${denOf.name}`;
     else if(denSites.includes(hoverCell) && !game.choosingDen) t = o >= 0 ? `Den site in the ${packs[o].name}'s land` : 'Empty den site';
-    else if(game.choosingDen) t = denSites.includes(hoverCell) && denFree(hoverCell) ? 'Free den site' : denForArea(hoverCell) >= 0 ? '✅ Click to make your territory here' : o >= 0 ? `${packs[o].name}'s land` : '❌ No free den site close enough';
+    else if(game.choosingDen) t = denSites.includes(hoverCell) && denFree(hoverCell) ? 'Free den site' : denForArea(hoverCell) >= 0 ? '✅ Tap to make your territory here' : o >= 0 ? `${packs[o].name}'s land` : '❌ No free den site close enough';
     else if(o >= 0) t = `${packs[o].name} · ${packs[o].wolves.length} wolves`;
     else t = `Unclaimed · ${terrainName(hoverCell)}`;
   }
@@ -3100,8 +3105,8 @@ function setMarkMode(m){
   game.mark = m === 'mark'; game.unmark = m === 'unmark';
   $('bMark').classList.toggle('on', game.mark); $('bUnmark').classList.toggle('on', game.unmark);
   cv.classList.toggle('marking', game.mark || game.unmark);
-  if(game.mark) toast('Click or drag on empty land next to yours');
-  if(game.unmark) toast('Click or drag on your land to give it up');
+  if(game.mark) toast('Tap or drag on empty land next to yours');
+  if(game.unmark) toast('Tap or drag on your land to give it up');
 }
 $('bMark').onclick = () => setMarkMode(game.mark ? null : 'mark');
 $('bUnmark').onclick = () => setMarkMode(game.unmark ? null : 'unmark');
@@ -3137,7 +3142,7 @@ $('tabRecords').onclick = showRecords;
 $('tabFacts').onclick = openFacts;
 $('goBtn').onclick = () => {
   $('start').hidden = true; leaveHome(); game.choosingDen = true;
-  $('hint').innerHTML = 'Click where you want your territory.<br><span class="small">It needs a free den site close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
+  $('hint').innerHTML = 'Tap where you want your territory.<br><span class="small">It needs a free den site close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
 };
 // SECRET: the hidden paw on the start screen makes you the Druid Peak Pack,
 // the famous Yellowstone pack that ruled Lamar Valley from 1996 to 2010.
