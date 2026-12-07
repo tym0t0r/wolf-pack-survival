@@ -212,6 +212,7 @@
   #mapsScreen h2{margin:0 0 18px;font-size:30px;letter-spacing:1px}
   #mapList{width:min(960px,100%);max-height:calc(100% - 150px);overflow:auto}
   .mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  #mapList h3:first-child{margin-top:0}
   #mapList h3{margin:22px 0 10px;font-size:22px;letter-spacing:1px;color:var(--gold);text-transform:uppercase}
   .mapCard{padding:16px 18px;border-radius:12px;text-align:left;border:2px solid rgba(196,164,104,.4);display:flex;flex-direction:column;justify-content:flex-start}
   body.home #toast{z-index:24}
@@ -2595,6 +2596,56 @@ const WOLF_FACTS = [
       'Wolf 302, a male from the Druid Peak Pack\'s family, was famous for being a charming troublemaker who usually avoided fights.',
       'On Isle Royale, scientists have studied the wolves and moose every winter since 1958. It is the longest study of its kind in the world.',
       'In Denali, wolves near the park road, like the East Fork Pack, have been watched by visitors and scientists for decades.']},
+  {ch: 'National Parks', title: 'Grand Teton', big: '13,775 ft', bigLabel: 'height of the Grand Teton (4,199 m)',
+    text: 'Nobody brought wolves to Grand Teton. After wolves returned to Yellowstone, some of them walked south on their own and settled in Jackson Hole in the late 1990s.',
+    text2: 'Elk are the main prey here. Thousands of elk spend the winter on the National Elk Refuge, just south of the park, and wolves follow them there.',
+    more: ['Packs here travel in and out of the park, onto national forest land and the Elk Refuge.',
+      'Moose live along the rivers and willow flats, and wolves sometimes hunt them.',
+      'Jackson Hole has its own bison herd, and some packs have learned to hunt bison.',
+      'Grizzly bears and wolves often meet at kills here, just like in Yellowstone.',
+      'The Snake River winds through the valley, and its cottonwood and willow bottoms are good places for wolves to travel and hunt.',
+      'The Teton Range is one of the youngest mountain ranges in the Rocky Mountains.',
+      'Grand Teton became a national park in 1929, and most of Jackson Hole was added in 1950.']},
+  {ch: 'National Parks', title: 'Glacier', big: '1986', bigLabel: 'the first wolf pups born in the western US in over 50 years',
+    text: 'Wolves came back to Glacier on their own. In the 1980s, wolves from Canada wandered down the North Fork of the Flathead River, and in 1986 a pack had the first wolf pups known in the western United States in over 50 years.',
+    text2: 'The wolves of the North Fork valley became some of the most studied wolves in the Rockies. Their success helped show that wolves could live in the West again.',
+    more: ['That first pack was nicknamed the Magic Pack because it seemed to appear and disappear.',
+      'Glacier\'s wolves hunt white-tailed deer, elk, and moose.',
+      'Wolves cross the border between Canada and the US freely, so a pack here can live in two countries.',
+      'Glacier and Canada\'s Waterton Lakes National Park together make the Waterton-Glacier International Peace Park.',
+      'Grizzly bears, mountain lions, wolverines, and lynx live in Glacier too.',
+      'The Continental Divide runs through the park. Water on one side flows to the Pacific Ocean, and on the other side to the Atlantic.',
+      'Glacier had about 150 glaciers in 1850. Today only around 25 are big enough to count.']},
+  {ch: 'National Parks', title: 'Denali', big: '20,310 ft', bigLabel: 'Denali, the tallest mountain in North America (6,190 m)',
+    text: 'Denali\'s wolves live in one of the wildest places left on Earth. Packs roam huge territories across tundra, spruce forest, and wide gravel river valleys, hunting caribou, moose, and Dall sheep.',
+    text2: 'Scientist Adolph Murie studied Denali\'s wolves in the 1930s and 1940s. His book, The Wolves of Mount McKinley, was one of the first to show that wolves mostly catch young, old, or weak animals.',
+    more: ['The East Fork Pack has lived near the park road since Murie\'s time.',
+      'Usually around 50 to 100 wolves live in the park.',
+      'Dall sheep are white wild sheep that escape wolves by climbing steep, rocky slopes.',
+      'Denali\'s caribou travel across the park with the seasons, and the wolves follow them.',
+      'In winter it can drop below -40 degrees, and the sun stays low for months.',
+      'In summer the sun barely sets, so wolves can hunt in daylight almost all night.',
+      'Most visitors ride buses on the one road into the park, and spotting a wolf from the bus is a highlight of many trips.']},
+  {ch: 'National Parks', title: 'Voyageurs', big: '500+', bigLabel: 'islands in Voyageurs National Park',
+    text: 'Voyageurs is a park made mostly of lakes and islands on the border between Minnesota and Canada. Its wolves hunt white-tailed deer, moose, and lots of beavers.',
+    text2: 'Scientists with the Voyageurs Wolf Project use collars and trail cameras to follow the wolves. They found that in spring and summer, some wolves wait quietly for hours beside beaver trails to ambush beavers.',
+    more: ['When wolves catch beavers that wander away from water, it can change where new beaver ponds form.',
+      'Packs here have fairly small territories, because deer and beavers live close together.',
+      'In winter the big lakes freeze, and wolves travel across the ice between islands.',
+      'Researchers have even watched wolves here eating blueberries in summer.',
+      'Wolves were never completely wiped out in northern Minnesota, so they have lived here the whole time.',
+      'The park is named after the voyageurs, French-Canadian canoe paddlers who carried furs across these lakes hundreds of years ago.',
+      'Many of the park\'s campsites can only be reached by boat.']},
+  {ch: 'National Parks', title: 'Isle Royale', big: '1958', bigLabel: 'the year scientists started studying Isle Royale\'s wolves and moose',
+    text: 'Wolves first reached Isle Royale around 1949, probably by walking across the frozen ice of Lake Superior from Canada. Moose had arrived decades earlier, and the two have been linked ever since.',
+    text2: 'Because the island is cut off, scientists can watch how wolves and moose affect each other. When there are lots of moose, the wolves do well. When moose get scarce, the wolves struggle, and then the moose bounce back.',
+    more: ['Moose probably reached the island in the early 1900s, maybe by swimming from Canada.',
+      'By 2016, inbreeding and disease had left only two wolves on the island.',
+      'In 2018 and 2019, the park brought in new wolves from Minnesota, Michigan, and Canada.',
+      'Today the island has around 30 wolves again.',
+      'Ice bridges to Canada form less often now that winters are warmer, so new wolves rarely arrive on their own.',
+      'Isle Royale is closed to visitors in winter, and it is one of the least-visited national parks.',
+      'The wolves here hunt beavers in summer, when moose calves and beavers are easier to catch.']},
   {ch: 'Wolves and the world', title: 'Wolf relatives', big: '15,000+', bigLabel: 'years ago: when dogs came from wolves',
     text: 'Every pet dog is descended from ancient wolves that lived alongside people thousands of years ago. Wolves and dogs are still close enough relatives to have puppies together.',
     text2: 'Some dogs, like huskies and malamutes, look a lot like wolves, but every dog breed shares the same wolf ancestors, from the tiniest Chihuahua to the biggest Great Dane.',
@@ -3212,13 +3263,13 @@ function showMapButtons(){
   // two sections: the made-up world, then real national parks
   const card = i => `<button class="mapCard panel ${i === MAP ? 'on' : ''}" onclick="chooseMap(${i})"><b>${MAPS[i].name}</b><span>${MAPS[i].about}</span></button>`;
   const idx = MAPS.map((m, i) => i), worldMaps = idx.filter(i => !MAPS[i].park), parks = idx.filter(i => MAPS[i].park);
-  $('mapList').innerHTML = `<div class="mapGrid">${worldMaps.map(card).join('')}</div><h3>National Parks</h3><div class="mapGrid">${parks.map(card).join('')}</div>`;
+  $('mapList').innerHTML = `<h3>Wolf Maps</h3><div class="mapGrid">${worldMaps.map(card).join('')}</div><h3>National Parks</h3><div class="mapGrid">${parks.map(card).join('')}</div>`;
   $('druidBtn').hidden = MAPS[MAP].custom !== 'yellowstone';   // the secret paw only shows on Yellowstone
 }
 $('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
 $('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
 // the globe shows the whole Wolf World (the picture loads the first time you open it)
-$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=3'; $('worldScreen').hidden = false; };
+$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=4'; $('worldScreen').hidden = false; };
 $('worldBack').onclick = $('worldScreen').onclick = e => { if(e.target.id !== 'worldImg' && e.target.id !== 'worldWrap') $('worldScreen').hidden = true; };
 function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
 function pickMap(i){
