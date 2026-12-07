@@ -464,7 +464,7 @@ const MAPS = [
 MAPS.push({name: 'Yellowstone', seed: 1872, custom: 'yellowstone', km: 2, denSpacing: 5.5, rivals: 10, bg: '#26301f', fightRate: 0.55, preyMult: {caribou: 0, moose: 0.5, elk: 1.3, bison: 1.4},
   about: 'The real Yellowstone National Park: Yellowstone Lake, Lamar and Hayden valleys, the Grand Canyon of the Yellowstone, geyser basins, and the Absaroka and Gallatin ranges.'});
 
-// ---- five more maps (2026-12-05): not islands, the land runs off the edges of the map ----
+// ---- five more maps (2026-12-05); made into continents below (2026-12-06) ----
 const BIG = {ex: 5, ey: 5, round: 2};
 MAPS.push(
   {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Cedar Coast', about: 'Rainy forest running down to a rocky ocean coast in the west, with snowy mountains along the east. Lots of deer and elk.', preyMult: {elk: 1.2, deer: 1.4, moose: 0.5, caribou: 0, bison: 0}, seed: 311, land: 0.2, rough: 0.6, slope: [0.35, 0], seaW: 0.2, coastRough: 0.55, fjordX: 0.45,
@@ -483,6 +483,26 @@ MAPS.push(
   {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, plateau: [5, 5, 0.1, 0.1], shield: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0}, name: 'Boreal Forest', about: 'Endless spruce forest with lakes everywhere, open bogs, and bare hilltops. Moose country.', preyMult: {moose: 1.4, caribou: 0.8, deer: 0.6, elk: 0.3, bison: 0.3}, seed: 315, land: 0.2, rough: 0.38, slope: [0.1, 0.1], shield: [0.5, 0.5, 0.45, 0.45],
    lakes: {n: 18, x: 0.05, w: 0.9, y: 0.05, h: 0.9}, pondR: 0.8, bigLakes: [[0.4, 0.4, 0.03, 0.14]], lakeMin: 0.01,
    hills: [[0.2, 0.2, 0.08, 0.35]], wetSpots: [[0.65, 0.78, 0.1, -0.45]], tempBase: 0.24, tempGrad: 0.35, moistNoise: 0.25});
+// ---- 2026-12-06: two connected lands. Each map is still its own map, but the land keeps going across the border. ----
+// col/row = where the map sits in its land. next = which map is next door on each side (that side gets no sea).
+const LANDS = {
+  divide: {seed: 401, cols: 2, rows: 2, warp: 0.32,   // The Great Divide: a bent land, with Sagebrush Plains below High Divide
+           // backbone lines [x1, y1, x2, y2, how wide]: it arcs east, then curls down and back to the southwest
+           spine: [[0.1, 0.34, 0.3, 0.18, 0.13], [0.3, 0.18, 0.55, 0.25, 0.18], [0.55, 0.25, 0.77, 0.3, 0.17], [0.77, 0.3, 0.73, 0.6, 0.17], [0.73, 0.6, 0.6, 0.84, 0.16],
+                   [0.28, 0.24, 0.34, 0.42, 0.13], [0.42, 0.3, 0.58, 0.44, 0.12], [0.72, 0.62, 0.55, 0.7, 0.13],   // fill the bay: Cedar's south lobe, High Divide's southwest, Sagebrush reaching west
+                   [0.8, 0.66, 0.92, 0.74, 0.05], [0.56, 0.14, 0.62, 0.05, 0.05]],
+           bays: [], capes: [[0.17, 0.08, 0.02, 0.015, 0.3], [0.94, 0.46, 0.015, 0.02, 0.3], [0.46, 0.9, 0.02, 0.015, 0.3]]},
+  north:  {seed: 402, cols: 1, rows: 2, ex: 0.46, ey: 0.46, round: 1.8, warp: 0.26,
+           bays: [[0.96, 0.3, 0.16, 0.06, 0.5], [0.4, 0.02, 0.06, 0.08, 0.4]], capes: [[0.06, 0.7, 0.1, 0.05, 0.3]]},   // The Frozen North, top to bottom
+};
+const CONTINENT = {
+  'Cedar Coast':      {group: LANDS.divide, col: 0, row: 0, next: {E: 'High Divide'}, edgeSea: 85, land: 0.3, seaW: 0, coastX: 0.24, ridge: {x: 0.6, tilt: 0.12, width: 0.07}, extraRidges: [[0.6, 0.05, 0.12, 0.3]], preyMult: {elk: 1.4, deer: 1.6, moose: 0.5, caribou: 0, bison: 0}},
+  'High Divide':      {group: LANDS.divide, col: 1, row: 0, next: {W: 'Cedar Coast', S: 'Sagebrush Plains'}, denSpacing: 6.6, edgeSea: 85, land: 0.28, coastRough: 0.4, bays: []},
+  'Sagebrush Plains': {group: LANDS.divide, col: 1, row: 1, next: {N: 'High Divide'}, denSpacing: 5.8, edgeSea: 85, land: 0.3, coastRough: 0.35, bays: [], capes: []},
+  'Barren Grounds':   {group: LANDS.north, col: 0, row: 0, next: {S: 'Boreal Forest'}, edgeSea: 85, land: 0.37, seaN: 0, preyMult: {caribou: 2.1, moose: 0.8, elk: 0, bison: 0, deer: 0}},
+  'Boreal Forest':    {group: LANDS.north, col: 0, row: 1, next: {N: 'Barren Grounds'}, preyMult: {moose: 1.6, caribou: 1, deer: 0.6, elk: 0.3, bison: 0.3}, edgeSea: 85, land: 0.37, coastRough: 0.35, bays: []},
+};
+for(const m of MAPS) Object.assign(m, CONTINENT[m.name] || {});
 let MAP = 0;
 let pxB, pxS, pxN, pxD; // per-pixel terrain info for painting
 
@@ -665,74 +685,120 @@ function drawParkBoundary(){
   ctx.setLineDash([]);
 }
 
-function genTerrain(){
-  const N = TW * TH, S = WORLD_SEED * 101;
-  const h = new Float32Array(N), moist = new Float32Array(N), temp = new Float32Array(N), plat = new Float32Array(N);
-  const nShape = makeNoise(S+1), nRidge = makeNoise(S+2), nWig = makeNoise(S+3), nDet = makeNoise(S+4), nMoist = makeNoise(S+5), nShield = makeNoise(S+6), nWarp = makeNoise(S+8), nCoast = makeNoise(S+9);
-  const wr = mulberry32(S + 7);
-  // big lakes carved into the "lake country" (like Canada's Great Lakes)
-  const M = MAPS[MAP], bowls = [];
-  if(M.custom === 'yellowstone') ysHeights(h, moist, temp, plat);
-  else {
+// big lakes carved into the "lake country" (like Canada's Great Lakes)
+function makeBowls(M, wr){
+  const bowls = [];
   for(let k = 0; k < M.lakes.n; k++) bowls.push({x: M.lakes.x + wr() * M.lakes.w, y: M.lakes.y + wr() * M.lakes.h, r: (0.018 + wr() * 0.024) * (M.pondR || 1), d: 0.12 + wr() * 0.07});
   for(const [bx, by, br, bdp] of M.bigLakes) bowls.push({x: bx + wr() * 0.04, y: by + wr() * 0.04, r: br, d: bdp});
-
+  return bowls;
+}
+// height, wetness, warmth, and plateau for one spot of map M.
+// nx, ny = the spot on map M (0 to 1). wx, wy = the same spot in the whole connected land (used for the bumpy "noise").
+function terrainAt(M, nx, ny, wx, wy, bowls, nz, out){
+  const {nShape, nRidge, nWig, nDet, nMoist, nShield, nWarp, nCoast} = nz, G = M.group, SH = G || M;
+  // continent shape: an island with a ragged coastline (connected maps share one big shape)
+  // "warp" bends the outline so it isn't a plain oval (real continents are lopsided)
+  const gx = G ? wx / G.cols : nx, gy = G ? wy / G.rows : ny;
+  let sx = gx, sy = gy;
+  if(SH.warp){ sx += (fbm(nWarp, gx * 2.2, gy * 2.2, 3) - 0.5) * SH.warp; sy += (fbm(nWarp, gx * 2.2 + 40, gy * 2.2 + 40, 3) - 0.5) * SH.warp; }
+  let d;
+  if(SH.spine){
+    // the land follows a bent "backbone" of lines; d = how far from the nearest line (1 = one "r" away)
+    d = 1e9;
+    for(const [x1, y1, x2, y2, r] of SH.spine){
+      const vx = x2 - x1, vy = y2 - y1, k = clamp(((sx - x1) * vx + (sy - y1) * vy) / (vx * vx + vy * vy), 0, 1);
+      d = Math.min(d, Math.hypot(sx - x1 - vx * k, sy - y1 - vy * k) / r);
+    }
+  } else {
+    const dx = (sx - 0.5) / SH.ex, dy = (sy - 0.5) / SH.ey;
+    d = Math.pow(Math.pow(Math.abs(dx), SH.round) + Math.pow(Math.abs(dy), SH.round), 1 / SH.round);
+  }
+  let e = M.land - d * 0.46 + (fbm(nShape, wx * 3 + 10, wy * 3 + 10, 5) - 0.5) * M.rough;
+  // big bays (like Hudson Bay)
+  for(const [bx, by, brx, bry, bd] of M.bays) e -= bd * Math.exp(-0.5 * (((nx - bx) / brx) ** 2 + ((ny - by) / bry) ** 2));
+  // peninsulas (like Florida or Alaska) sticking out into the sea
+  for(const [px, py, prx, pry, ps] of (M.capes || [])) e += ps * Math.exp(-0.5 * (((nx - px) / prx) ** 2 + ((ny - py) / pry) ** 2));
+  // the same for the whole connected land
+  if(G){
+    for(const [bx, by, brx, bry, bd] of (G.bays || [])) e -= bd * Math.exp(-0.5 * (((gx - bx) / brx) ** 2 + ((gy - by) / bry) ** 2));
+    for(const [px, py, prx, pry, ps] of (G.capes || [])) e += ps * Math.exp(-0.5 * (((gx - px) / prx) ** 2 + ((gy - py) / pry) ** 2));
+  }
+  const shapeE = e;   // the land's outline alone (before mountains, plateaus, and hills)
+  // a long mountain range down the west side (like the Rocky Mountains)
+  const ridgeX = M.ridge.x + (ny - 0.5) * M.ridge.tilt + (fbm(nWig, wy * 2.5, 3.3, 3) - 0.5) * 0.18;
+  const rx = (nx - ridgeX) / M.ridge.width;
+  const rg = 1 - Math.abs(fbm(nRidge, wx * 7, wy * 7, 4) * 2 - 1);
+  e += Math.exp(-0.5 * rx * rx) * (0.2 + 0.5 * rg * rg);
+  // coast mountains
+  const cr = (nx - M.coastX - (ny - 0.5) * M.ridge.tilt * 0.6) / 0.03; e += Math.exp(-0.5 * cr * cr) * 0.22 * rg;
+  // a high plateau in the south where rivers cut canyons
+  const pl = Math.exp(-0.5 * (((nx - M.plateau[0]) / M.plateau[2]) ** 2 + ((ny - M.plateau[1]) / M.plateau[3]) ** 2));
+  e += pl * 0.17;
+  // bumpy lake country
+  const sh = Math.exp(-0.5 * (((nx - M.shield[0]) / M.shield[2]) ** 2 + ((ny - M.shield[1]) / M.shield[3]) ** 2));
+  e += sh * (fbm(nShield, wx * 24, wy * 24, 2) - 0.5) * 0.14;
+  for(const b of bowls){ const q = ((nx - b.x) ** 2 + (ny - b.y) ** 2) / (b.r * b.r); if(q < 9) e -= b.d * Math.exp(-0.5 * q); }
+  e += (fbm(nDet, wx * 16, wy * 16, 3) - 0.5) * 0.05;
+  for(const [ex2, ew, et, eh] of (M.extraRidges || [])){ const q = (nx - ex2 - (ny - 0.5) * et - (fbm(nWig, wy * 3, 7.1 + ex2, 3) - 0.5) * 0.12) / ew; e += Math.exp(-0.5 * q * q) * (0.1 + eh * rg * rg); }
+  for(const [hx, hy, hr, hh] of (M.hills || [])) e += hh * Math.exp(-0.5 * (((nx - hx) / hr) ** 2 + ((ny - hy) / hr) ** 2)) * (0.6 + 0.4 * rg);
+  if(M.slope) e += (nx - 0.5) * M.slope[0] + (ny - 0.5) * M.slope[1];
+  // connected lands: the outline decides where the coast is. Mountains and plateaus can't push land out past it
+  // (that's what made the coasts straight and boxy along the map edges).
+  if(G){ const c = clamp(shapeE / 0.1, 0, 1); e = c * e + (1 - c) * Math.min(e, shapeE); }
+  if(M.seaW){ const edgeX = M.seaW + (fbm(nShape, wy * 4, 7.7, 4) - 0.5) * 0.14; e -= 0.6 / (1 + Math.exp(-(edgeX - nx) / 0.02)); }
+  if(M.seaN){ const edgeY = M.seaN + (fbm(nShape, wx * 4, 3.3, 4) - 0.5) * 0.12; e -= 0.6 / (1 + Math.exp(-(edgeY - ny) / 0.02)); }
+  // ragged shorelines: extra bumps only right at the coast make coves, points, and little islands
+  if(M.coastRough){
+    const near = Math.exp(-((e / 0.14) ** 2)), west = M.fjordX ? 1 + 1.6 * clamp((M.fjordX - nx) / M.fjordX, 0, 1) : 1;
+    e += (fbm(nCoast, wx * 11, wy * 11, 4) - 0.5) * M.coastRough * near * west;
+  }
+  // keep the whole island on the map: the land sinks into the sea near the edges (wavy, so the coast looks natural).
+  // A side that joins another map gets no sea.
+  if(M.edgeSea){
+    const open = M.next || {};
+    const edge = Math.min(open.W ? 1e9 : nx * MAP_W, open.E ? 1e9 : (1 - nx) * MAP_W, open.N ? 1e9 : ny * MAP_H, open.S ? 1e9 : (1 - ny) * MAP_H);
+    const margin = M.edgeSea + (fbm(nShape, wx * 6 + 30, wy * 6 + 30, 4) - 0.5) * 130;
+    if(edge < margin) e -= ((margin - edge) / margin) ** 1.5 * 1.6;
+  }
+  // wetness: wet west coast, dry "rain shadow" east of the mountains
+  let m = fbm(nMoist, wx * 3, wy * 3, 4);
+  m += Math.exp(-0.5 * ((nx - M.coastX + 0.035) / 0.1) ** 2) * 0.35;
+  const shadow = clamp((nx - ridgeX) / 0.06, 0, 1) * clamp(1 - (nx - ridgeX - 0.08) / 0.34, 0, 1) * clamp((ny - 0.36) / 0.2, 0, 1);
+  m -= shadow * 0.4;
+  m += clamp((nx - 0.62) / 0.2, 0, 1) * 0.12;
+  if(M.moistNoise) m += (fbm(nMoist, wx * 9 + 3, wy * 9 + 5, 3) - 0.5) * M.moistNoise * 2;
+  for(const [sx2, sy2, wrr, wa] of (M.wetSpots || [])) m += wa * Math.exp(-0.5 * (((nx - sx2) / wrr) ** 2 + ((ny - sy2) / wrr) ** 2));
+  // cold in the north and up high
+  const t = (M.tempBase !== undefined ? M.tempBase + ny * M.tempGrad : ny * 1.05) - Math.max(0, e) * 0.6 + (fbm(nMoist, wx * 5 + 9, wy * 5, 2) - 0.5) * 0.1;
+  out[0] = e; out[1] = m + (M.moistAdd || 0); out[2] = t; out[3] = pl;
+}
+function genTerrain(){
+  const N = TW * TH, M = MAPS[MAP];
+  const S = (M.group ? M.group.seed : WORLD_SEED) * 101;   // connected maps share one seed, so their land matches at the border
+  const h = new Float32Array(N), moist = new Float32Array(N), temp = new Float32Array(N), plat = new Float32Array(N);
+  const nz = {nShape: makeNoise(S+1), nRidge: makeNoise(S+2), nWig: makeNoise(S+3), nDet: makeNoise(S+4), nMoist: makeNoise(S+5), nShield: makeNoise(S+6), nWarp: makeNoise(S+8), nCoast: makeNoise(S+9)};
+  const wr = mulberry32(WORLD_SEED * 101 + 7);
+  if(M.custom === 'yellowstone') ysHeights(h, moist, temp, plat);
+  else {
+  const bowls = makeBowls(M, wr);
+  // connected maps: the map next door (and its lakes), so the land can be blended at the border
+  const nbs = Object.entries(M.next || {}).map(([side, name]) => { const NM = MAPS.find(q => q.name === name); return {side, M: NM, bowls: makeBowls(NM, mulberry32(NM.seed * 101 + 7))}; });
+  const out = [0, 0, 0, 0], BORDER = 0.25, smooth = x => x * x * (3 - 2 * x);
   for(let ty = 0; ty < TH; ty++) for(let tx = 0; tx < TW; tx++){
     const i = ty * TW + tx, nx = (tx + 0.5) / TW, ny = (ty + 0.5) / TH;
-    // continent shape: an island with a ragged coastline
-    // "warp" bends the outline so it isn't a plain oval (real continents are lopsided)
-    let sx = nx, sy = ny;
-    if(M.warp){ sx += (fbm(nWarp, nx * 2.2, ny * 2.2, 3) - 0.5) * M.warp; sy += (fbm(nWarp, nx * 2.2 + 40, ny * 2.2 + 40, 3) - 0.5) * M.warp; }
-    const dx = (sx - 0.5) / M.ex, dy = (sy - 0.5) / M.ey;
-    const d = Math.pow(Math.pow(Math.abs(dx), M.round) + Math.pow(Math.abs(dy), M.round), 1 / M.round);
-    let e = M.land - d * 0.46 + (fbm(nShape, nx * 3 + 10, ny * 3 + 10, 5) - 0.5) * M.rough;
-    // big bays (like Hudson Bay)
-    for(const [bx, by, brx, bry, bd] of M.bays) e -= bd * Math.exp(-0.5 * (((nx - bx) / brx) ** 2 + ((ny - by) / bry) ** 2));
-    // peninsulas (like Florida or Alaska) sticking out into the sea
-    for(const [px, py, prx, pry, ps] of (M.capes || [])) e += ps * Math.exp(-0.5 * (((nx - px) / prx) ** 2 + ((ny - py) / pry) ** 2));
-    // a long mountain range down the west side (like the Rocky Mountains)
-    const ridgeX = M.ridge.x + (ny - 0.5) * M.ridge.tilt + (fbm(nWig, ny * 2.5, 3.3, 3) - 0.5) * 0.18;
-    const rx = (nx - ridgeX) / M.ridge.width;
-    const rg = 1 - Math.abs(fbm(nRidge, nx * 7, ny * 7, 4) * 2 - 1);
-    e += Math.exp(-0.5 * rx * rx) * (0.2 + 0.5 * rg * rg);
-    // coast mountains
-    const cr = (nx - M.coastX - (ny - 0.5) * M.ridge.tilt * 0.6) / 0.03; e += Math.exp(-0.5 * cr * cr) * 0.22 * rg;
-    // a high plateau in the south where rivers cut canyons
-    const pl = Math.exp(-0.5 * (((nx - M.plateau[0]) / M.plateau[2]) ** 2 + ((ny - M.plateau[1]) / M.plateau[3]) ** 2));
-    e += pl * 0.17; plat[i] = pl;
-    // bumpy lake country
-    const sh = Math.exp(-0.5 * (((nx - M.shield[0]) / M.shield[2]) ** 2 + ((ny - M.shield[1]) / M.shield[3]) ** 2));
-    e += sh * (fbm(nShield, nx * 24, ny * 24, 2) - 0.5) * 0.14;
-    for(const b of bowls){ const q = ((nx - b.x) ** 2 + (ny - b.y) ** 2) / (b.r * b.r); if(q < 9) e -= b.d * Math.exp(-0.5 * q); }
-    e += (fbm(nDet, nx * 16, ny * 16, 3) - 0.5) * 0.05;
-    for(const [ex2, ew, et, eh] of (M.extraRidges || [])){ const q = (nx - ex2 - (ny - 0.5) * et - (fbm(nWig, ny * 3, 7.1 + ex2, 3) - 0.5) * 0.12) / ew; e += Math.exp(-0.5 * q * q) * (0.1 + eh * rg * rg); }
-    for(const [hx, hy, hr, hh] of (M.hills || [])) e += hh * Math.exp(-0.5 * (((nx - hx) / hr) ** 2 + ((ny - hy) / hr) ** 2)) * (0.6 + 0.4 * rg);
-    if(M.slope) e += (nx - 0.5) * M.slope[0] + (ny - 0.5) * M.slope[1];
-    if(M.seaW){ const edgeX = M.seaW + (fbm(nShape, ny * 4, 7.7, 4) - 0.5) * 0.14; e -= 0.6 / (1 + Math.exp(-(edgeX - nx) / 0.02)); }
-    if(M.seaN){ const edgeY = M.seaN + (fbm(nShape, nx * 4, 3.3, 4) - 0.5) * 0.12; e -= 0.6 / (1 + Math.exp(-(edgeY - ny) / 0.02)); }
-    // ragged shorelines: extra bumps only right at the coast make coves, points, and little islands
-    if(M.coastRough){
-      const near = Math.exp(-((e / 0.14) ** 2)), west = M.fjordX ? 1 + 1.6 * clamp((M.fjordX - nx) / M.fjordX, 0, 1) : 1;
-      e += (fbm(nCoast, nx * 11, ny * 11, 4) - 0.5) * M.coastRough * near * west;
+    const wx = nx + (M.col || 0), wy = ny + (M.row || 0);   // the same spot in the whole connected land
+    terrainAt(M, nx, ny, wx, wy, bowls, nz, out);
+    let [e, m, t, pl] = out;
+    // near a border, mix in the map next door. Right on the border both maps are half-and-half, so they match exactly.
+    for(const nb of nbs){
+      const d = nb.side === 'W' ? nx : nb.side === 'E' ? 1 - nx : nb.side === 'N' ? ny : 1 - ny;
+      if(d >= BORDER) continue;
+      const w = 0.5 * (1 - smooth(d / BORDER));
+      const ox = nb.side === 'W' ? 1 : nb.side === 'E' ? -1 : 0, oy = nb.side === 'N' ? 1 : nb.side === 'S' ? -1 : 0;
+      terrainAt(nb.M, nx + ox, ny + oy, wx, wy, nb.bowls, nz, out);
+      e += (out[0] - e) * w; m += (out[1] - m) * w; t += (out[2] - t) * w; pl += (out[3] - pl) * w;
     }
-    // keep the whole island on the map: the land sinks into the sea near the edges (wavy, so the coast looks natural)
-    if(M.edgeSea){
-      const edge = Math.min(nx * MAP_W, (1 - nx) * MAP_W, ny * MAP_H, (1 - ny) * MAP_H);
-      const margin = M.edgeSea + (fbm(nShape, nx * 6 + 30, ny * 6 + 30, 4) - 0.5) * 130;
-      if(edge < margin) e -= ((margin - edge) / margin) ** 1.5 * 1.6;
-    }
-    h[i] = e;
-    // wetness: wet west coast, dry "rain shadow" east of the mountains
-    let m = fbm(nMoist, nx * 3, ny * 3, 4);
-    m += Math.exp(-0.5 * ((nx - M.coastX + 0.035) / 0.1) ** 2) * 0.35;
-    const shadow = clamp((nx - ridgeX) / 0.06, 0, 1) * clamp(1 - (nx - ridgeX - 0.08) / 0.34, 0, 1) * clamp((ny - 0.36) / 0.2, 0, 1);
-    m -= shadow * 0.4;
-    m += clamp((nx - 0.62) / 0.2, 0, 1) * 0.12;
-    if(M.moistNoise) m += (fbm(nMoist, nx * 9 + 3, ny * 9 + 5, 3) - 0.5) * M.moistNoise * 2;
-    for(const [wx, wy, wrr, wa] of (M.wetSpots || [])) m += wa * Math.exp(-0.5 * (((nx - wx) / wrr) ** 2 + ((ny - wy) / wrr) ** 2));
-    moist[i] = m + (M.moistAdd || 0);
-    // cold in the north and up high
-    temp[i] = (M.tempBase !== undefined ? M.tempBase + ny * M.tempGrad : ny * 1.05) - Math.max(0, e) * 0.6 + (fbm(nMoist, nx * 5 + 9, ny * 5, 2) - 0.5) * 0.1;
+    h[i] = e; moist[i] = m; temp[i] = t; plat[i] = pl;
   }
   }
 
