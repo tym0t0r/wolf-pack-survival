@@ -37,6 +37,8 @@
   #editTag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:1px 8px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:1px;
     background:var(--bar);color:var(--txt);border:1px solid rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
   #profileRing:hover #editTag{opacity:1}
+  body:not(.home) #editTag{display:none}
+  body:not(.home) #profileRing{cursor:default}
   #wood{margin-left:-26px;padding:4px 26px 4px 40px;min-width:240px;height:62px;border-radius:0 10px 10px 0;display:flex;flex-direction:column;justify-content:center;position:relative;
     background:var(--bar);border:2px solid rgba(0,0,0,.7);
     box-shadow:inset 0 2px 1px var(--hi),inset 0 -3px 4px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.55)}
@@ -216,6 +218,12 @@
   .mapCard b{display:block;font-size:20px;margin-bottom:6px}
   .mapCard.on b{color:var(--gold)}
   .mapCard span{font-size:13px;color:#c9d0d6;line-height:1.4}
+  #globeBtn{position:absolute;right:20px;top:20px;width:64px;height:64px;padding:6px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  #globeBtn svg{width:100%;height:100%}
+  #worldScreen{z-index:22;background:rgba(5,8,12,.85);flex-direction:column;padding:16px;gap:12px}
+  #worldWrap{max-width:100%;max-height:calc(100% - 70px);overflow:auto;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);-webkit-overflow-scrolling:touch}
+  #worldImg{display:block;max-width:100%;max-height:calc(100vh - 110px)}
+  #worldBack{padding:10px 28px;border-radius:10px;font-weight:700;font-size:16px}
   #mapsBack{margin-top:18px;padding:10px 28px;border-radius:10px;font-weight:700;font-size:16px}
   #setBtn{position:absolute;right:14px;bottom:12px;z-index:5;width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e8dcc0}
   #setBtn[hidden]{display:none}
@@ -265,6 +273,7 @@
     #info{right:8px;top:8px;width:min(296px,calc(100% - 16px));max-height:calc(100% - 16px)}
     #toast{font-size:20px}
     #homeSet{left:10px;bottom:10px;width:46px;height:46px;font-size:23px}
+    #globeBtn{right:10px;top:10px;width:52px;height:52px}
     #mapsBtn{right:10px;bottom:10px;padding:8px 14px 10px}
     #mapsBtn b{font-size:20px}
     #homeTabs{gap:22px}
@@ -277,15 +286,26 @@
     .editWolf{width:140px;height:140px}
   }
   @media (max-height:500px){ #homeTabs{gap:12px} #homeTabs button{width:60px;height:60px} }
+  /* phones: a small events box (2 short lines), a big world map you can scroll around */
+  @media (max-width:700px), (max-height:500px){
+    #log{font-size:10.5px;line-height:1.35;padding:4px 9px;border-radius:8px}
+    #log > div:nth-child(n+3){display:none}
+    #log > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #worldImg{width:960px;max-width:none;max-height:none}
+  }
+  /* phones held sideways: events box in the bottom-left corner, wolf picture beside the options */
+  @media (max-height:500px) and (min-width:701px){
+    #log{left:8px;bottom:8px;transform:none;width:min(400px,calc(100% - 110px));max-width:none;min-width:0}
+    .editGrid{grid-template-columns:120px 1fr;align-items:start}
+    .editWolf{width:110px;height:110px}
+  }
   @media (max-width:700px){
     #top{top:auto;bottom:8px;left:8px;right:8px;transform:none;justify-content:space-between;padding:5px 10px;gap:8px}
     #date{min-width:0}
     #side{max-height:calc(100% - 240px)}
     .speed button{min-width:36px}
     #setBtn{right:8px;bottom:62px;width:40px;height:40px}
-    #log{bottom:62px;width:auto;left:8px;right:56px;transform:none;max-width:none;min-width:0;font-size:11.5px}
-    #log > div:nth-child(n+3){display:none}
-    #log > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #log{bottom:62px;width:auto;left:8px;right:56px;transform:none;max-width:none;min-width:0}
   }
 </style>
 </head>
@@ -294,7 +314,7 @@
 
 <div id="hud" class="frame-wood" hidden>
   <div id="profileRing" title="Edit your wolf"><div id="profile"></div><div id="editTag">EDIT</div></div>
-  <div id="wood"><div id="playerName">Winston</div><div id="packName"></div></div>
+  <div id="wood"><div id="playerName">Wolf</div><div id="packName"></div></div>
 </div>
 
 <button id="sideBtn" class="panel" hidden>Pack ▾</button>
@@ -350,6 +370,9 @@
     <button id="tabHelp" class="panel" title="How to play">?</button>
   </div>
   <button id="homeSet" class="panel" title="Settings">⚙️</button>
+  <button id="globeBtn" class="panel" title="The Wolf World" aria-label="World map"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#1d4f7a" stroke="#f2c14e" stroke-width="3"/>
+    <path d="M18 18 L28 14 L34 20 L30 28 L22 30 L16 26Z M36 30 L46 26 L52 34 L46 44 L38 42Z M20 38 L28 36 L30 46 L24 50Z" fill="#7a9a52" stroke="#f2c14e" stroke-width="1.2" stroke-linejoin="round"/>
+    <ellipse cx="32" cy="32" rx="12" ry="26" fill="none" stroke="#f2c14e" stroke-width="1.6" opacity=".7"/><path d="M6 32 H58" stroke="#f2c14e" stroke-width="1.6" opacity=".7"/></svg></button>
   <button id="mapsBtn" class="panel"><small>Maps</small><b id="mapName"></b></button>
 </div>
 <div id="factsScreen" class="back" hidden>
@@ -359,6 +382,10 @@
   </div>
   <div class="factNav"><button id="factPrev" class="panel">‹ Back</button><div id="factDots"></div><button id="factNext" class="panel">Next ›</button></div>
   <button id="factsDone" class="panel">Done</button>
+</div>
+<div id="worldScreen" class="back" hidden>
+  <div id="worldWrap"><img id="worldImg" alt="The Wolf World: all eight continents"></div>
+  <button id="worldBack" class="panel">Back</button>
 </div>
 <div id="mapsScreen" class="back" hidden>
   <button id="druidBtn" aria-label="secret">🐾</button>
@@ -1188,7 +1215,7 @@ const params = new URLSearchParams(location.search);
 const TEST = params.has('test');
 const game = {day: 0, speed: 1, started: false, over: false, choosingDen: false, layer: 'territory', mark: false, selected: -1,
   lastSeason: null, player: null, alphaDied: null, pendingAsk: false, stats: {pupsBorn: 0, biggest: 0, wins: 0, losses: 0}};
-const setup = {name: 'Winston', sex: 'M', coat: 'gray', color: '#e53935'};
+const setup = {name: 'Wolf', sex: 'M', coat: 'gray', color: '#e53935'};
 let packs = [], lone = [], logLines = [];
 const deathTally = {}, birthTally = {n: 0, disp: 0};
 let familyLitters = 0;
@@ -1927,7 +1954,7 @@ function showBattleResult(r){
   else if(won) text += ` They kept all of their land this time.`;
   text += `<br><br><b>Your pack:</b> ${myDead.length ? 'lost ' + myDead.join(', ') : 'nobody died'}.`;
   if(myHurt.length) text += ` Hurt: ${myHurt.join(', ')}.`;
-  text += `<br><b>${other.name}:</b> ${theirDead ? theirDead + ' wolf' + (theirDead > 1 ? 'ves' : '') + ' died' : 'nobody died'}.`;
+  text += `<br><b>${other.name}:</b> ${theirDead ? theirDead + (theirDead > 1 ? ' wolves' : ' wolf') + ' died' : 'nobody died'}.`;
   if(other.dead) text += `<br><br>The ${other.name} broke apart! Its survivors are now lone wolves. Some may come looking for a new pack.`;
   log(won ? `You beat the ${other.name}.` : `You lost a fight with the ${other.name}.`);
   queueEvent({title: won ? 'Victory!' : 'Defeat', text, buttons: [{label: 'OK', main: true}]});
@@ -2170,7 +2197,7 @@ function nextEvent(){
   $('eventBack').hidden = false;
 }
 // leaving the home screen: the name badge goes back to normal (it comes back when the game starts)
-function leaveHome(){ document.body.classList.remove('home'); view.s = fitS; centerView(); $('hud').hidden = true; $('mapsScreen').hidden = true; $('factsScreen').hidden = true; }
+function leaveHome(){ document.body.classList.remove('home'); view.s = fitS; centerView(); $('hud').hidden = true; $('mapsScreen').hidden = true; $('factsScreen').hidden = true; $('worldScreen').hidden = true; }
 // ---- PACK RECORDS: your best results, saved on this device ----
 const RECORDS_KEY = 'wolfPackRecords';
 const RANKS = ['Gone', 'Struggling', 'Surviving', 'Thriving', 'Legendary'];
@@ -2437,9 +2464,25 @@ function showEditWolf(){
     ${home ? `<div class="field"><span>Pack color</span><div class="opts">${PLAYER_COLORS.map(c => `<button class="sw ${setup.color === c ? 'on' : ''}" style="background:${c}" onclick="setSetup('color','${c}')"></button>`).join('')}</div></div>`
       : `<p class="small" style="color:var(--muted)">Name, male or female, and pack color were picked when the game started.</p>`}</div></div>`, true);
 }
-function setName(v){ setup.name = v.trim().slice(0, 16) || 'Alpha'; $('playerName').textContent = setup.name; }
-function setSetup(k, v){ setup[k] = v; refreshAvatar(); showEditWolf(); }
-function setAV(k, v){ AV[k] = v; if(k === 'fur' && game.player){ const a = game.player.wolves.find(w => w.id === game.player.alphaId); if(a) a.coat = FUR_TO_COAT[v]; } refreshAvatar(); showEditWolf(); }
+function setName(v){ setup.name = v.trim().slice(0, 16) || 'Wolf'; $('playerName').textContent = setup.name; saveProfile(); }
+function setSetup(k, v){ setup[k] = v; saveProfile(); refreshAvatar(); showEditWolf(); }
+function setAV(k, v){ AV[k] = v; saveProfile(); if(k === 'fur' && game.player){ const a = game.player.wolves.find(w => w.id === game.player.alphaId); if(a) a.coat = FUR_TO_COAT[v]; } refreshAvatar(); showEditWolf(); }
+// your wolf is saved on this device, so it's still there after Play again (or closing the app)
+const PROFILE_KEY = 'wolfProfile';
+function saveProfile(){
+  if(TEST) return;
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({name: setup.name, sex: setup.sex, color: setup.color, fur: AV.fur, eyes: AV.eyes, frame: AV.frame})); } catch(e){ console.warn('could not save your wolf', e); }
+}
+function loadProfile(){
+  let p; try { p = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch(e){ return; }
+  if(!p) return;
+  if(p.name) setup.name = p.name;
+  if(p.sex === 'M' || p.sex === 'F') setup.sex = p.sex;
+  if(PLAYER_COLORS.includes(p.color)) setup.color = p.color;
+  if(HEAD_FUR[p.fur]){ AV.fur = p.fur; setup.coat = FUR_TO_COAT[p.fur]; }
+  if(EYE_HEX[p.eyes]) AV.eyes = p.eyes;
+  if(FRAME_CHOICES.some(f => f[0] === p.frame)) AV.frame = p.frame;
+}
 function barHTML(parts){ const tot = parts.reduce((s, p) => s + p[0], 0) || 1; return parts.map(([v, col]) => `<div style="width:${v / tot * 100}%;background:${col}"></div>`).join(''); }
 const condWord = c => c > 75 ? 'Well fed' : c > 50 ? 'Fed' : c > 25 ? 'Hungry' : 'Starving';
 const condColor = c => c > 60 ? '#5cb85c' : c > 35 ? '#e5b53a' : '#d9534f';
@@ -2886,8 +2929,10 @@ $('bMark').onclick = () => setMarkMode(game.mark ? null : 'mark');
 $('bUnmark').onclick = () => setMarkMode(game.unmark ? null : 'unmark');
 
 // ---- start screen ----
-$('profileRing').onclick = showEditWolf;
-$('wood').onclick = () => { if(!game.started) showEditWolf(); };
+// you can only change your wolf on the home screen, not during a game
+const onHome = () => document.body.classList.contains('home');
+$('profileRing').onclick = () => { if(onHome()) showEditWolf(); };
+$('wood').onclick = () => { if(onHome()) showEditWolf(); };
 // the Maps button shows the chosen map; pressing it opens the map chooser screen
 function showMapButtons(){
   $('mapName').textContent = MAPS[MAP].name;
@@ -2899,6 +2944,9 @@ function showMapButtons(){
 }
 $('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
 $('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
+// the globe shows the whole Wolf World (the picture loads the first time you open it)
+$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg'; $('worldScreen').hidden = false; };
+$('worldBack').onclick = $('worldScreen').onclick = e => { if(e.target.id !== 'worldImg' && e.target.id !== 'worldWrap') $('worldScreen').hidden = true; };
 function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
 function pickMap(i){
   if(i === MAP) return;
@@ -3043,6 +3091,7 @@ function init(){
     } catch(e){ document.documentElement.setAttribute('data-err', e.message + ' ' + e.stack); } }
     return;
   }
+  loadProfile();
   for(const k of ['fur', 'eyes', 'frame']) if(params.has(k)) AV[k] = params.get(k);
   if(params.has('sex')) setup.sex = params.get('sex');
   refreshAvatar(); showMapButtons();
@@ -3080,7 +3129,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v4';
+const OFF_CACHE = 'wolf-pack-v5';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)

@@ -1,8 +1,8 @@
 // The "service worker": a little helper the browser keeps around so the game
 // opens even with no internet. It saves a copy of the game files the first time.
-const CACHE = 'wolf-pack-v4';
+const CACHE = 'wolf-pack-v5';
 const GAME = './realistic.html';
-const FILES = [GAME, './', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png'];
+const FILES = [GAME, './', './manifest.json', './world.jpg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
