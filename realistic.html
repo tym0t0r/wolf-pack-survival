@@ -213,6 +213,8 @@
   #mapList{width:min(960px,100%);max-height:calc(100% - 150px);overflow:auto}
   .mapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
   #mapList h3:first-child{margin-top:0}
+  .vol{width:100%;accent-color:var(--gold);height:28px}
+  .volVal{float:right;color:var(--gold);font-weight:800}
   #mapList h3{margin:22px 0 10px;font-size:22px;letter-spacing:1px;color:var(--gold);text-transform:uppercase}
   .mapCard{padding:16px 18px;border-radius:12px;text-align:left;border:2px solid rgba(196,164,104,.4);display:flex;flex-direction:column;justify-content:flex-start}
   body.home #toast{z-index:24}
@@ -1723,6 +1725,7 @@ function packDay(p, d, m){
   goSolo(p, m);
   for(const w of p.wolves){ w.age++; if(w.age === 360) RS.pupsTo1++; }
   hunt(p, m);
+  if(p.isPlayer) wildlifeDay(p, m);
   eat(p);
   for(const w of p.wolves) if(w.alive) healthDay(p, w, m);
   if(p.pregnant && d === p.birthDay) giveBirth(p);
@@ -1757,7 +1760,7 @@ function hunt(p, m){
     const ok = rand() < o.chance;
     if(ok){
       p.meat += o.meat; p.kills[pr] = (p.kills[pr] || 0) + 1; depleteOne(p, pr, m);
-      if(p.isPlayer && (pr === 'bison' || pr === 'moose') && rand() < 0.15) log(`Your pack brought down a ${I.label.toLowerCase()}!`);
+      if(p.isPlayer && (pr === 'bison' || pr === 'moose') && rand() < 0.15){ log(`Your pack brought down a ${I.label.toLowerCase()}!`); sfx('hunt'); }
     }
     if(o.danger > 0 && rand() < o.danger * (ok ? 1 : 0.5)){
       const hs = p.wolves.filter(w => w.alive && w.age >= 300 && !w.injury);
@@ -1784,7 +1787,7 @@ function healthDay(p, w, m){
   let risk = w.age < 360 ? 0.0008 * (1 - 0.15 * (p.extraDens || 0)) : 0.00004, cause = w.age < 360 ? 'from sickness' : 'in an accident';
   if(y > 8){ risk += (y - 8) * 0.0008; cause = 'of old age'; }
   if(y >= MAX_AGE_YEARS){ risk = 1; cause = 'of old age'; }
-  if(w.injury === 'serious'){ risk += p.cond < 40 ? 0.008 : 0.004; cause = w.injFrom === 'fight' ? 'from fight wounds' : 'from hunting injuries'; }
+  if(w.injury === 'serious'){ risk += p.cond < 40 ? 0.008 : 0.004; cause = WOUND_CAUSE[w.injFrom] || 'from hunting injuries'; }
   if(w.injury === 'mange'){ risk += (m === 11 || m < 3) ? 0.0015 : 0.0002; cause = 'from mange and the cold'; }
   if(p.cond < 20){ const s = (20 - p.cond) / 20; risk += s * (w.age < 360 ? 0.012 : (y > 9 || w.injury) ? 0.008 : 0.002); if(rand() < 0.7) cause = 'from hunger'; }
   if(rand() < risk){ killWolf(p, w, cause); return; }
@@ -1796,6 +1799,7 @@ function killWolf(p, w, cause){
   deathTally[cause] = (deathTally[cause] || 0) + 1;
   if(w.age < 360) RS.pupsDied++; else RS.adultCauses[cause] = (RS.adultCauses[cause] || 0) + 1;
   if(p && p.isPlayer){
+    sfx('death');
     log(`${w.name} died ${cause}.`);
     if(w.id === p.alphaId) game.alphaDied = w;
     if(w.id === p.mateId){ p.mateId = 0; if(w.id !== p.alphaId) log(`Your mate ${w.name} is gone.`); }
@@ -1848,6 +1852,7 @@ function matingSeason(){
 function giveBirth(p){
   p.pregnant = false;
   const mom = p.wolves.find(w => w.id === p.momId && w.alive); if(!mom) return;
+  if(p.isPlayer) sfx('pups');
   const dad = p.wolves.find(w => w.id === p.dadId);
   if(dad && related(mom, dad)) familyLitters++;
   const n = clamp(Math.round(2.0 + rand() * 3 + (p.cond - 50) / 25 + 0.25 * (p.extraDens || 0)), 1, 9);
@@ -1933,6 +1938,7 @@ function loneDay(m){
   lone = lone.filter(L => !L.gone && L.w.alive);
 }
 function askJoinLone(L){
+  sfx('join');
   const w = L.w, P = game.player;
   const mateNote = (!P.mateId && w.sex !== (P.wolves.find(x => x.id === P.alphaId) || {}).sex && w.age >= 660) ? ` ${heShe(w)} could become your alpha's mate!` : '';
   queueEvent({title: 'A lone wolf approaches', text: `${w.name}, a ${ageText(w)} old ${w.coat} ${sexWord(w)}, ${L.from ? `left the ${L.from} and ` : ''}has been wandering alone for ${L.days} days. ${heShe(w)} wants to join your pack.${mateNote}`,
@@ -1979,6 +1985,7 @@ function weekly(m){
   }
 }
 function askJoinFrom(p, w){
+  sfx('join');
   queueEvent({title: `A wolf from the ${p.name}`, text: `${w.name}, a ${ageText(w)} old ${sexWord(w)} from the ${p.name}, wants to leave ${w.sex === 'F' ? 'her' : 'his'} family and join yours.${p.cond < 30 ? ' Their pack is starving.' : ''}`,
     fact: 'Wolves sometimes switch packs, especially when their own pack is hungry or crowded.',
     buttons: [
@@ -2124,6 +2131,7 @@ function playerAttack(id){
 function showBattleResult(r){
   const P = game.player, playerAttacked = r.att === P, other = playerAttacked ? r.def : r.att;
   const won = playerAttacked === r.win;
+  sfx(won ? 'win' : 'lose');
   if(won) game.stats.wins++; else game.stats.losses++;
   const myDead = r.dead[P.id], myHurt = r.hurt[P.id], theirDead = r.dead[other.id].length;
   let text = won ? (playerAttacked ? `Your pack drove the ${other.name} back!` : `Your pack fought off the ${other.name}!`)
@@ -2256,6 +2264,7 @@ function endBattleFx(fx, res, isPlayerFight){
 }
 function fightWithAnimation(att, def){
   const r = battle(att, def);
+  if(att === game.player || def === game.player) sfx('fight');
   if(TEST && !forceAnim){ showBattleResult(r); return; }
   battleOpen = true;
   const fx = r.fx, won = (r.att === game.player) === r.win;
@@ -2318,9 +2327,198 @@ const SEASON_FACT = {
   fall: 'Fall: pups start traveling with the pack. Young wolves start thinking about leaving to find mates.',
   winter: 'Winter: snow makes elk easier to catch, but packs fight the most now. Mating season is in February.'
 };
+// =====================================================================
+//  MUSIC AND SOUND EFFECTS (2026-12-09): all made by the game itself with the Web Audio API,
+//  so there are no sound files to download and it still works offline.
+// =====================================================================
+const SOUND_KEY = 'wolfSound';
+const sound = Object.assign({music: 0.5, sfx: 0.7}, (() => { try { return JSON.parse(localStorage.getItem(SOUND_KEY)) || {}; } catch(e){ return {}; } })());
+let actx = null, musicBus = null, sfxBus = null, musicTimer = 0;
+function saveSound(){ if(TEST) return; try { localStorage.setItem(SOUND_KEY, JSON.stringify(sound)); } catch(e){ console.warn('could not save sound settings', e); } }
+// browsers only allow sound after your first tap, so the music starts then
+function startAudio(){
+  if(TEST) return;
+  if(actx){ if(actx.state === 'suspended' && !document.hidden) actx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+  actx = new AC();
+  // an echo, like sound bouncing around a valley
+  const verb = actx.createConvolver(), n = actx.sampleRate * 3, b = actx.createBuffer(2, n, actx.sampleRate);
+  for(let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+  verb.buffer = b;
+  const wet = actx.createGain(); wet.gain.value = 0.3; verb.connect(wet); wet.connect(actx.destination);
+  musicBus = actx.createGain(); sfxBus = actx.createGain();
+  for(const bus of [musicBus, sfxBus]){ bus.connect(actx.destination); bus.connect(verb); }
+  applySound();
+  musicTimer = setInterval(musicTick, 250);
+}
+addEventListener('pointerdown', startAudio); addEventListener('keydown', startAudio);
+// quiet when the app is in the background
+document.addEventListener('visibilitychange', () => { if(!actx) return; if(document.hidden) actx.suspend(); else actx.resume(); });
+function applySound(){ if(!actx) return; const t = actx.currentTime; musicBus.gain.setTargetAtTime(sound.music * 0.55, t, 0.3); sfxBus.gain.setTargetAtTime(sound.sfx, t, 0.05); }
+function setSound(k, v){ sound[k] = v / 100; $(k + 'Val').textContent = v > 0 ? v + '%' : 'Off'; startAudio(); applySound(); saveSound(); }
+function soundHTML(){
+  const row = (k, label) => { const v = Math.round(sound[k] * 100);
+    return `<div class="field"><span>${label} <b id="${k}Val" class="volVal">${v > 0 ? v + '%' : 'Off'}</b></span><input class="vol" type="range" min="0" max="100" step="5" value="${v}" oninput="setSound('${k}', this.value)"${k === 'sfx' ? ` onchange="sfx('howl')"` : ''}></div>`; };
+  return row('music', 'Music') + row('sfx', 'Sound effects');
+}
+
+// ---- music: soft chords and a slow flute-like tune in D minor (MIDI note numbers: 62 = D) ----
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+const CHORDS = [[38, 50, 57, 62, 65], [34, 46, 53, 58, 62], [41, 53, 60, 65, 69], [36, 48, 55, 60, 64]];   // Dm, Bb, F, C
+const TUNE = [57, 60, 62, 65, 67, 69, 72, 74];   // the notes the tune can use (D minor pentatonic)
+let musicAt = 0, beat = 0, chordNo = 0, tunePos = 3;
+function musicTick(){
+  if(!actx || actx.state !== 'running' || sound.music <= 0) return;
+  const now = actx.currentTime;
+  if(musicAt < now) musicAt = now + 0.1;
+  while(musicAt < now + 1){
+    if(beat % 16 === 0){ const ch = CHORDS[chordNo++ % CHORDS.length]; ch.forEach((n, k) => pad(NOTE(n), musicAt, 9, k === 0 ? 0.05 : 0.026)); }   // a new chord every 8 seconds
+    if(beat % 2 === 0 && Math.random() < 0.3){   // now and then, the next note of the tune (it wanders up and down)
+      tunePos = clamp(tunePos + Math.floor(Math.random() * 5) - 2, 0, TUNE.length - 1);
+      flute(NOTE(TUNE[tunePos]), musicAt, 1 + Math.random() * 1.8);
+    }
+    musicAt += 0.5; beat++;
+  }
+}
+function pad(f, t, dur, vol){
+  const g = actx.createGain(), lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 2.5); g.gain.setValueAtTime(vol, t + dur - 3); g.gain.linearRampToValueAtTime(0, t + dur);
+  for(const det of [-5, 5]){ const o = actx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); }
+  lp.connect(g); g.connect(musicBus);
+}
+function flute(f, t, dur){
+  const o = actx.createOscillator(), g = actx.createGain(), vib = actx.createOscillator(), vg = actx.createGain();
+  o.type = 'sine'; o.frequency.value = f; vib.frequency.value = 5; vg.gain.value = f * 0.006; vib.connect(vg); vg.connect(o.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.18); g.gain.setValueAtTime(0.07, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(musicBus); o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+}
+
+// ---- sound effects ----
+const sfxLast = {};
+function sfx(name){
+  if(!actx || TEST || sound.sfx <= 0 || actx.state !== 'running') return;
+  const t = actx.currentTime + 0.02;
+  if(t - (sfxLast[name] || -9) < 0.4) return;   // don't pile up the same sound
+  sfxLast[name] = t;
+  (SFX[name] || (() => {}))(t);
+}
+function tone(f, t, dur, vol, type = 'sine', f2 = f){
+  const o = actx.createOscillator(), g = actx.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f, t); if(f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(t, dur, vol, freq, q = 1){
+  const len = Math.ceil(actx.sampleRate * dur), b = actx.createBuffer(1, len, actx.sampleRate), d = b.getChannelData(0);
+  for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const s = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  s.connect(bp); bp.connect(g); g.connect(sfxBus); s.start(t);
+}
+// a wolf howl: the pitch climbs, holds with a little wobble, then slides down
+function howl(t, k = 1, len = 2.6, vol = 0.16){
+  const o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain(), g2 = actx.createGain(), vib = actx.createOscillator(), vg = actx.createGain(), lp = actx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 2200;
+  for(const [osc, m] of [[o, 1], [o2, 2]]){
+    osc.frequency.setValueAtTime(330 * k * m, t); osc.frequency.exponentialRampToValueAtTime(560 * k * m, t + 0.55);
+    osc.frequency.setValueAtTime(560 * k * m, t + len * 0.6); osc.frequency.exponentialRampToValueAtTime(400 * k * m, t + len);
+  }
+  vib.frequency.value = 5.5; vg.gain.value = 7 * k; vib.connect(vg); vg.connect(o.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.35); g.gain.setValueAtTime(vol, t + len * 0.7); g.gain.linearRampToValueAtTime(0, t + len);
+  g2.gain.value = 0.12; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(sfxBus);
+  for(const x of [o, o2, vib]){ x.start(t); x.stop(t + len + 0.1); }
+}
+function growl(t, dur, f = 75){
+  const o = actx.createOscillator(), g = actx.createGain(), lfo = actx.createOscillator(), lg = actx.createGain(), lp = actx.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 500;
+  lfo.frequency.value = 11; lg.gain.value = 0.08; lfo.connect(lg); lg.connect(g.gain);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.08); g.gain.setValueAtTime(0.12, t + dur * 0.7); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(lp); lp.connect(g); g.connect(sfxBus); for(const x of [o, lfo]){ x.start(t); x.stop(t + dur + 0.1); }
+}
+const notes = (t, list, gap, len, vol, type) => list.forEach((n, i) => tone(NOTE(n), t + i * gap, len, vol, type));
+const SFX = {
+  tap: t => tone(880, t, 0.07, 0.04, 'triangle'),
+  howl: t => { howl(t, 1); howl(t + 0.4, 1.26, 2.3, 0.1); },          // two wolves howling together
+  sadHowl: t => howl(t, 0.85, 3.4, 0.15),
+  pups: t => { notes(t, [74, 78, 81, 86], 0.11, 0.3, 0.06, 'triangle'); noise(t + 0.1, 0.25, 0.05, 2500, 3); },
+  join: t => notes(t, [69, 74], 0.14, 0.35, 0.07, 'triangle'),
+  hunt: t => { noise(t, 0.25, 0.25, 160, 0.8); notes(t + 0.15, [62, 69], 0.12, 0.3, 0.06, 'triangle'); },
+  fight: t => { growl(t, 1.1, 80); growl(t + 0.15, 0.9, 105); noise(t + 0.2, 0.3, 0.12, 1400, 1.5); noise(t + 0.6, 0.25, 0.1, 1100, 1.5); },
+  win: t => notes(t, [62, 66, 69, 74], 0.13, 0.5, 0.08, 'triangle'),
+  lose: t => notes(t, [69, 65, 62, 57], 0.18, 0.6, 0.07, 'triangle'),
+  death: t => tone(330, t, 1.6, 0.08, 'triangle', 196),
+  season: t => notes(t, [81, 86], 0.25, 1.2, 0.04, 'sine'),
+  bear: t => { growl(t, 1.4, 52); noise(t, 0.6, 0.08, 300, 1); },
+  cougar: t => { noise(t, 0.5, 0.18, 2600, 2); tone(700, t, 0.45, 0.05, 'sawtooth', 450); },
+  coyote: t => { for(let i = 0; i < 4; i++) tone(900 + i * 120, t + i * 0.12, 0.1, 0.05, 'triangle', 1300 + i * 80); },
+  wolverine: t => growl(t, 0.6, 140),
+};
+// a soft tap sound on every button
+document.addEventListener('click', e => { if(e.target.closest('button')) sfx('tap'); }, true);
+
+// =====================================================================
+//  OTHER ANIMALS (2026-12-09): bears, cougars, coyotes, and wolverines sometimes run into your pack.
+//  Like in real life: wolves chase coyotes often, bears steal wolf kills a few times a year,
+//  wolves steal cougar kills, and a bear or cougar killing a wolf is very rare.
+//  Only animals that really live on a map show up there, and bears sleep through the winter.
+// =====================================================================
+const WILDLIFE = {
+  'Wolf Lands': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'], 'Caribou Coast': ['grizzly', 'black', 'wolverine'], 'Thunder Isle': ['black', 'cougar', 'coyote'],
+  'Yellowstone': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'], 'Cedar Coast': ['black', 'cougar', 'coyote'], 'High Divide': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'],
+  'Sagebrush Plains': ['cougar', 'coyote'], 'Barren Grounds': ['grizzly', 'wolverine'], 'Boreal Forest': ['black', 'grizzly', 'wolverine'],
+  'Grand Teton': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'], 'Glacier': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'],
+  'Denali': ['grizzly', 'black', 'wolverine'], 'Voyageurs': ['black', 'coyote'], 'Isle Royale': []};   // Isle Royale has no bears, cougars, or coyotes
+const WILD_PER_YEAR = {coyote: 4, grizzly: 2.5, black: 1.5, cougar: 0.6, wolverine: 0.3};   // run-ins per year for one pack
+const wildTally = {};
+const bearAwake = m => m >= 3 && m <= 9;   // April to October
+function wildlifeDay(p, m){
+  const list = WILDLIFE[MAPS[MAP].name] || [];
+  for(const a of list){
+    const bear = a === 'grizzly' || a === 'black';
+    if(bear && !bearAwake(m)){   // winter: very rarely, wolves find a black bear asleep in its den
+      if(a === 'black' && rand() < 0.04 / 150) wildEvent(p, 'blackDen');
+      continue;
+    }
+    if(rand() < WILD_PER_YEAR[a] / (bear ? 210 : 360)) wildEvent(p, a);
+  }
+}
+function wildEvent(p, a){
+  wildTally[a] = (wildTally[a] || 0) + 1;
+  const adults = p.wolves.filter(w => w.alive && w.age >= 300), healthy = adults.filter(w => !w.injury);
+  const w = healthy.length ? pick(healthy) : null, notMe = adults.filter(x => x.id !== p.alphaId), r = rand();
+  const hurt = (txt, from) => { if(!w) return; const bad = rand() < 0.25; injure(w, bad ? 'serious' : 'minor', from); log(`${w.name} was ${txt} and ${bad ? 'badly ' : ''}hurt.`); };
+  const dies = (what) => { if(!notMe.length) return; const v = pick(notMe); killWolf(p, v, `in a fight with ${what}`); wildTally.deaths = (wildTally.deaths || 0) + 1; };
+  if(a === 'coyote'){ sfx('coyote');
+    if(r < 0.6) log('Your wolves chased a pack of coyotes away from their kill.');
+    else if(r < 0.85) log('Your wolves caught a coyote that came too close to the den.');
+    else { p.meat *= 0.85; log('Coyotes snuck in and stole some of your pack\'s meat.'); }
+  } else if(a === 'grizzly'){ sfx('bear');
+    if(r < 0.6){ p.meat *= 0.6; log('A grizzly bear took over your pack\'s kill. The wolves had to back off.'); }
+    else if(r < 0.86) log('Your pack stood together and drove a grizzly bear away from its kill.');
+    else if(r < 0.99) hurt('swiped by a grizzly bear', 'grizzly');
+    else dies('a grizzly bear');
+  } else if(a === 'black'){ sfx('bear');
+    if(r < 0.7) log('Your wolves chased a black bear up a tree.');
+    else if(r < 0.92){ p.meat *= 0.85; log('A black bear ate from your pack\'s kill before the wolves chased it off.'); }
+    else hurt('scratched by a black bear', 'black');
+  } else if(a === 'blackDen'){ sfx('bear'); p.meat += 80; log('Your pack found a black bear sleeping in its winter den and killed it. That is very rare!'); }
+  else if(a === 'cougar'){ sfx('cougar');
+    if(r < 0.55){ p.meat += 60; log('Your pack chased a cougar off its kill and took the meat.'); }
+    else if(r < 0.8) log('Your wolves chased a cougar up a tree.');
+    else if(r < 0.93) hurt('clawed by a cougar', 'cougar');
+    else if(r < 0.98) log('Your pack caught and killed a cougar. That is rare!');
+    else dies('a cougar');
+  } else if(a === 'wolverine'){ sfx('wolverine');
+    if(r < 0.7){ p.meat *= 0.95; log('A wolverine snuck in and stole scraps from your pack\'s kill.'); }
+    else log('Your wolves chased off a wolverine.');
+  }
+}
+const WOUND_CAUSE = {fight: 'from fight wounds', grizzly: 'from a grizzly bear\'s wounds', black: 'from a black bear\'s wounds', cougar: 'from a cougar\'s wounds'};
+
 function seasonChanged(s){
   if(!game.started) return;
-  toast(`${SEASON_ICON[s]} ${SEASON_NAME[s]} has come`);
+  toast(`${SEASON_ICON[s]} ${SEASON_NAME[s]} has come`); sfx('season');
   log(`${SEASON_ICON[s]} ${SEASON_FACT[s]}`);
 }
 function checkPlayer(){
@@ -2340,6 +2538,7 @@ function legacyRating(n){
   return ['Gone', 'No wolves are left in your pack.'];
 }
 function endOfLife(P, me){
+  sfx('sadHowl');
   const left = P.wolves.filter(w => w.alive), [rank, words] = legacyRating(left.length);
   if(!TEST) saveRecords(true, left.length, rank);
   const led = (game.day / DAYS_PER_YEAR).toFixed(1), oldAge = me && me.cause === 'of old age';
@@ -2715,12 +2914,11 @@ $('factsScreen').addEventListener('touchend', e => { if(factSwipe === null) retu
 addEventListener('keydown', e => { if($('factsScreen').hidden) return; if(e.key === 'ArrowRight') showFact(factPage + 1); if(e.key === 'ArrowLeft') showFact(factPage - 1); if(e.key === 'Escape') $('factsScreen').hidden = true; });
 function openHomeSettings(){
   $('panelBack').classList.add('onTop');
-  openPanel(`<h2>Settings</h2><div class="setRow col">
-    <button onclick="showHelp()">How to play</button>
-    ${installAvailable ? `<button onclick="installApp()">Install as an app</button>` : ''}</div>`);
+  openPanel(`<h2>Settings</h2>${soundHTML()}
+    ${installAvailable ? `<div class="setRow col"><button onclick="installApp()">Install as an app</button></div>` : ''}`);
 }
 function openSettings(){
-  openPanel(`<h2>Settings</h2><div class="setRow"><button class="danger" onclick="askRestart()">Restart game</button></div>`);
+  openPanel(`<h2>Settings</h2>${soundHTML()}<div class="setRow"><button class="danger" onclick="askRestart()">Restart game</button></div>`);
 }
 function askRestart(){
   openPanel(`<h2>Restart game?</h2><p>Your pack and everything in this game will be lost, and you'll go back to the start screen.</p>
@@ -2945,6 +3143,8 @@ function helpHTML(){
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
+    <p><b>Other animals:</b> on maps where they really live, bears, cougars, coyotes, and wolverines sometimes run into your pack. Wolves chase coyotes often, bears steal kills, and wolves steal cougar kills. A serious fight is rare, just like in real life. Bears sleep from November to March.</p>
+    <p><b>Music and sounds:</b> change the volume (or turn them off) in Settings, the gear button.</p>
     <p><b>Home screen tabs:</b> the trophy shows your <b>Pack records</b>, the book is <b>Wolf facts</b> about real wolves, and the question mark is this help.</p>`);
 }
 
@@ -3286,7 +3486,10 @@ function pickMap(i){
   if(i === MAP) return;
   $('loading').textContent = `Building ${MAPS[i].name}...`; $('loading').hidden = false;
   setTimeout(() => { buildWorld(i); showMapButtons(); if(document.body.classList.contains('home')) homeView(); $('loading').hidden = true; }, 40);
+  if(!TEST) try { localStorage.setItem('wolfMap', MAPS[i].name); } catch(e){ console.warn('could not save the map', e); }
 }
+// the map you picked last time (so Play again keeps the same map)
+function savedMap(){ try { const k = MAPS.findIndex(m => m.name === localStorage.getItem('wolfMap')); return k >= 0 ? k : 0; } catch(e){ return 0; } }
 $('homeSet').onclick = openHomeSettings;
 $('tabHelp').onclick = showHomeHelp;
 $('tabRecords').onclick = showRecords;
@@ -3342,6 +3545,7 @@ $('druidBtn').onclick = showDruidPick;
 function beginGame(){
   for(const id of ['hud', 'side', 'sideBtn', 'top', 'log', 'setBtn']) $(id).hidden = false;
   game.started = true; game.lastSeason = seasonOf();
+  sfx('howl');
   const nearPlace = features[cFeat[game.player.den]];
   log(`The ${game.player.name} claimed land${nearPlace ? ' near ' + nearPlace.name : ''}.`);
   uiDirty = true;
@@ -3383,7 +3587,7 @@ function buildWorld(i){
 const P0 = () => game.player;
 function init(){
   const t0 = performance.now();
-  buildWorld(clamp(+params.get('map') || 0, 0, MAPS.length - 1));
+  buildWorld(clamp(params.has('map') ? +params.get('map') : TEST ? 0 : savedMap(), 0, MAPS.length - 1));
   resize();
   $('loading').hidden = true;
   if(TEST){
