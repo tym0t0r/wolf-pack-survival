@@ -2373,8 +2373,8 @@ function applySound(slow){ if(!actx) return; const t = actx.currentTime; musicBu
 function setSound(k, v){ sound[k] = v / 100; $(k + 'Val').textContent = v > 0 ? v + '%' : 'Off'; startAudio(); applySound(); saveSound(); }
 function soundHTML(){
   const row = (k, label) => { const v = Math.round(sound[k] * 100);
-    return `<div class="field"><span>${label} <b id="${k}Val" class="volVal">${v > 0 ? v + '%' : 'Off'}</b></span><input class="vol" type="range" min="0" max="100" step="5" value="${v}" oninput="setSound('${k}', this.value)"${k === 'sfx' ? ` onchange="sfx('howl')"` : ''}></div>`; };
-  return (MUSIC_ON ? row('music', 'Music') : '') + (SFX_ON ? row('sfx', 'Sound effects') : '');
+    return `<div class="field"><span>${label} <b id="${k}Val" class="volVal">${v > 0 ? v + '%' : 'Off'}</b></span><input class="vol" type="range" min="0" max="100" step="5" value="${v}" oninput="setSound('${k}', this.value)"${k === 'sfx' ? ` onchange="sfx('tap')"` : ''}></div>`; };
+  return (MUSIC_ON ? row('music', 'Music') : '') + (SFX_ON ? row('sfx', 'Button sounds') : '');
 }
 
 // ---- music: soft chords and a slow flute-like tune in D minor (MIDI note numbers: 62 = D) ----
@@ -2410,13 +2410,14 @@ function flute(f, t, dur){
 
 // ---- sound effects ----
 const sfxLast = {};
-// sound effects are turned off for now (Winston's ask, 2026-12-09); change to true to bring them back
-const SFX_ON = false;
+// sound effects (2026-12-11, Winston's pick): only the button click is on, the "soft tick" from his previews.
+// The other sounds (howls, drums...) are still here but switched off; add their names to SFX_PLAY to bring one back.
+const SFX_ON = true, SFX_PLAY = ['tap'];
 function sfx(name){
-  if(!SFX_ON) return;
+  if(!SFX_ON || !SFX_PLAY.includes(name)) return;
   if(!actx || TEST || sound.sfx <= 0 || actx.state !== 'running') return;
-  const t = actx.currentTime + 0.02;
-  if(t - (sfxLast[name] || -9) < 0.4) return;   // don't pile up the same sound
+  const t = actx.currentTime + 0.01;
+  if(t - (sfxLast[name] || -9) < (name === 'tap' ? 0.04 : 0.4)) return;   // don't pile up the same sound
   sfxLast[name] = t;
   (SFX[name] || (() => {}))(t);
 }
@@ -2433,6 +2434,14 @@ function noise(t, dur, vol, freq, q = 1){
   s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
   s.connect(bp); bp.connect(g); g.connect(sfxBus); s.start(t);
+}
+// the "soft tick" click: a tiny burst of hissy noise (only the high part), fading out in about 1/20 of a second
+function softTick(t){
+  const len = Math.ceil(actx.sampleRate * 0.05), b = actx.createBuffer(1, len, actx.sampleRate), d = b.getChannelData(0);
+  for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / actx.sampleRate * 180);
+  const s = actx.createBufferSource(), hp = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = b; hp.type = 'highpass'; hp.frequency.value = 2500; g.gain.value = 0.35;
+  s.connect(hp); hp.connect(g); g.connect(sfxBus); s.start(t);
 }
 // a wolf howl: the pitch climbs, holds with a little wobble, then slides down
 function howl(t, k = 1, len = 2.6, vol = 0.16){
@@ -2456,7 +2465,7 @@ function growl(t, dur, f = 75){
 }
 const notes = (t, list, gap, len, vol, type) => list.forEach((n, i) => tone(NOTE(n), t + i * gap, len, vol, type));
 const SFX = {
-  tap: t => tone(880, t, 0.07, 0.04, 'triangle'),
+  tap: t => softTick(t),   // Winston's pick: a tiny, quiet click
   howl: t => { howl(t, 1); howl(t + 0.4, 1.26, 2.3, 0.1); },          // two wolves howling together
   sadHowl: t => howl(t, 0.85, 3.4, 0.15),
   pups: t => { notes(t, [74, 78, 81, 86], 0.11, 0.3, 0.06, 'triangle'); noise(t + 0.1, 0.25, 0.05, 2500, 3); },
@@ -3187,7 +3196,7 @@ function helpHTML(){
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
-    <p><b>Music:</b> change the volume (or turn it off) in Settings, the gear button.</p>
+    <p><b>Music and button sounds:</b> change their volume (or turn them off) in Settings, the gear button.</p>
     <p><b>Other animals:</b> on maps where they really live, bears, cougars, coyotes, and wolverines sometimes run into your pack. Wolves chase coyotes often, bears steal kills, and wolves steal cougar kills. A serious fight is rare, just like in real life. Bears sleep from November to March.</p>
     <p><b>Home screen tabs:</b> the trophy shows your <b>Pack records</b>, the book is <b>Wolf facts</b> about real wolves, and the question mark is this help.</p>`);
 }
