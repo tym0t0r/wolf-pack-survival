@@ -2346,7 +2346,9 @@ function startMusic(){
   musicSrc = 'loading';
   fetch(MUSIC_FILE).then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
     .then(b => actx.decodeAudioData(b))
-    .then(buf => { const s = actx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(buf.duration, MUSIC_LOOP); s.connect(musicBus); s.start(); musicSrc = s; })
+    .then(buf => { const s = actx.createBufferSource(), fade = actx.createGain(), t = actx.currentTime; s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(buf.duration, MUSIC_LOOP);
+      fade.gain.setValueAtTime(0, t); fade.gain.linearRampToValueAtTime(1, t + 3);   // the song itself fades in too, never a sudden blast
+      s.connect(fade); fade.connect(musicBus); s.start(); musicSrc = s; })
     .catch(e => { console.warn('the music did not load', e); musicSrc = null; });
 }
 function startAudio(){
@@ -2360,14 +2362,14 @@ function startAudio(){
   verb.buffer = b;
   const wet = actx.createGain(); wet.gain.value = 0.3; verb.connect(wet); wet.connect(actx.destination);
   musicBus = actx.createGain(); sfxBus = actx.createGain();
-  for(const bus of [musicBus, sfxBus]){ bus.connect(actx.destination); bus.connect(verb); }
-  applySound();
+  for(const bus of [musicBus, sfxBus]){ bus.gain.value = 0; bus.connect(actx.destination); bus.connect(verb); }   // start silent...
+  applySound(true);   // ...then fade in over a few seconds
   startMusic();   // (the old made-up music, musicTick, isn't used any more)
 }
 addEventListener('pointerdown', startAudio); addEventListener('keydown', startAudio);
 // quiet when the app is in the background
 document.addEventListener('visibilitychange', () => { if(!actx) return; if(document.hidden) actx.suspend(); else actx.resume(); });
-function applySound(){ if(!actx) return; const t = actx.currentTime; musicBus.gain.setTargetAtTime(sound.music * 0.55, t, 0.3); sfxBus.gain.setTargetAtTime(sound.sfx, t, 0.05); }
+function applySound(slow){ if(!actx) return; const t = actx.currentTime; musicBus.gain.setTargetAtTime(sound.music * 0.55, t, slow ? 1.5 : 0.3); sfxBus.gain.setTargetAtTime(sound.sfx, t, 0.05); }
 function setSound(k, v){ sound[k] = v / 100; $(k + 'Val').textContent = v > 0 ? v + '%' : 'Off'; startAudio(); applySound(); saveSound(); }
 function soundHTML(){
   const row = (k, label) => { const v = Math.round(sound[k] * 100);
@@ -2562,7 +2564,7 @@ function endOfLife(P, me){
   const how = me ? `<b>${me.name}</b> died ${me.cause || ''} at <b>${ageText(me)}</b> old, after leading the ${P.name} for <b>${led} years</b>.` : `You led the ${P.name} for <b>${led} years</b>.`;
   queueEvent({title: oldAge ? 'A long, full life' : 'Your life is over',
     text: `${how}<br><br><span style="font-size:20px;font-weight:800">${rank}</span><br>${words}<br><br>Wolves left in your pack: <b>${left.length}</b><br>Pups born: ${game.stats.pupsBorn}<br>Biggest pack: ${game.stats.biggest} wolves<br>Fights won: ${game.stats.wins} · lost: ${game.stats.losses}`,
-    fact: 'Most wild wolves live only 4 to 5 years, and very few reach 12. The famous Yellowstone wolf 21 led the Druid Peak Pack and lived to about 9.', buttons: [{label: 'Play again', main: true, act: () => { if(!TEST) location.reload(); }}]});
+    fact: 'Most wild wolves live only 4 to 5 years, and very few reach 12. The famous Yellowstone wolf 21 led the Druid Peak Pack and lived to about 9.', buttons: [{label: 'Play again', main: true, act: () => { if(!TEST) backToHome(); }}]});
 }
 
 // =====================================================================
@@ -2945,7 +2947,26 @@ function openSettings(){
 }
 function askRestart(){
   openPanel(`<h2>Restart game?</h2><p>Your pack and everything in this game will be lost, and you'll go back to the start screen.</p>
-    <div class="setRow"><button onclick="openSettings()">Cancel</button><button class="danger" onclick="if(!TEST) location.reload()">Yes, restart</button></div>`);
+    <div class="setRow"><button onclick="openSettings()">Cancel</button><button class="danger" onclick="if(!TEST) backToHome()">Yes, restart</button></div>`);
+}
+// start a fresh game on the home screen, without reloading the page (so the music never stops)
+function backToHome(){
+  events.length = 0; modalOpen = false; inAction = false; battleOpen = false; camGoal = null; mapBattles.length = 0;
+  $('eventBack').hidden = true; closePanel(); $('hint').hidden = true; $('tip').hidden = true; $('bigWord').className = '';
+  Object.assign(game, {day: 0, speed: 1, started: false, over: false, choosingDen: false, layer: 'territory', mark: false, unmark: false, selected: -1,
+    lastSeason: null, player: null, alphaDied: null, pendingAsk: false, druid: false, prevSpeed: 1, stats: {pupsBorn: 0, biggest: 0, wins: 0, losses: 0}});
+  logLines = []; $('log').innerHTML = '';
+  for(const k in deathTally) delete deathTally[k];
+  birthTally.n = 0; birthTally.disp = 0; familyLitters = 0; nextWolfId = 1; nextTag = 101;
+  loadProfile();   // your saved wolf (the secret Druid game changes the name and looks)
+  for(const id of ['side', 'sideBtn', 'top', 'log', 'setBtn', 'info']) if($(id)) $(id).hidden = true;
+  setSide(false); setSpeed(1);
+  $('loading').textContent = `Building ${MAPS[MAP].name}...`; $('loading').hidden = false;
+  setTimeout(() => {
+    buildWorld(MAP); refreshAvatar(); showMapButtons();
+    $('start').hidden = false; document.body.classList.add('home'); $('hud').hidden = false; homeView();
+    $('loading').hidden = true;
+  }, 40);
 }
 function openPanel(html, wide){ const el = $('panel'); el.className = 'panel modal' + (wide ? ' wide' : ''); el.innerHTML = `<button class="close" onclick="closePanel()">✕</button>` + html; $('panelBack').hidden = false; panelOpen = true; }
 function closePanel(){ $('panelBack').hidden = true; $('panelBack').classList.remove('onTop'); panelOpen = false; }
