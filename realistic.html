@@ -2412,7 +2412,7 @@ function flute(f, t, dur){
 const sfxLast = {};
 // sound effects (2026-12-11, Winston's pick): only the button click is on, the "soft tick" from his previews.
 // The other sounds (howls, drums...) are still here but switched off; add their names to SFX_PLAY to bring one back.
-const SFX_ON = true, SFX_PLAY = ['tap'];
+const SFX_ON = false, SFX_PLAY = ['tap'];   // click sound OFF for now (Winston's ask, 2026-12-11); true brings back the soft tick + its slider
 function sfx(name){
   if(!SFX_ON || !SFX_PLAY.includes(name)) return;
   if(!actx || TEST || sound.sfx <= 0 || actx.state !== 'running') return;
@@ -3196,7 +3196,7 @@ function helpHTML(){
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
-    <p><b>Music and button sounds:</b> change their volume (or turn them off) in Settings, the gear button.</p>
+    <p><b>Music:</b> change the volume (or turn it off) in Settings, the gear button.</p>
     <p><b>Other animals:</b> on maps where they really live, bears, cougars, coyotes, and wolverines sometimes run into your pack. Wolves chase coyotes often, bears steal kills, and wolves steal cougar kills. A serious fight is rare, just like in real life. Bears sleep from November to March.</p>
     <p><b>Home screen tabs:</b> the trophy shows your <b>Pack records</b>, the book is <b>Wolf facts</b> about real wolves, and the question mark is this help.</p>`);
 }
