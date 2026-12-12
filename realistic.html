@@ -2337,7 +2337,18 @@ let actx = null, musicBus = null, sfxBus = null, musicTimer = 0;
 function saveSound(){ if(TEST) return; try { localStorage.setItem(SOUND_KEY, JSON.stringify(sound)); } catch(e){ console.warn('could not save sound settings', e); } }
 // browsers only allow sound after your first tap, so the music starts then
 // music is turned off for now too (Winston's ask, 2026-12-11); change to true to bring it back
-const MUSIC_ON = false;
+const MUSIC_ON = true;   // back on 2026-12-11 with Winston's pick, "Lead the Pack" (preview track 5)
+const MUSIC_FILE = 'music/lead-the-pack.mp3', MUSIC_LOOP = 45;   // the track is made to loop every 45 seconds with no gap
+let musicSrc = null;
+// load the song once, then play it on repeat through the music volume
+function startMusic(){
+  if(!MUSIC_ON || musicSrc || !actx) return;
+  musicSrc = 'loading';
+  fetch(MUSIC_FILE).then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+    .then(b => actx.decodeAudioData(b))
+    .then(buf => { const s = actx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(buf.duration, MUSIC_LOOP); s.connect(musicBus); s.start(); musicSrc = s; })
+    .catch(e => { console.warn('the music did not load', e); musicSrc = null; });
+}
 function startAudio(){
   if(TEST || (!MUSIC_ON && !SFX_ON)) return;   // no sound at all: don't even start the sound system
   if(actx){ if(actx.state === 'suspended' && !document.hidden) actx.resume(); return; }
@@ -2351,7 +2362,7 @@ function startAudio(){
   musicBus = actx.createGain(); sfxBus = actx.createGain();
   for(const bus of [musicBus, sfxBus]){ bus.connect(actx.destination); bus.connect(verb); }
   applySound();
-  musicTimer = setInterval(musicTick, 250);
+  startMusic();   // (the old made-up music, musicTick, isn't used any more)
 }
 addEventListener('pointerdown', startAudio); addEventListener('keydown', startAudio);
 // quiet when the app is in the background
@@ -3149,6 +3160,7 @@ function helpHTML(){
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
+    <p><b>Music:</b> change the volume (or turn it off) in Settings, the gear button.</p>
     <p><b>Other animals:</b> on maps where they really live, bears, cougars, coyotes, and wolverines sometimes run into your pack. Wolves chase coyotes often, bears steal kills, and wolves steal cougar kills. A serious fight is rare, just like in real life. Bears sleep from November to March.</p>
     <p><b>Home screen tabs:</b> the trophy shows your <b>Pack records</b>, the book is <b>Wolf facts</b> about real wolves, and the question mark is this help.</p>`);
 }
@@ -3673,7 +3685,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v5';
+const OFF_CACHE = 'wolf-pack-v6';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
