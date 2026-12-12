@@ -2336,8 +2336,10 @@ const sound = Object.assign({music: 0.5, sfx: 0.7}, (() => { try { return JSON.p
 let actx = null, musicBus = null, sfxBus = null, musicTimer = 0;
 function saveSound(){ if(TEST) return; try { localStorage.setItem(SOUND_KEY, JSON.stringify(sound)); } catch(e){ console.warn('could not save sound settings', e); } }
 // browsers only allow sound after your first tap, so the music starts then
+// music is turned off for now too (Winston's ask, 2026-12-11); change to true to bring it back
+const MUSIC_ON = false;
 function startAudio(){
-  if(TEST) return;
+  if(TEST || (!MUSIC_ON && !SFX_ON)) return;   // no sound at all: don't even start the sound system
   if(actx){ if(actx.state === 'suspended' && !document.hidden) actx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
   actx = new AC();
@@ -2359,7 +2361,7 @@ function setSound(k, v){ sound[k] = v / 100; $(k + 'Val').textContent = v > 0 ? 
 function soundHTML(){
   const row = (k, label) => { const v = Math.round(sound[k] * 100);
     return `<div class="field"><span>${label} <b id="${k}Val" class="volVal">${v > 0 ? v + '%' : 'Off'}</b></span><input class="vol" type="range" min="0" max="100" step="5" value="${v}" oninput="setSound('${k}', this.value)"${k === 'sfx' ? ` onchange="sfx('howl')"` : ''}></div>`; };
-  return row('music', 'Music') + (SFX_ON ? row('sfx', 'Sound effects') : '');
+  return (MUSIC_ON ? row('music', 'Music') : '') + (SFX_ON ? row('sfx', 'Sound effects') : '');
 }
 
 // ---- music: soft chords and a slow flute-like tune in D minor (MIDI note numbers: 62 = D) ----
@@ -2918,7 +2920,8 @@ addEventListener('keydown', e => { if($('factsScreen').hidden) return; if(e.key 
 function openHomeSettings(){
   $('panelBack').classList.add('onTop');
   openPanel(`<h2>Settings</h2>${soundHTML()}
-    ${installAvailable ? `<div class="setRow col"><button onclick="installApp()">Install as an app</button></div>` : ''}`);
+    ${installAvailable ? `<div class="setRow col"><button onclick="installApp()">Install as an app</button></div>` : ''}
+    ${!soundHTML() && !installAvailable ? `<p class="small" style="color:var(--muted)">Nothing to change here right now.</p>` : ''}`);
 }
 function openSettings(){
   openPanel(`<h2>Settings</h2>${soundHTML()}<div class="setRow"><button class="danger" onclick="askRestart()">Restart game</button></div>`);
@@ -3147,7 +3150,6 @@ function helpHTML(){
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
     <p><b>Other animals:</b> on maps where they really live, bears, cougars, coyotes, and wolverines sometimes run into your pack. Wolves chase coyotes often, bears steal kills, and wolves steal cougar kills. A serious fight is rare, just like in real life. Bears sleep from November to March.</p>
-    <p><b>Music:</b> change the volume (or turn it off) in Settings, the gear button.</p>
     <p><b>Home screen tabs:</b> the trophy shows your <b>Pack records</b>, the book is <b>Wolf facts</b> about real wolves, and the question mark is this help.</p>`);
 }
 
