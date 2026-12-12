@@ -188,7 +188,7 @@
   .factSide small{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
   .factChapter{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#c9d0d6}
   .factBig{margin-top:auto;margin-bottom:auto;padding:18px 16px;border-radius:14px;background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.35);text-align:center}
-  .factBig b{display:block;font-size:clamp(34px,6vh,54px);line-height:1.05;color:var(--gold)}
+  .factBig b{display:block;font-size:clamp(34px,6vh,54px);line-height:1.05;color:var(--gold);white-space:nowrap}
   .factBig span{display:block;margin-top:6px;font-size:14px;color:#f5e2b0;line-height:1.35}
   .factMain h2{margin:0 0 12px;font-size:clamp(26px,4.4vh,38px);color:var(--gold)}
   .factMain p{margin:0 0 14px;font-size:clamp(16px,2.5vh,20px);line-height:1.55}
@@ -2911,15 +2911,21 @@ function showFact(i){
   $('factBig').textContent = f.big; $('factBigLabel').textContent = f.bigLabel;
   $('factTitle').textContent = f.title; $('factText').textContent = f.text; $('factText2').textContent = f.text2 || '';
   $('factMore').innerHTML = f.more.map(m => `<li>${m}</li>`).join('');
-  $('factCard').scrollTop = 0; factFade();
+  $('factCard').scrollTop = 0; factFade(); fitBig();
   $('factDots').innerHTML = WOLF_FACTS.map((f, j) => `<i class="${j === factPage ? 'on' : ''}"></i>`).join('');
   $('factPrev').disabled = factPage === 0; $('factNext').disabled = factPage === WOLF_FACTS.length - 1;
 }
 function openFacts(){ $('factsScreen').hidden = false; showFact(factPage); }
 // fade the bottom while there is still more to scroll
 function factFade(){ const c = $('factCard'); c.classList.toggle('more', c.scrollTop + c.clientHeight < c.scrollHeight - 6); }
+// a long big number (like ~200,000) shrinks until it fits inside its box
+function fitBig(){
+  const b = $('factBig'), box = b.parentElement; b.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(b).fontSize);
+  while(b.scrollWidth > box.clientWidth - 20 && fs > 18){ fs -= 2; b.style.fontSize = fs + 'px'; }
+}
 $('factCard').addEventListener('scroll', factFade, {passive: true});
-addEventListener('resize', () => { if(!$('factsScreen').hidden) factFade(); });
+addEventListener('resize', () => { if(!$('factsScreen').hidden){ factFade(); fitBig(); } });
 $('factPrev').onclick = () => showFact(factPage - 1);
 $('factNext').onclick = () => showFact(factPage + 1);
 $('factsDone').onclick = () => { $('factsScreen').hidden = true; };
@@ -3496,7 +3502,7 @@ function showMapButtons(){
 $('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
 $('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
 // the globe shows the whole Wolf World (the picture loads the first time you open it)
-$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=4'; $('worldScreen').hidden = false; };
+$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=5'; $('worldScreen').hidden = false; };
 $('worldBack').onclick = $('worldScreen').onclick = e => { if(e.target.id !== 'worldImg' && e.target.id !== 'worldWrap') $('worldScreen').hidden = true; };
 function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
 function pickMap(i){
