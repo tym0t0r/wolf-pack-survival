@@ -1503,11 +1503,11 @@ function nearOther(c, id, r){
   for(let dy = -r; dy <= r; dy++) for(let dx = -r; dx <= r; dx++){ const X = x + dx, Y = y + dy; if(!inC(X, Y)) continue; const o = owner[idx(X, Y)]; if(o >= 0 && o !== id) return true; }
   return false;
 }
-// On some maps wolves can cross a short stretch of water (swimming, or on winter ice like
-// the wolves of Isle Royale). waterLinks[c] = land areas across the water from area c.
+// Wolves can swim across a short stretch of water: a narrow lake channel or the gap to a close island (2026-12-13: every map).
+// swim = how many water areas they can cross (2 on most maps, 3 on Caribou Coast and Thunder Isle). waterLinks[c] = land areas across the water from area c.
 let waterLinks = new Map();
 function buildWaterLinks(){
-  waterLinks = new Map(); const sw = MAPS[MAP].swim; if(!sw) return;
+  waterLinks = new Map(); const sw = MAPS[MAP].swim ?? 2; if(!sw) return;
   for(let c = 0; c < NC; c++){
     if(!cLand[c]) continue; const x = c % CW, y = (c / CW) | 0, out = [];
     for(const [dx, dy] of N8){
@@ -3192,7 +3192,7 @@ function helpHTML(){
     <p><b>Fights:</b> tap another pack's land and press <b>Attack</b>. Watch the battle play out in the red zone on the map! Winning takes some of their land, not always all of it. A red zone somewhere else means two other packs are fighting.</p>
     <p><b>Dots:</b> every wolf is a dot in its pack's color. Black dots are lone wolves. Tap a dot to see who it is.</p>
     <p><b>New wolves:</b> lone wolves (black dots) and wolves from other packs may ask to join you.</p>
-    <p><b>Islands:</b> on Caribou Coast and Thunder Isle, wolves can cross short stretches of water (up to about 15 km) to claim land on nearby islands. Isle Royale is one island in Lake Superior with only a few packs and moose to hunt. Real wolves first reached it by walking across winter ice.</p>
+    <p><b>Swimming:</b> on every map, wolves can swim across short stretches of water, like a narrow channel in a lake or the gap to a nearby island, so they can claim land on the other side. On Caribou Coast and Thunder Isle they can swim a little farther (up to about 15 km). Isle Royale is one island in Lake Superior with only a few packs and moose to hunt. Real wolves first reached it by walking across winter ice.</p>
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
