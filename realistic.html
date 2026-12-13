@@ -222,6 +222,8 @@
   .mapCard.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 8px 22px rgba(0,0,0,.5)}
   .mapCard b{display:block;font-size:20px;margin-bottom:6px}
   .mapCard.on b{color:var(--gold)}
+  .mapCard.locked{opacity:.5;filter:grayscale(.6)}
+  .mapCard.locked:hover{filter:grayscale(.6)}
   .mapCard span{font-size:13px;color:#c9d0d6;line-height:1.4}
   #globeBtn{position:absolute;right:20px;top:20px;width:64px;height:64px;padding:6px;border-radius:50%;display:flex;align-items:center;justify-content:center}
   #globeBtn svg{width:100%;height:100%}
@@ -798,6 +800,117 @@ MAPS.push(
    preyMult: {moose: 1.8, deer: 0, elk: 0, bison: 0, caribou: 0},
    about: 'The real Isle Royale: a long, wild island in Lake Superior. Moose and wolves have lived here together for decades, and scientists have watched them the whole time.'});
 
+
+// ---- THE SEAWOLF ISLES: an island chain in the bottom-right of the Wolf World. Each island is its own small map. ----
+// Plain, natural islands: bumpy coasts, a few bays, little islets to swim to, and a normal mix of land.
+const ISLE_BASE = {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, shield: [5, 5, 0.1, 0.1], plateau: [5, 5, 0.1, 0.1], bays: [], bigLakes: [],
+  col: 0, row: 0, next: {}, edgeSea: 30, land: 0.3, rough: 0.22, coastRough: 0.42, denSpacing: 4.5, lakeMin: 0.02, swim: 3,
+  lakes: {n: 3, x: 0.35, w: 0.3, y: 0.4, h: 0.2}, pondR: 0.5, moistNoise: 0.35, moistAdd: 0, tempBase: 0.4, tempGrad: 0.2};
+// each island = a few overlapping blobs (spine pieces) so the outline is lumpy, not round
+const isle = (seed, spine) => ({seed, cols: 1, rows: 1, warp: 0.2, mirror: false, spine});
+MAPS.push(
+  {...ISLE_BASE, name: 'Seawolf Isle', about: 'PREVIEW', seed: 7201, moistAdd: 0.15,
+   group: isle(7201, [[0.3, 0.42, 0.55, 0.5, 0.2], [0.55, 0.5, 0.7, 0.4, 0.16], [0.45, 0.62, 0.5, 0.66, 0.12], [0.78, 0.68, 0.79, 0.69, 0.05], [0.84, 0.58, 0.845, 0.585, 0.028], [0.7, 0.76, 0.705, 0.765, 0.03], [0.17, 0.36, 0.175, 0.365, 0.03], [0.2, 0.6, 0.205, 0.6, 0.025], [0.6, 0.22, 0.605, 0.22, 0.028], [0.3, 0.74, 0.305, 0.745, 0.022]]),
+   hills: [[0.5, 0.45, 0.07, 0.4]]},
+  {...ISLE_BASE, name: 'Fog Island', about: 'PREVIEW', seed: 7202, tempBase: 0.22, moistAdd: 0.12, moistNoise: 0.45,
+   group: isle(7202, [[0.35, 0.35, 0.6, 0.6, 0.19], [0.62, 0.38, 0.66, 0.36, 0.12], [0.22, 0.66, 0.24, 0.67, 0.05]]),
+   lakes: {n: 6, x: 0.35, w: 0.3, y: 0.38, h: 0.24}},
+  {...ISLE_BASE, name: 'Alder Island', about: 'PREVIEW', seed: 7203,
+   group: isle(7203, [[0.28, 0.55, 0.5, 0.45, 0.17], [0.5, 0.45, 0.72, 0.55, 0.17], [0.5, 0.35, 0.52, 0.3, 0.09]]),
+   hills: [[0.5, 0.42, 0.06, 0.45], [0.66, 0.54, 0.05, 0.3]]},
+  {...ISLE_BASE, name: 'Raven Island', about: 'PREVIEW', seed: 7204, moistAdd: -0.15, tempBase: 0.5,
+   group: isle(7204, [[0.4, 0.4, 0.58, 0.58, 0.2], [0.3, 0.6, 0.38, 0.66, 0.1], [0.75, 0.3, 0.76, 0.31, 0.045]])},
+  {...ISLE_BASE, name: 'Otter Island', about: 'PREVIEW', seed: 7205, moistAdd: 0.1,
+   group: isle(7205, [[0.3, 0.5, 0.48, 0.42, 0.16], [0.48, 0.42, 0.68, 0.52, 0.18], [0.6, 0.66, 0.64, 0.7, 0.07], [0.2, 0.3, 0.21, 0.31, 0.045], [0.14, 0.4, 0.145, 0.405, 0.028], [0.78, 0.36, 0.785, 0.365, 0.03], [0.8, 0.62, 0.805, 0.62, 0.025], [0.72, 0.76, 0.725, 0.765, 0.022]]),
+   lakes: {n: 4, x: 0.35, w: 0.3, y: 0.4, h: 0.15}},
+  {...ISLE_BASE, name: 'Spruce Isle', about: 'PREVIEW', seed: 7206, tempBase: 0.25, moistAdd: 0.12, moistNoise: 0.45,
+   group: isle(7206, [[0.38, 0.32, 0.6, 0.62, 0.18], [0.55, 0.4, 0.68, 0.38, 0.11]]),
+   hills: [[0.48, 0.45, 0.07, 0.25]]},
+  {...ISLE_BASE, name: 'Seal Island', about: 'PREVIEW', seed: 7207, tempBase: 0.3, moistAdd: -0.1,
+   group: isle(7207, [[0.35, 0.48, 0.62, 0.52, 0.17], [0.45, 0.62, 0.5, 0.68, 0.1], [0.8, 0.35, 0.81, 0.36, 0.04], [0.2, 0.7, 0.21, 0.71, 0.04], [0.74, 0.62, 0.745, 0.625, 0.03], [0.82, 0.48, 0.825, 0.48, 0.025], [0.15, 0.42, 0.155, 0.425, 0.028], [0.28, 0.28, 0.285, 0.28, 0.025], [0.6, 0.76, 0.605, 0.765, 0.03], [0.68, 0.26, 0.685, 0.265, 0.022]])},
+  {...ISLE_BASE, name: 'Orca Island', about: 'PREVIEW', seed: 7208, moistAdd: 0.2, tempBase: 0.45,
+   group: isle(7208, [[0.4, 0.45, 0.6, 0.5, 0.18], [0.35, 0.6, 0.45, 0.66, 0.11], [0.68, 0.3, 0.7, 0.28, 0.07]])},
+  {...ISLE_BASE, name: 'Driftwood Island', about: 'PREVIEW', seed: 7209, moistAdd: -0.05, tempBase: 0.5, denSpacing: 3.6,
+   group: isle(7209, [[0.42, 0.48, 0.58, 0.52, 0.16], [0.55, 0.38, 0.6, 0.35, 0.08], [0.72, 0.6, 0.725, 0.605, 0.03], [0.3, 0.62, 0.305, 0.625, 0.028], [0.32, 0.36, 0.325, 0.36, 0.025], [0.68, 0.28, 0.685, 0.285, 0.022], [0.62, 0.7, 0.625, 0.705, 0.02]])});
+
+// ---- WOLVES AROUND THE WORLD: One map for each kind of wild wolf, built to look like the land it really lives in. ----
+// The game only has elk, deer, moose, caribou, and bison, so some maps use stand-ins (caribou for muskox, deer for small prey).
+const SP_BASE = {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, shield: [5, 5, 0.1, 0.1], plateau: [5, 5, 0.1, 0.1], bays: [], bigLakes: [],
+  lakes: {n: 3, x: 0.3, w: 0.4, y: 0.35, h: 0.3}, col: 0, row: 0, next: {}, edgeSea: 30, land: 0.3, rough: 0.22, coastRough: 0.38, denSpacing: 6, lakeMin: 0.02, swim: 2};
+const spLand = (seed, spine) => ({seed, cols: 1, rows: 1, warp: 0.18, mirror: false, spine});
+MAPS.push(
+  // ARCTIC WOLF: the high Arctic (like Ellesmere Island, Canada). Rocky tundra, snowy mountains and ice in the north, long fjords. Dark for months in winter.
+  {...SP_BASE, name: 'Arctic Wolf', about: 'PREVIEW', seed: 8101, fjordX: 0.45, coastRough: 0.55,
+   group: spLand(8101, [[0.2, 0.4, 0.5, 0.35, 0.22], [0.5, 0.35, 0.8, 0.45, 0.22], [0.35, 0.65, 0.65, 0.62, 0.18]]),
+   hills: [[0.25, 0.27, 0.07, 0.62], [0.4, 0.22, 0.08, 0.7], [0.56, 0.24, 0.08, 0.72], [0.72, 0.32, 0.07, 0.62], [0.45, 0.5, 0.05, 0.3], [0.55, 0.66, 0.05, 0.35]],
+   lakes: {n: 8, x: 0.25, w: 0.5, y: 0.45, h: 0.25}, pondR: 0.5, moistAdd: -0.2, moistNoise: 0.3,
+   tempBase: -0.5, tempGrad: 0.45, tundraDen: 0.6, preyMult: {elk: 0, deer: 0, moose: 0, caribou: 2.2, bison: 0.8}},   // caribou + "bison" stand in for Peary caribou + muskox
+  // MEXICAN WOLF: the "Sky Islands" of Arizona and New Mexico. Hot dry grassland and desert below, cool pine-forest mountains rising out of it like islands.
+  {...SP_BASE, name: 'Mexican Wolf', about: 'PREVIEW', seed: 8102,
+   group: spLand(8102, [[0.2, 0.45, 0.8, 0.5, 0.33], [0.35, 0.3, 0.6, 0.28, 0.18]]),
+   hills: [[0.27, 0.36, 0.08, 0.5], [0.46, 0.28, 0.07, 0.48], [0.64, 0.4, 0.09, 0.55], [0.35, 0.62, 0.07, 0.45], [0.74, 0.64, 0.07, 0.45], [0.53, 0.58, 0.05, 0.38]],
+   lakes: {n: 2, x: 0.3, w: 0.4, y: 0.4, h: 0.2}, pondR: 0.4, moistAdd: -0.42, moistNoise: 0.25,
+   tempBase: 0.95, tempGrad: 0.1, preyMult: {elk: 1.3, deer: 1.4, moose: 0, caribou: 0, bison: 0}},
+  // RED WOLF: the coastal swamps of North Carolina. Flat, wet, warm forest, full of ponds, slow rivers, and bays (sounds) cutting in from the sea.
+  {...SP_BASE, name: 'Red Wolf', about: 'PREVIEW', seed: 8103, rough: 0.12, coastRough: 0.55,
+   group: spLand(8103, [[0.2, 0.4, 0.6, 0.45, 0.28], [0.6, 0.45, 0.72, 0.62, 0.2], [0.3, 0.65, 0.5, 0.7, 0.16]]),
+   lakes: {n: 28, x: 0.15, w: 0.65, y: 0.25, h: 0.5}, pondR: 0.32, lakeMin: 0.01, moistAdd: 0.35, moistNoise: 0.3,
+   tempBase: 0.75, tempGrad: 0.1, preyMult: {elk: 0, deer: 2.2, moose: 0, caribou: 0, bison: 0}},   // deer, rabbits, and raccoons in real life
+  // ETHIOPIAN WOLF: the Bale Mountains in Africa. A high cool plateau of alpine meadows and heather, rocky peaks, warm forest far below. The rarest wolf on Earth.
+  {...SP_BASE, name: 'Ethiopian Wolf', about: 'PREVIEW', seed: 8104,
+   group: spLand(8104, [[0.25, 0.5, 0.75, 0.5, 0.3], [0.45, 0.3, 0.55, 0.7, 0.24]]),
+   hills: [[0.5, 0.48, 0.2, 0.37], [0.44, 0.44, 0.03, 0.07], [0.6, 0.52, 0.03, 0.07]],
+   lakes: {n: 5, x: 0.4, w: 0.25, y: 0.38, h: 0.2}, pondR: 0.5, moistAdd: 0.05, moistNoise: 0.3,
+   tempBase: 0.85, tempGrad: 0.1, preyMult: {elk: 0, deer: 1.6, moose: 0, caribou: 0, bison: 0}},   // really hunts giant mole rats; "deer" stands in
+  // IBERIAN WOLF: the hills of northern Spain and Portugal. Rolling hills, oak and pine woods, open fields, small rivers.
+  {...SP_BASE, name: 'Iberian Wolf', about: 'PREVIEW', seed: 8105,
+   group: spLand(8105, [[0.22, 0.42, 0.78, 0.45, 0.3], [0.3, 0.65, 0.65, 0.66, 0.2]]),
+   hills: [[0.3, 0.3, 0.07, 0.3], [0.5, 0.35, 0.06, 0.25], [0.7, 0.32, 0.07, 0.32], [0.4, 0.6, 0.06, 0.2], [0.62, 0.62, 0.05, 0.22]],
+   lakes: {n: 3, x: 0.3, w: 0.4, y: 0.4, h: 0.2}, pondR: 0.45, moistAdd: -0.12, moistNoise: 0.5,
+   tempBase: 0.6, tempGrad: 0.25, preyMult: {elk: 1, deer: 1.6, moose: 0, caribou: 0, bison: 0}},   // red deer + roe deer + wild boar
+  // HIMALAYAN WOLF: the high plateau of the Himalaya. Snowy mountain walls, bare rock, cold dry grassland on the "roof of the world".
+  {...SP_BASE, name: 'Himalayan Wolf', about: 'PREVIEW', seed: 8106, coastRough: 0.3,
+   group: spLand(8106, [[0.2, 0.45, 0.8, 0.45, 0.32], [0.3, 0.68, 0.7, 0.7, 0.18]]),
+   hills: [[0.5, 0.52, 0.22, 0.3], [0.2, 0.32, 0.06, 0.55], [0.36, 0.24, 0.07, 0.6], [0.55, 0.3, 0.06, 0.62], [0.74, 0.26, 0.07, 0.6], [0.66, 0.68, 0.06, 0.45], [0.3, 0.64, 0.05, 0.42], [0.48, 0.44, 0.04, 0.35]],
+   lakes: {n: 4, x: 0.35, w: 0.3, y: 0.48, h: 0.15}, pondR: 0.5, moistAdd: -0.5, moistNoise: 0.25,
+   tempBase: 0.28, tempGrad: 0.15, preyMult: {elk: 0.5, deer: 1, moose: 0, caribou: 0.6, bison: 1}});   // blue sheep, wild yak, gazelles
+
+// ---- ICE AGE maps (about 20,000 years ago). The outline of each one comes from its "spine" of lines. ----
+const ICE_BASE = {...BIG, ridge: {x: -2, tilt: 0, width: 0.05}, coastX: -2, shield: [5, 5, 0.1, 0.1], plateau: [5, 5, 0.1, 0.1], bays: [], bigLakes: [], lakes: {n: 0, x: 0, w: 0, y: 0, h: 0},
+  col: 0, row: 0, next: {}, edgeSea: 30, land: 0.3, rough: 0.22, coastRough: 0.32, denSpacing: 6, lakeMin: 0.02};
+const iceLand = (seed, spine) => ({seed, cols: 1, rows: 1, warp: 0.08, mirror: false, spine});
+MAPS.push(
+  // BERINGIA: the land bridge between Asia (west) and Alaska (east), dry land because the sea was lower. Cold grassland ("mammoth steppe"), tundra hills, snowy ranges at both ends.
+  {...ICE_BASE, name: 'Beringia', about: 'PREVIEW', seed: 6101,
+   group: iceLand(6101, [[0.08, 0.42, 0.24, 0.58, 0.34], [0.24, 0.52, 0.42, 0.5, 0.2], [0.42, 0.5, 0.6, 0.47, 0.19], [0.6, 0.47, 0.78, 0.5, 0.22], [0.78, 0.42, 0.93, 0.55, 0.34]]),
+   hills: [[0.13, 0.36, 0.05, 0.5], [0.87, 0.36, 0.05, 0.55], [0.84, 0.47, 0.04, 0.4], [0.2, 0.58, 0.04, 0.35], [0.5, 0.47, 0.03, 0.2]],
+   lakes: {n: 8, x: 0.15, w: 0.7, y: 0.42, h: 0.14}, pondR: 0.6, moistAdd: -0.4, moistNoise: 0.25,
+   // tundra in the north, a thin strip of forest, steppe grassland in the south
+   tempBase: -0.45, tempGrad: 1.6, tundraDen: 0.6, preyMult: {elk: 0.6, deer: 0, moose: 0.6, caribou: 1.5, bison: 1.5}},
+  // MAMMOTH STEPPE: endless cold grassland where mammoths, bison, and wild horses lived in huge herds. Wide rivers, a few lakes, low hills.
+  {...ICE_BASE, name: 'Mammoth Steppe', about: 'PREVIEW', seed: 6102,
+   group: iceLand(6102, [[0.18, 0.5, 0.82, 0.48, 0.4], [0.3, 0.32, 0.55, 0.3, 0.18], [0.62, 0.66, 0.78, 0.7, 0.16]]),
+   hills: [[0.28, 0.42, 0.06, 0.22], [0.7, 0.38, 0.05, 0.25], [0.5, 0.62, 0.05, 0.18]], plateau: [0.6, 0.5, 0.1, 0.06],
+   lakes: {n: 6, x: 0.25, w: 0.5, y: 0.35, h: 0.3}, pondR: 0.8, moistAdd: -0.45, moistNoise: 0.22, wetSpots: [[0.35, 0.55, 0.05, 0.45]],
+   tempBase: 0.5, tempGrad: 0.5, preyMult: {elk: 0.6, deer: 0.3, moose: 0.3, caribou: 1, bison: 2}},
+  // ICE SHEET EDGE: a giant glacier covers the north. Meltwater lakes line its edge, then tundra, then forest in the south.
+  {...ICE_BASE, name: 'Ice Sheet Edge', about: 'PREVIEW', seed: 6103,
+   group: iceLand(6103, [[0.14, 0.42, 0.86, 0.44, 0.44], [0.3, 0.7, 0.7, 0.72, 0.2]]),
+   hills: [[0.16, 0.22, 0.12, 0.55], [0.32, 0.19, 0.12, 0.6], [0.5, 0.18, 0.12, 0.62], [0.68, 0.19, 0.12, 0.6], [0.84, 0.22, 0.12, 0.55]],
+   bigLakes: [[0.22, 0.4, 0.035, 0.32], [0.42, 0.43, 0.04, 0.32], [0.62, 0.41, 0.035, 0.32], [0.78, 0.44, 0.03, 0.3]],
+   lakes: {n: 8, x: 0.15, w: 0.7, y: 0.45, h: 0.15}, pondR: 0.7, moistAdd: 0.05, moistNoise: 0.25,
+   tempBase: -0.35, tempGrad: 1.15, tundraDen: 0.6, preyMult: {elk: 0.5, deer: 0.4, moose: 1, caribou: 1.8, bison: 0.6}},
+  // TAR PITS: the warm south coast (where Los Angeles is now). Grassland and oak woods, hills to the north, and sticky tar pits in the middle of the plain.
+  {...ICE_BASE, name: 'Tar Pits', about: 'PREVIEW', seed: 6104,
+   group: iceLand(6104, [[0.22, 0.42, 0.82, 0.38, 0.4], [0.3, 0.62, 0.55, 0.66, 0.22]]),
+   bays: [[0.12, 0.72, 0.1, 0.1, 0.6]],
+   hills: [[0.35, 0.24, 0.06, 0.42], [0.55, 0.22, 0.06, 0.5], [0.75, 0.25, 0.06, 0.45], [0.88, 0.4, 0.04, 0.3]],
+   lakes: {n: 3, x: 0.3, w: 0.4, y: 0.35, h: 0.2}, pondR: 0.5, moistAdd: -0.22, moistNoise: 0.35, wetSpots: [[0.3, 0.3, 0.07, 0.3], [0.7, 0.32, 0.07, 0.3]],
+   tempBase: 0.75, tempGrad: 0.1, preyMult: {elk: 0.8, deer: 1, moose: 0, caribou: 0, bison: 1.5}});
+// what each of these maps is about, which Maps section it's in, and what its prey are called there
+const MORE_MAPS = {"Seawolf Isle": {"section": "isles", "isle": 0, "rivals": 5, "about": "A rainy forest island with little islets all around to swim to. The first island of the chain.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Fog Island": {"section": "isles", "isle": 1, "rivals": 6, "about": "Dark spruce forest, small lakes, and a long open meadow, often hidden in fog.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Alder Island": {"section": "isles", "isle": 2, "rivals": 4, "about": "A long island of forest and grassy hills, with a sunny southern shore.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Raven Island": {"section": "isles", "isle": 3, "rivals": 3, "about": "Open grassland on one side, thick forest on the other, and a tiny islet offshore.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Otter Island": {"section": "isles", "isle": 4, "rivals": 5, "about": "Forest, meadows, and lakes, with rocky islets scattered all around.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Spruce Isle": {"section": "isles", "isle": 5, "rivals": 4, "about": "A cool island of spruce forest around a wide, open valley.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Seal Island": {"section": "isles", "isle": 6, "rivals": 3, "about": "A forested island ringed by little rocks where seals rest.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Orca Island": {"section": "isles", "isle": 7, "rivals": 5, "about": "A wet, green island with a smaller island across the strait.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Driftwood Island": {"section": "isles", "isle": 8, "rivals": 2, "about": "The smallest island: beaches, meadows, and islets. Room for only a few packs.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Arctic Wolf": {"section": "species", "rivals": 6, "about": "The high Arctic, like Ellesmere Island in Canada. Rocky tundra, icy ridges, and fjords. Hunt muskox, Arctic hares, and caribou.", "habCopy": {"bison": ["caribou", 0.8]}, "prey": {"bison": {"label": "Muskox", "fact": "Muskoxen make a circle with their horns facing out to protect their calves. Arctic wolves try to make them run so the circle breaks.", "meat": 200, "danger": 0.02, "kick": "gored by a muskox"}, "caribou": {"label": "Peary caribou", "fact": "Peary caribou are small, pale caribou that live on the Arctic islands of Canada."}, "small": {"label": "Arctic hares", "fact": "Arctic hares are white, fast, and live in big groups. Arctic wolves catch lots of them in summer."}}}, "Mexican Wolf": {"section": "species", "rivals": 8, "about": "The Sky Islands of Arizona and New Mexico. Hot, dry grassland with cool pine-forest mountains. Hunt elk and deer.", "prey": {"elk": {"label": "Elk", "fact": "Elk are the main food of Mexican wolves in Arizona and New Mexico."}, "deer": {"label": "Deer", "fact": "Mexican wolves also hunt white-tailed deer and mule deer."}, "small": {"label": "Rabbits and rodents", "fact": "Rabbits, ground squirrels, and other small animals are a snack between big hunts."}}}, "Red Wolf": {"section": "species", "rivals": 9, "about": "The coastal swamps of North Carolina. Warm, wet forest full of ponds. Hunt deer, raccoons, and rabbits.", "prey": {"deer": {"label": "White-tailed deer", "fact": "White-tailed deer are the biggest prey red wolves hunt."}, "small": {"label": "Raccoons and rabbits", "fact": "Red wolves eat lots of raccoons, rabbits, and nutria, a big swamp rodent.", "meat": 8}}}, "Ethiopian Wolf": {"section": "species", "rivals": 7, "about": "The Bale Mountains of Ethiopia in Africa. A high plateau of meadows and rocky peaks. Hunt giant mole rats and hares.", "prey": {"small": {"label": "Giant mole rats", "fact": "Giant mole rats live in burrows in the high meadows. An Ethiopian wolf waits by a hole and pounces when one pops up.", "meat": 12, "success": 0.6}, "deer": {"label": "Hares", "fact": "Hares and the odd young antelope add to the mole rats Ethiopian wolves mostly eat.", "meat": 14, "success": 0.5}}, "preyMult": {"elk": 0, "bison": 0, "moose": 0, "caribou": 0, "deer": 1.6, "small": 1.6}}, "Iberian Wolf": {"section": "species", "rivals": 8, "about": "The hills of northern Spain and Portugal. Oak woods and open fields. Hunt red deer, roe deer, and wild boar.", "habCopy": {"bison": ["deer", 0.8]}, "prey": {"elk": {"label": "Red deer", "fact": "Red deer are the European cousin of the elk."}, "deer": {"label": "Roe deer", "fact": "Roe deer are small deer that live in woods and fields all over Europe."}, "bison": {"label": "Wild boar", "fact": "Wild boar have sharp tusks and fight back hard. Iberian wolves hunt lots of them.", "meat": 70, "success": 0.3, "danger": 0.012, "kick": "slashed by a wild boar"}, "small": {"label": "Rabbits", "fact": "Rabbits are a quick snack in the fields."}}}, "Himalayan Wolf": {"section": "species", "rivals": 8, "about": "The Himalaya, the roof of the world. Snowy mountains and a cold high plateau. Hunt blue sheep, wild yak, gazelles, and kiang.", "habCopy": {"bison": ["elk", 0.5]}, "prey": {"elk": {"label": "Blue sheep", "fact": "Blue sheep climb steep cliffs. They are the main wild prey of Himalayan wolves and snow leopards.", "meat": 45}, "bison": {"label": "Wild yak", "fact": "Wild yaks are huge, shaggy, and dangerous. Only a big pack can bring one down.", "meat": 300, "danger": 0.035, "kick": "gored by a wild yak"}, "deer": {"label": "Tibetan gazelle", "fact": "Tibetan gazelles are small and fast, with heart-shaped white rumps."}, "caribou": {"label": "Kiang", "fact": "Kiang are big wild donkeys that live in herds on the high plateau.", "meat": 90}, "small": {"label": "Marmots and pikas", "fact": "In summer, marmots and pikas are everywhere, and wolves snack on them."}}}, "Beringia": {"section": "iceage", "about": "20,000 years ago. The land bridge between Asia and Alaska. Cold grassland and tundra. Hunt wild horses, steppe bison, and caribou.", "prey": {"elk": {"label": "Wild horse", "fact": "Small wild horses lived in huge herds on the Ice Age grasslands. Bones show Ice Age wolves ate lots of them.", "meat": 130}, "bison": {"label": "Steppe bison", "fact": "Steppe bison were bigger than bison today, with long, wide horns."}, "small": {"label": "Ground squirrels", "fact": "Arctic ground squirrels dig burrows in the grassland and sleep all winter."}}}, "Mammoth Steppe": {"section": "iceage", "about": "20,000 years ago. Endless cold grassland where woolly mammoths roamed. Hunt wild horses, steppe bison, saiga, and reindeer.", "prey": {"elk": {"label": "Wild horse", "fact": "Small wild horses lived in huge herds on the Ice Age grasslands. Bones show Ice Age wolves ate lots of them.", "meat": 130}, "bison": {"label": "Steppe bison", "fact": "Steppe bison were bigger than bison today, with long, wide horns."}, "deer": {"label": "Saiga antelope", "fact": "Saiga are small antelope with big, floppy noses that warm up the freezing air."}, "caribou": {"label": "Reindeer", "fact": "Reindeer are the same animal as caribou. Huge herds crossed the Ice Age steppe."}, "small": {"label": "Ground squirrels", "fact": "Ground squirrels dig burrows in the grassland and sleep all winter."}}}, "Ice Sheet Edge": {"section": "iceage", "about": "20,000 years ago. A giant glacier covers the north, with meltwater lakes along its edge. Hunt caribou, stag-moose, and ancient bison.", "prey": {"moose": {"label": "Stag-moose", "fact": "The stag-moose was a giant Ice Age deer, like a moose with fancy antlers.", "meat": 260}, "bison": {"label": "Ancient bison", "fact": "Ancient bison were bigger than bison today."}, "small": {"label": "Arctic hares", "fact": "Arctic hares turn white in winter to hide in the snow."}}}, "Tar Pits": {"section": "iceage", "about": "20,000 years ago, where Los Angeles is now. Warm grassland and oak woods near sticky tar pits. Hunt western horses, ancient bison, and deer.", "prey": {"elk": {"label": "Western horse", "fact": "Western horses were a little bigger than wild horses today. Hundreds were found in the tar pits.", "meat": 130}, "bison": {"label": "Ancient bison", "fact": "Ancient bison were bigger than bison today. Many got stuck in the tar."}, "small": {"label": "Rabbits", "fact": "Rabbits were a quick snack in the warm grassland."}}}};
+for(const m of MAPS) if(MORE_MAPS[m.name]) Object.assign(m, MORE_MAPS[m.name], {preyMult: {...(m.preyMult || {}), ...(MORE_MAPS[m.name].preyMult || {})}});
+
 let ysLakeMask = new Uint8Array(TW * TH);   // only the real lakes hold water
 // ---- REAL PARKS: every park is a list of real places. This turns the list into land. ----
 // x, y below are km from the map's top-left corner.
@@ -1321,6 +1434,7 @@ function buildCells(){
     cHab.caribou[c] = 1.0 * fT + 0.45 * fB * north + 0.25 * fA * north;
     cTemp[c] = t; cFr[c] = [fG, fF, fB, fA, fT, fR];
   }
+  for(const [to, [from, k]] of Object.entries(MAPS[MAP].habCopy || {})) for(let c = 0; c < NC; c++) cHab[to][c] = cHab[from][c] * k;
   const np = MAPS[MAP].preyMult || {};   // Yellowstone: no caribou, few moose, lots of elk and bison
   for(const pr in np) for(let c = 0; c < NC; c++) cHab[pr][c] = Math.min(1, cHab[pr][c] * np[pr]);
   // water: how close is the nearest river or lake?
@@ -1360,6 +1474,10 @@ const PREY_INFO = {
   small:   {label:'Small prey', icon:'', meat:6,   success:0.75, danger:0,     kick:'',
             fact:'Beavers and snowshoe hares: a snack, not a meal. Beavers stay in their lodges under the ice in winter.'},
 };
+// each map can rename a prey and change its numbers (Muskox on the Arctic map, Wild yak in the Himalaya...)
+function PI(pr){ const o = (MAPS[MAP].prey || {})[pr]; return o ? {...PREY_INFO[pr], ...o} : PREY_INFO[pr]; }
+const mapPrey = () => PREY.filter(pr => (MAPS[MAP].preyMult || {})[pr] !== 0);   // only the prey that live on this map
+const aName = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 function groupFactor(pr, n){
   if(pr === 'elk' || pr === 'caribou') return clamp(0.35 + 0.17 * n, 0, 1);  // real: elk hunts stop getting better after ~4 wolves
   if(pr === 'bison') return n < 3 ? 0 : clamp((n - 2) / 9, 0, 1);            // real: bison hunts keep getting better up to ~13 wolves
@@ -1739,7 +1857,7 @@ function huntersOf(p){
 }
 function availability(p, pr, m){ let s = 0; const hab = cHab[pr]; for(const c of p.cells) s += hab[c] * preyMult(pr, c, m) * depl[c]; return s; }
 function huntOdds(p, pr, m, n){
-  const I = PREY_INFO[pr], avail = availability(p, pr, m), enc = 1 - Math.exp(-avail / (6 * AREA));
+  const I = PI(pr), avail = availability(p, pr, m), enc = 1 - Math.exp(-avail / (6 * AREA));
   const sb = seasonBonus(pr, m), chance = clamp(enc * I.success * groupFactor(pr, n) * sb.chance, 0, 0.95);
   return {avail, enc, chance, meat: I.meat * sb.meat, danger: I.danger, expected: chance * I.meat * sb.meat};
 }
@@ -1752,7 +1870,7 @@ function hunt(p, m){
   const n = huntersOf(p); if(!n) return;
   const pr = (p.isPlayer && p.focus !== 'auto') ? p.focus : bestPrey(p, m, n);
   p.lastPrey = pr;
-  const o = huntOdds(p, pr, m, n), I = PREY_INFO[pr];
+  const o = huntOdds(p, pr, m, n), I = PI(pr);
   // bigger packs split up and try more hunts each day
   const tries = 0.6 + n * 0.12;
   for(let t = 0; t < tries; t++){
@@ -1760,7 +1878,7 @@ function hunt(p, m){
     const ok = rand() < o.chance;
     if(ok){
       p.meat += o.meat; p.kills[pr] = (p.kills[pr] || 0) + 1; depleteOne(p, pr, m);
-      if(p.isPlayer && (pr === 'bison' || pr === 'moose') && rand() < 0.15){ log(`Your pack brought down a ${I.label.toLowerCase()}!`); sfx('hunt'); }
+      if(p.isPlayer && (pr === 'bison' || pr === 'moose') && rand() < 0.15){ log(`Your pack brought down ${aName(I.label.toLowerCase())}!`); sfx('hunt'); }
     }
     if(o.danger > 0 && rand() < o.danger * (ok ? 1 : 0.5)){
       const hs = p.wolves.filter(w => w.alive && w.age >= 300 && !w.injury);
@@ -2495,7 +2613,9 @@ const WILDLIFE = {
   'Yellowstone': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'], 'Cedar Coast': ['black', 'cougar', 'coyote'], 'High Divide': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'],
   'Sagebrush Plains': ['cougar', 'coyote'], 'Barren Grounds': ['grizzly', 'wolverine'], 'Boreal Forest': ['black', 'grizzly', 'wolverine'],
   'Grand Teton': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'], 'Glacier': ['grizzly', 'black', 'cougar', 'coyote', 'wolverine'],
-  'Denali': ['grizzly', 'black', 'wolverine'], 'Voyageurs': ['black', 'coyote'], 'Isle Royale': []};   // Isle Royale has no bears, cougars, or coyotes
+  'Denali': ['grizzly', 'black', 'wolverine'], 'Voyageurs': ['black', 'coyote'], 'Isle Royale': [],
+  'Seawolf Isle': ['black'], 'Fog Island': ['black'], 'Alder Island': ['black'], 'Raven Island': ['black'], 'Otter Island': ['black'], 'Spruce Isle': ['black'], 'Seal Island': ['black'], 'Orca Island': ['black'],
+  'Mexican Wolf': ['black', 'cougar', 'coyote'], 'Red Wolf': ['black', 'coyote']};   // Isle Royale has no bears, cougars, or coyotes
 const WILD_PER_YEAR = {coyote: 4, grizzly: 2.5, black: 1.5, cougar: 0.6, wolverine: 0.3};   // run-ins per year for one pack
 const wildTally = {};
 const bearAwake = m => m >= 3 && m <= 9;   // April to October
@@ -2568,11 +2688,12 @@ function endOfLife(P, me){
   sfx('sadHowl');
   const left = P.wolves.filter(w => w.alive), [rank, words] = legacyRating(left.length);
   if(!TEST) saveRecords(true, left.length, rank);
+  const opened = TEST ? '' : unlockNextIsle(rank);
   const led = (game.day / DAYS_PER_YEAR).toFixed(1), oldAge = me && me.cause === 'of old age';
   if(!left.length) for(const c of [...P.cells]) releaseCell(c);
   const how = me ? `<b>${me.name}</b> died ${me.cause || ''} at <b>${ageText(me)}</b> old, after leading the ${P.name} for <b>${led} years</b>.` : `You led the ${P.name} for <b>${led} years</b>.`;
   queueEvent({title: oldAge ? 'A long, full life' : 'Your life is over',
-    text: `${how}<br><br><span style="font-size:20px;font-weight:800">${rank}</span><br>${words}<br><br>Wolves left in your pack: <b>${left.length}</b><br>Pups born: ${game.stats.pupsBorn}<br>Biggest pack: ${game.stats.biggest} wolves<br>Fights won: ${game.stats.wins} · lost: ${game.stats.losses}`,
+    text: `${how}<br><br><span style="font-size:20px;font-weight:800">${rank}</span><br>${words}<br><br>Wolves left in your pack: <b>${left.length}</b><br>Pups born: ${game.stats.pupsBorn}<br>Biggest pack: ${game.stats.biggest} wolves<br>Fights won: ${game.stats.wins} · lost: ${game.stats.losses}${opened ? `<br><br><b style="color:var(--gold)">New island unlocked: ${opened}!</b>` : ''}`,
     fact: 'Most wild wolves live only 4 to 5 years, and very few reach 12. The famous Yellowstone wolf 21 led the Druid Peak Pack and lived to about 9.', buttons: [{label: 'Play again', main: true, act: () => { if(!TEST) backToHome(); }}]});
 }
 
@@ -2882,6 +3003,86 @@ const WOLF_FACTS = [
       'Ice bridges to Canada form less often now that winters are warmer, so new wolves rarely arrive on their own.',
       'Isle Royale is closed to visitors in winter, and it is one of the least-visited national parks.',
       'The wolves here hunt beavers in summer, when moose calves and beavers are easier to catch.']},
+  {ch: "Wolves Around the World", title: "Arctic wolf", big: "4 months", bigLabel: "of winter darkness where Arctic wolves live",
+    text: "Arctic wolves live on the islands of far northern Canada and in Greenland, farther north than almost any other mammal. Their thick white fur hides them in the snow and keeps them warm at 40 degrees below zero.",
+    text2: "There are no trees where they live, and the ground is frozen solid, so they cannot dig deep dens. They raise their pups in caves and gaps between rocks instead. So few people live up there that many Arctic wolves are not afraid of humans.",
+    more: ["Arctic wolves are a kind of gray wolf, not a separate species.",
+      "Their main prey are muskoxen and Arctic hares.",
+      "Muskoxen make a circle with their horns facing out to protect their calves.",
+      "Arctic hares can run about 60 km/h (40 mph).",
+      "Prey is spread out, so packs travel huge distances to find food.",
+      "Their ears and muzzles are short, which helps them lose less heat.",
+      "In summer the sun never sets, so they can hunt around the clock."]},
+  {ch: "Wolves Around the World", title: "Mexican wolf", big: "7", bigLabel: "wolves that every Mexican wolf alive today comes from",
+    text: "The Mexican wolf, or lobo, is the smallest gray wolf in North America. It once lived across the mountains and deserts of Mexico, Arizona, New Mexico, and Texas, but by the 1970s it was almost gone from the wild.",
+    text2: "Scientists caught the last few wild ones and bred them in zoos. Just seven of those wolves became the parents of every Mexican wolf alive today. In 1998, Mexican wolves were set free in Arizona, and the wild population has been growing since.",
+    more: ["They weigh about 23 to 36 kg (50 to 80 pounds).",
+      "Their fur is a mix of gray, rust, black, and cream.",
+      "They live mostly in pine and oak forests up in the mountains.",
+      "Elk are their main prey, plus deer.",
+      "By 2023 there were more than 250 Mexican wolves in the wild.",
+      "Zoo-born pups are sometimes put into wild dens, and the wild mother raises them as her own.",
+      "Scientists count them every winter, from the ground and from the air."]},
+  {ch: "Wolves Around the World", title: "Red wolf", big: "1987", bigLabel: "the year red wolves went back into the wild",
+    text: "The red wolf is one of the rarest wolves in the world. It is smaller than a gray wolf, with reddish fur on its head, ears, and legs. It once lived all across the southeastern United States.",
+    text2: "By 1980, red wolves were gone from the wild. The last ones had been caught and bred in zoos. In 1987 they were set free in the swamps and forests of eastern North Carolina, the first time a predator gone from the wild was brought back.",
+    more: ["Just 14 wolves became the parents of every red wolf alive today.",
+      "Only a few dozen live in the wild, all in North Carolina.",
+      "Hundreds more live in zoos and wildlife centers.",
+      "They eat white-tailed deer, raccoons, rabbits, and nutria.",
+      "Red wolves and coyotes can have pups together, which makes saving red wolves harder.",
+      "Scientists have used coyotes that cannot have pups to hold space for red wolves.",
+      "Most red wolf packs are small: a mom, a dad, and their pups."]},
+  {ch: "Wolves Around the World", title: "Ethiopian wolf", big: "Under 500", bigLabel: "Ethiopian wolves left in the world",
+    text: "The Ethiopian wolf is the rarest wolf on Earth, and it is its own species. It lives only in the mountains of Ethiopia in Africa, above about 3,000 meters (10,000 feet), on cold meadows full of heather and giant plants.",
+    text2: "Ethiopian wolves live in packs that share a territory and raise pups together, but they hunt alone. Their favorite food is the giant mole rat. A wolf waits quietly by a burrow, then pounces and digs when the rat pops up.",
+    more: ["They have red fur, a white throat and chest, and a long, thin muzzle.",
+      "The Bale Mountains have the biggest group of Ethiopian wolves.",
+      "They eat mostly rodents: giant mole rats and grass rats.",
+      "Rabies caught from village dogs is their biggest danger.",
+      "Scientists give wild Ethiopian wolves rabies vaccines to protect them.",
+      "Packs patrol the edges of their land together.",
+      "Farms and grazing animals are taking over the high meadows they need."]},
+  {ch: "Wolves Around the World", title: "Iberian wolf", big: "300+", bigLabel: "wolf packs in Spain",
+    text: "The Iberian wolf lives in northern Spain and Portugal. It is a gray wolf with special markings: dark stripes down the front of its legs and white patches on its lips. Its science name, signatus, means \"marked.\"",
+    text2: "Iberian wolves live close to farms and villages, in hills of oak woods, pine forest, and fields. They hunt red deer, roe deer, and wild boar, and they travel mostly at night to stay away from people.",
+    more: ["Most Iberian wolves live in the northwest of Spain.",
+      "Portugal has a few hundred wolves too.",
+      "Wild boar are one of their favorite prey.",
+      "They rest in thick brush during the day and come out at night.",
+      "They are smaller than the gray wolves of the far north.",
+      "People and wolves have shared this land for thousands of years.",
+      "Pups are born in spring, like other gray wolves."]},
+  {ch: "Wolves Around the World", title: "Himalayan wolf", big: "4,000 m", bigLabel: "and higher: where Himalayan wolves live (13,000 feet)",
+    text: "The Himalayan wolf lives high in the Himalaya and on the Tibetan Plateau, the roof of the world. Its family line is one of the oldest of any wolf: it split off from other gray wolves a very long time ago.",
+    text2: "Up that high, the air has much less oxygen. Himalayan wolves have special genes that help their bodies handle the thin air, the same kind of trick that helps yaks and Tibetan people live there.",
+    more: ["They have thick, pale fur and a white throat.",
+      "They hunt blue sheep, Tibetan gazelles, kiang (wild donkeys), and sometimes wild yaks.",
+      "In summer, marmots and pikas are an easy snack.",
+      "They share their mountains with snow leopards.",
+      "Some scientists think they should count as their own species.",
+      "Scientists are still working out how many there are.",
+      "They sometimes hunt farm animals, which causes trouble with herders."]},
+  {ch: "Ice Age", title: "Ice Age wolves", big: "57,000", bigLabel: "years old: a wolf pup found frozen in the Yukon",
+    text: "During the last Ice Age, gray wolves lived across the frozen north beside woolly mammoths, wild horses, and giant bison. In Alaska and the Yukon, a family of big Ice Age wolves had stronger jaws and bigger teeth than wolves today.",
+    text2: "Those Beringian wolves hunted and scavenged huge animals, and their bones show they ate lots of wild horses and bison. When the Ice Age ended and the giant animals died out, that wolf family disappeared too, but other gray wolves survived and spread.",
+    more: ["In 2016, gold miners in the Yukon found a wolf pup frozen in the ground. Scientists named her Zhùr.",
+      "Zhùr was about 57,000 years old and still had her fur.",
+      "Ice Age wolves shared the land with saber-toothed cats, short-faced bears, and American lions.",
+      "The sea was lower then, so a land bridge called Beringia joined Asia and Alaska.",
+      "Wolves, people, and many other animals crossed that land bridge.",
+      "Gray wolves are one of the few big Ice Age hunters still alive today.",
+      "Dogs came from wolves that lived near the end of the Ice Age."]},
+  {ch: "Ice Age", title: "Dire wolves", big: "4,000+", bigLabel: "dire wolves found in the La Brea Tar Pits",
+    text: "Dire wolves were real Ice Age hunters that lived in North and South America. They were a bit bigger and much heavier than gray wolves, with huge teeth and a very strong bite.",
+    text2: "At the La Brea Tar Pits in Los Angeles, animals got stuck in sticky tar. Dire wolves came to eat them and got stuck too. Scientists have dug up more than 4,000 dire wolves there, more than any other big animal.",
+    more: ["Dire wolves died out about 13,000 years ago.",
+      "They hunted big animals like horses, bison, and Ice Age camels.",
+      "They weighed around 60 to 70 kg (130 to 150 pounds).",
+      "A DNA study in 2021 showed dire wolves were not close cousins of gray wolves. Their family split off millions of years ago.",
+      "Dire wolves and gray wolves lived at the same time for thousands of years.",
+      "Their science name means \"fearsome.\"",
+      "When the big Ice Age animals disappeared, dire wolves lost their food and died out too."]},
   {ch: 'Wolves and the world', title: 'Wolf relatives', big: '15,000+', bigLabel: 'years ago: when dogs came from wolves',
     text: 'Every pet dog is descended from ancient wolves that lived alongside people thousands of years ago. Wolves and dogs are still close enough relatives to have puppies together.',
     text2: 'Some dogs, like huskies and malamutes, look a lot like wolves, but every dog breed shares the same wolf ancestors, from the tiniest Chihuahua to the biggest Great Dane.',
@@ -3094,7 +3295,7 @@ function updateUI(){
   const minor = ws.filter(w => w.injury === 'minor').length, bad = ws.filter(w => w.injury === 'serious').length, mange = ws.filter(w => w.injury === 'mange').length;
   $('sInjury').innerHTML = (minor + bad + mange) ? [bad && `${bad} badly hurt`, minor && `${minor} lightly hurt`, mange && `${mange} with mange`].filter(Boolean).join('<br>') : 'Everyone is healthy';
   $('sFood').style.width = P.cond + '%'; $('sFood').style.background = condColor(P.cond);
-  $('sFoodText').textContent = `${condWord(P.cond)} · hunting ${PREY_INFO[P.lastPrey].label.toLowerCase()}`;
+  $('sFoodText').textContent = `${condWord(P.cond)} · hunting ${PI(P.lastPrey).label.toLowerCase()}`;
   const cap = capOf(P);
   const ex = extraDens(P);
   $('sTerritory').innerHTML = `${P.cells.length} areas (${P.cells.length * KM2_PER_AREA} km²)<br><span style="color:var(--muted)">Your pack can hold ${cap} areas</span>`
@@ -3114,7 +3315,7 @@ function showCellInfo(c, refresh){
   if(q) h += packBlock(q);
   else h += `<div class="note">No pack owns this land. Gaps between territories are called <b>buffer zones</b>. Packs avoid them to stay out of fights, so prey often hides there.</div>`;
   h += `<h4>Prey here this ${seasonOf(m)}</h4>`;
-  for(const pr of PREY) h += `<div class="preyrow"><span>${PREY_INFO[pr].label}</span>${miniBar(preyHere(pr, c, m), '#e8a23a')}</div>`;
+  for(const pr of mapPrey()) h += `<div class="preyrow"><span>${PI(pr).label}</span>${miniBar(preyHere(pr, c, m), '#e8a23a')}</div>`;
   h += `<h4>Land</h4><div class="preyrow"><span>Water</span>${miniBar(cWater[c], '#4a8cc9')}</div><div class="preyrow"><span>Den spot</span>${miniBar(cDen[c], '#a0784f')}</div>`;
   $('info').innerHTML = h; $('info').hidden = false;
 }
@@ -3170,17 +3371,17 @@ function showHunting(){
   const P = game.player, m = monthOf(), n = huntersOf(P);
   const auto = bestPrey(P, m, n);
   const dangerWord = d => d === 0 ? 'none' : d < 0.02 ? 'low' : d < 0.05 ? 'medium' : 'high';
-  let rows = `<tr class="pick ${P.focus === 'auto' ? 'chosen' : ''}" onclick="setFocus('auto')"><td colspan="5"><b>Auto</b>: the pack picks the best prey each day (right now: ${PREY_INFO[auto].label})</td></tr>`;
-  for(const pr of PREY){
-    const o = huntOdds(P, pr, m, n), I = PREY_INFO[pr];
+  let rows = `<tr class="pick ${P.focus === 'auto' ? 'chosen' : ''}" onclick="setFocus('auto')"><td colspan="5"><b>Auto</b>: the pack picks the best prey each day (right now: ${PI(auto).label})</td></tr>`;
+  for(const pr of mapPrey()){
+    const o = huntOdds(P, pr, m, n), I = PI(pr);
     rows += `<tr class="pick ${P.focus === pr ? 'chosen' : ''}" onclick="setFocus('${pr}')"><td><b>${I.label}</b></td><td style="width:110px">${miniBar(o.enc, '#e8a23a')}</td><td>${pct(o.chance)}</td><td>${Math.round(o.meat)} kg</td><td>${dangerWord(o.danger)}</td></tr>`;
   }
-  const kills = Object.entries(P.kills).map(([k, v]) => `${PREY_INFO[k].label}: ${v}`).join(' · ') || 'none yet';
+  const kills = Object.entries(P.kills).map(([k, v]) => `${PI(k).label}: ${v}`).join(' · ') || 'none yet';
   const show = P.focus === 'auto' ? auto : P.focus;
   openPanel(`<h2>Hunting</h2><p>${n} wolves can hunt right now. Tap a row to choose what your pack hunts.</p>
     <table class="list"><tr><th>Prey</th><th>In your land</th><th>Catch chance</th><th>Meat</th><th>Danger</th></tr>${rows}</table>
     <p class="small">Kills so far: ${kills}</p>
-    <div class="fact">💡 <b>${PREY_INFO[show].label}:</b> ${PREY_INFO[show].fact}</div>`, true);
+    <div class="fact">💡 <b>${PI(show).label}:</b> ${PI(show).fact}</div>`, true);
 }
 function setFocus(pr){ game.player.focus = pr; showHunting(); uiDirty = true; }
 function showHelp(){ openPanel(helpHTML()); }
@@ -3194,6 +3395,10 @@ function helpHTML(){
     <p><b>Goal:</b> keep your pack alive and thriving for as long as <i>you</i> live. Wolves can live up to 12 years (most die much sooner). When your wolf dies, the game ends and you see how strong a pack you left behind: Legendary, Thriving, Surviving, or Struggling.</p>
     <p><b>Your wolf:</b> on the home screen, tap your name badge in the top-left corner to pick your name, male or female, pack color, fur, eyes, and frame. Your wolf is saved on this device, so it stays the same after Play again. You can't change it during a game.</p>
     <p><b>Maps:</b> tap <b>Maps</b> to choose where to play. The Wolf World has eight continents: three islands, the Great Divide (Cedar Coast, High Divide, and Sagebrush Plains are joined together), and the Frozen North (Barren Grounds and Boreal Forest are joined). Each map is played on its own. Tap the <b>globe</b> in the top-right corner to see the whole Wolf World.</p>
+    <p><b>Seawolf Isles:</b> a chain of nine small islands in the bottom-right of the Wolf World. Only Seawolf Isle is open at first. Get a <b>Legendary</b> legacy (15 or more wolves left when your wolf dies) on an island to unlock the next one.</p>
+    <p><b>Wolves Around the World:</b> one map for each kind of wild wolf: Arctic, Mexican, red, Ethiopian, Iberian, and Himalayan. Each one looks like the land that wolf really lives in, and you hunt the prey it really hunts, like muskox, wild boar, or wild yak.</p>
+    <p><b>Ice Age:</b> four maps from about 20,000 years ago: Beringia, Mammoth Steppe, Ice Sheet Edge, and Tar Pits. Hunt Ice Age animals like wild horses, steppe bison, and stag-moose.</p>
+    <p><b>Prey:</b> every map has its own animals to hunt. Tap an area of the map to see which prey live there.</p>
     <p><b>National Parks:</b> Yellowstone, Grand Teton, Glacier, Denali, Voyageurs, and Isle Royale are built from real places: the real mountains, rivers, lakes, and names. Each park has the prey that really lives there.</p>
     <p><b>Starting:</b> press <b>Play</b>, then tap where you want your territory. It needs a free den site close by. Only den sites you can use are shown.</p>
     <p><b>Speed:</b> the buttons at the bottom pause the game or make it go faster. On a computer, the space bar pauses.</p>
@@ -3535,17 +3740,31 @@ $('wood').onclick = () => { if(onHome()) showEditWolf(); };
 function showMapButtons(){
   $('mapName').textContent = MAPS[MAP].name;
   // two sections: the made-up world, then real national parks
-  const card = i => `<button class="mapCard panel ${i === MAP ? 'on' : ''}" onclick="chooseMap(${i})"><b>${MAPS[i].name}</b><span>${MAPS[i].about}</span></button>`;
-  const idx = MAPS.map((m, i) => i), worldMaps = idx.filter(i => !MAPS[i].park), parks = idx.filter(i => MAPS[i].park);
-  $('mapList').innerHTML = `<h3>Wolf Maps</h3><div class="mapGrid">${worldMaps.map(card).join('')}</div><h3>National Parks</h3><div class="mapGrid">${parks.map(card).join('')}</div>`;
+  const card = i => mapLocked(i)
+    ? `<button class="mapCard panel locked" onclick="toast('Get a Legendary legacy on ${prevIsle(i)} to unlock ${MAPS[i].name}')"><b>${MAPS[i].name}</b><span>Locked. Get a Legendary legacy on ${prevIsle(i)} to unlock it.</span></button>`
+    : `<button class="mapCard panel ${i === MAP ? 'on' : ''}" onclick="chooseMap(${i})"><b>${MAPS[i].name}</b><span>${MAPS[i].about}</span></button>`;
+  const idx = MAPS.map((m, i) => i), sec = (title, list) => `<h3>${title}</h3><div class="mapGrid">${list.map(card).join('')}</div>`;
+  $('mapList').innerHTML = sec('Wolf Maps', idx.filter(i => !MAPS[i].park && !MAPS[i].section)) + sec('Seawolf Isles', idx.filter(i => MAPS[i].section === 'isles'))
+    + sec('National Parks', idx.filter(i => MAPS[i].park)) + sec('Wolves Around the World', idx.filter(i => MAPS[i].section === 'species'))
+    + sec('Ice Age', idx.filter(i => MAPS[i].section === 'iceage'));
   $('druidBtn').hidden = MAPS[MAP].custom !== 'yellowstone';   // the secret paw only shows on Yellowstone
 }
 $('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
 $('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
 // the globe shows the whole Wolf World (the picture loads the first time you open it)
-$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=5'; $('worldScreen').hidden = false; };
+$('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=6'; $('worldScreen').hidden = false; };
 $('worldBack').onclick = $('worldScreen').onclick = e => { if(e.target.id !== 'worldImg' && e.target.id !== 'worldWrap') $('worldScreen').hidden = true; };
 function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
+// THE SEAWOLF ISLES unlock one at a time: get a Legendary legacy on one island to open the next
+function islesOpen(){ try { return Math.max(1, parseInt(localStorage.getItem('wolfIsles')) || 1); } catch(e){ return 1; } }
+const mapLocked = i => !TEST && MAPS[i].isle !== undefined && MAPS[i].isle >= islesOpen();
+const prevIsle = i => MAPS.find(m => m.isle === MAPS[i].isle - 1).name;
+function unlockNextIsle(rank){   // returns the name of the island you just opened, or ''
+  const k = MAPS[MAP].isle; if(rank !== 'Legendary' || k === undefined || k !== islesOpen() - 1) return '';
+  const next = MAPS.find(m => m.isle === k + 1); if(!next) return '';
+  try { localStorage.setItem('wolfIsles', k + 2); } catch(e){ console.warn('could not save the unlocked island', e); return ''; }
+  showMapButtons(); return next.name;
+}
 function pickMap(i){
   if(i === MAP) return;
   $('loading').textContent = `Building ${MAPS[i].name}...`; $('loading').hidden = false;
@@ -3553,7 +3772,7 @@ function pickMap(i){
   if(!TEST) try { localStorage.setItem('wolfMap', MAPS[i].name); } catch(e){ console.warn('could not save the map', e); }
 }
 // the map you picked last time (so Play again keeps the same map)
-function savedMap(){ try { const k = MAPS.findIndex(m => m.name === localStorage.getItem('wolfMap')); return k >= 0 ? k : 0; } catch(e){ return 0; } }
+function savedMap(){ try { const k = MAPS.findIndex(m => m.name === localStorage.getItem('wolfMap')); return k >= 0 && !mapLocked(k) ? k : 0; } catch(e){ return 0; } }
 $('homeSet').onclick = openHomeSettings;
 $('tabHelp').onclick = showHomeHelp;
 $('tabRecords').onclick = showRecords;
@@ -3732,7 +3951,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v6';
+const OFF_CACHE = 'wolf-pack-v7';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
