@@ -2050,10 +2050,10 @@ function createPlayerPack(den, center, opt = {}){
 //  ONE DAY OF LIFE
 // =====================================================================
 // =====================================================================
-//  STORMS AND DISASTERS (2026-12-16): rare. At most one a year, and some years have none.
+//  STORMS AND DISASTERS (2026-12-16): rare. about one every 5 years, so roughly one in each life.
 //  Each kind only happens in its own season, on maps where it makes sense.
 // =====================================================================
-const DISASTER_CHANCE = 0.6;   // how likely each year is to have one
+const DISASTER_CHANCE = 0.22;   // how likely each year is to have one (about 1 every 5 years)
 const burnDay = new Int32Array(NC).fill(-9999), cDis = new Float32Array(NC).fill(1), cRiv = new Uint8Array(NC);   // when each area burned; how much prey is left there right now (1 = normal); areas with a river
 let disGround = null, disKey = '';
 const DISASTERS = {
@@ -3998,7 +3998,7 @@ function helpHTML(){
     <p><b>New wolves:</b> lone wolves (black dots) and wolves from other packs may ask to join you.</p>
     <p><b>Swimming:</b> on every map, wolves can swim across short stretches of water, like a narrow channel in a lake or the gap to a nearby island, so they can claim land on the other side. On Caribou Coast and Thunder Isle they can swim a little farther (up to about 15 km). Isle Royale is one island in Lake Superior with only a few packs and moose to hunt. Real wolves first reached it by walking across winter ice.</p>
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
-    <p><b>Storms and disasters:</b> these are rare, at most one a year. Blizzards and sandstorms make hunting hard, and you choose whether to wait them out. Wildfires burn the prey off the land, but fresh grass brings extra prey back later. In a drought, prey stays near water. In a spring flood, land by the rivers goes underwater for a while. Each kind only happens on maps where it makes sense.</p>
+    <p><b>Storms and disasters:</b> these are rare, about one every 5 years. Blizzards and sandstorms make hunting hard, and you choose whether to wait them out. Wildfires burn the prey off the land, but fresh grass brings extra prey back later. In a drought, prey stays near water. In a spring flood, land by the rivers goes underwater for a while. Each kind only happens on maps where it makes sense.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
     <p><b>Settings:</b> the gear button. Change the music volume (or turn it off). During a game, <b>Restart</b> starts a brand new game on the same map, and <b>End game</b> takes you back to the home screen. <b>Easy to see colors</b> gives packs colors that colorblind players can tell apart. On the home screen, settings also has a <b>Progress code</b>, which brings your Howl Points, titles, and maps to another device, and <b>Start over</b>, which erases your progress.</p>
@@ -4822,7 +4822,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v16';
+const OFF_CACHE = 'wolf-pack-v17';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
