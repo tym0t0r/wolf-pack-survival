@@ -2368,9 +2368,10 @@ function drawLights(W, H){
       const hh = tall * (0.65 + 0.35 * big) * (0.85 + 0.3 * ray) * MAP_H * view.s / Q; g.globalAlpha = (0.22 + 0.78 * big) * ray; g.drawImage(im, i, (view.y + y * MAP_H * view.s) / Q - hh, 1, hh); } }
   if(!any) return; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.85 * sky.lights; ctx.drawImage(lightCv, 0, 0, w * Q, h * Q); ctx.restore();
 }
-// RAVENS: after your pack makes a big catch, they circle overhead, hoping for leftovers (real ravens follow wolves for this)
+// RAVENS (Raven Island, or any map when you wear the Raven Speaker title): after your pack makes a big catch, they circle overhead, hoping for leftovers (real ravens follow wolves for this)
 const RAVEN_PREY = {mammoth: 1, bison: 1, moose: 1, elk: 0.3, caribou: 0.3, deer: 0.12}, RAVEN_TIME = 12, RAVEN_BREAK = 30;   // seconds they stay, and the shortest time before they come back
-function callRavens(pr){ if(TEST || dice(game.day, 77) >= (RAVEN_PREY[pr] || 0) || sky.clock - birds.until < RAVEN_BREAK || darkness() > 0.2) return; const c = packMiddle(game.player); if(c) birds = {from: sky.clock, until: sky.clock + RAVEN_TIME, x: c[0], y: c[1]}; }
+const ravensHere = () => MAPS[MAP].name === 'Raven Island' || (feats.wear === 'raven' && !!feats.got.raven);   // they live on Raven Island, but they follow a Raven Speaker anywhere
+function callRavens(pr){ if(TEST || !ravensHere() || dice(game.day, 77) >= (RAVEN_PREY[pr] || 0) * (MAPS[MAP].name === 'Raven Island' ? 4 : 1) || sky.clock - birds.until < RAVEN_BREAK || darkness() > 0.2) return; const c = packMiddle(game.player); if(c) birds = {from: sky.clock, until: sky.clock + RAVEN_TIME, x: c[0], y: c[1]}; }
 function packMiddle(p){ const ws = p.wolves.filter(w => w.alive && w.pos && w.age >= 240 && w.injury !== 'serious' && !(w.solo && game.day < w.solo.until)); return ws.length ? [0, 1].map(k => ws.reduce((s, w) => s + w.pos[k], 0) / ws.length) : null; }
 function ravenShape(x, y, a, flap, s, shade){   // seen from above, flying toward angle a
   const w = 1 - 0.42 * Math.abs(flap), b = flap * 0.16; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = shade ? 'rgba(10,14,20,.26)' : '#0d1016';
@@ -3936,6 +3937,7 @@ function codeSteps(io, d){
   r.got = list(SPECIAL.map(x => x[0]), n => d.got.includes(n)); r.open = list(VISITORS.map(v => v.id), n => d.open.includes(n)); r.parks = list(Object.keys(PARK_TITLE), n => d.parks.includes(n));
   r.isles = io.bits(4, d.isles); r.best = {}; for(const k of CODE_BEST) r.best[k] = io.num(d.best[k] || 0);
   r.rec = {}; for(const k of CODE_REC) r.rec[k] = io.num(d.rec[k] || 0); r.led = io.num(d.led); r.rank = io.bits(3, d.rank);
+  r.best.raven = io.extra(d.best.raven || 0);   // added later, so it has to stay after everything else: older codes end before it
   return r;
 }
 const codeCheck = str => { let h = 7; for(const ch of str) h = (h * 33 + CODE_ABC.indexOf(ch) + 1) % 32768; return [10, 5, 0].map(k => CODE_ABC[(h >> k) & 31]).join(''); };   // 3 extra letters that catch typing mistakes
@@ -3943,7 +3945,8 @@ function myProgress(){ const r = loadRecords();
   return {pts: myHowl.pts, maps: myHowl.maps, pups: myHowl.pups, wins: myHowl.wins, done: Object.keys(myHowl.done), got: Object.keys(feats.got), open: Object.keys(feats.open), parks: feats.parks, isles: islesOpen(), best: feats.best, rec: r, led: Math.round((r.longestLed || 0) * 10), rank: Math.max(0, RANKS.indexOf(r.bestRank) + 1)}; }
 function makeCode(){
   let b = ''; const bits = (n, v) => { b += v.toString(2).padStart(n, '0').slice(-n); return v; };
-  codeSteps({bits, num: v => { v = clamp(Math.round(v), 0, 1048575); const t = v ? v.toString(2) : ''; bits(5, t.length); b += t; return v; }}, myProgress());
+  const num = v => { v = clamp(Math.round(v), 0, 1048575); const t = v ? v.toString(2) : ''; bits(5, t.length); b += t; return v; };
+  codeSteps({bits, num, extra: num}, myProgress());
   let out = ''; for(let k = 0; k < b.length; k += 5) out += CODE_ABC[parseInt(b.slice(k, k + 5).padEnd(5, '0'), 2)];
   return (out + codeCheck(out)).match(/.{1,4}/g).join('-');
 }
@@ -3956,7 +3959,7 @@ function readCode(text){   // gives back the progress, or null if the code isn't
   if(c.length < 20 || [...c].some(ch => !CODE_ABC.includes(ch)) || codeCheck(body) !== c.slice(-3)) return null;
   const b = [...body].map(ch => CODE_ABC.indexOf(ch).toString(2).padStart(5, '0')).join(''); let at = 0;
   const bits = n => { if(at + n > b.length) throw new Error('code too short'); at += n; return n ? parseInt(b.slice(at - n, at), 2) : 0; };
-  try { const r = codeSteps({bits, num: () => bits(bits(5))}, {maps: [], done: [], got: [], open: [], parks: [], best: {}, rec: {}}); return r.version === 1 ? r : null; } catch(e){ return null; }
+  try { const r = codeSteps({bits, num: () => bits(bits(5)), extra: () => at + 5 > b.length ? 0 : bits(bits(5))}, {maps: [], done: [], got: [], open: [], parks: [], best: {}, rec: {}}); return r.version === 1 ? r : null; } catch(e){ return null; }
 }
 const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
 const progressText = d => `<b>${plural(d.pts, 'Howl Point')}</b> (${TITLES[titleAt(d.pts)][0]}), <b>${plural(d.got.length, 'special title')}</b>, <b>${plural(d.open.length, 'wolf species map')}</b> opened, and <b>${d.isles} of 9</b> Seawolf Isles`;
@@ -4276,7 +4279,7 @@ function helpHTML(){
     <p><b>Weather:</b> rain, snow, and fog come and go. They only change how the map looks. Snow piles up on the ground: the longer and harder it snows, the more land turns white. Then it slowly melts, and it lasts longest in the north and up in the mountains. Every map has its own weather: northern maps get snow in fall, winter, and spring, other maps only get it in winter, the rainy coast gets lots of rain, and Fog Island is foggy more than half the time. You can turn weather off in the home screen settings.</p>
     <p><b>Northern lights:</b> on some cold nights, green and purple lights wave over the northern maps. On Wolf Lands and Glacier, you only see them in the north. You need day and night turned on, and clouds can hide them.</p>
     <p><b>Wolves in the snow:</b> when there's snow on the ground, wolves leave paw prints that fade away. Every now and then, a pack walks in single file, just like real wolves, so everyone can step in the leader's tracks.</p>
-    <p><b>Ravens:</b> when ravens circle over your pack, your wolves just made a big catch. Real ravens follow wolves to eat the leftovers.</p>
+    <p><b>Ravens:</b> on Raven Island, ravens circle over your pack when your wolves make a big catch. Real ravens follow wolves to eat the leftovers.</p>
     <p><b>Wolf personalities:</b> every wolf has one or two, and pups often get one from a parent. They really change things: a Brave wolf fights better but gets hurt more, and a Loyal wolf never leaves. See them in the <b>Pack roster</b>. Pick your own wolf's personality by tapping your name badge on the home screen. You can turn personalities off in the home screen settings.</p>
     <p><b>Storms and disasters:</b> these are rare, about one every 5 years. Blizzards and sandstorms make hunting hard, and you choose whether to wait them out. Wildfires burn the prey off the land, but fresh grass brings extra prey back later. In a drought, prey stays near water. In a spring flood, land by the rivers goes underwater for a while. Each kind only happens on maps where it makes sense.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
@@ -4722,8 +4725,8 @@ function showTitles(tab){
   const t = myTitle(), sp = tab === 'special', own = SPECIAL.filter(x => feats.got[x[0]]).length; $('panelBack').classList.add('onTop');
   const tabs = `<div class="titleTabs"><button class="${sp ? '' : 'on'}" onclick="showTitles('points')">Howl Points titles</button><button class="${sp ? 'on' : ''}" onclick="showTitles('special')">Special titles (${own} of ${SPECIAL.length})</button></div>`;
   const wearBtn = (id, on) => `<button class="wear${on ? ' on' : ''}" onclick="wearTitle('${id}')">${on ? 'Wearing' : 'Wear'}</button>`;
-  if(sp) openPanel(`<h2>Titles</h2>${tabs}<div class="titleGrid">${SPECIAL.map(x => { const [id, , how] = x, got = feats.got[id], secret = id === 'ghost' && !got;
-    return `<div class="${!got ? 'todo' : feats.wear === id ? 'now' : ''}">${medal(secret ? 'secret' : id, 84, !got)}<b>${secret ? '???' : spName(id)}</b><small>${got && id === 'ghost' ? 'You found the secret!' : how}</small>${got ? wearBtn(id, feats.wear === id) : secret ? '' : `<small class="opens">${spProgress(x)}</small>`}</div>`; }).join('')}</div>`, true);
+  if(sp) openPanel(`<h2>Titles</h2>${tabs}<div class="titleGrid">${SPECIAL.map(x => { const [id, , how] = x, got = feats.got[id], secret = SECRETS[id] && !got;
+    return `<div class="${!got ? 'todo' : feats.wear === id ? 'now' : ''}">${medal(secret ? 'secret' : id, 84, !got)}<b>${secret ? '???' : spName(id)}</b><small>${!got || !SECRETS[id] ? how : id === 'raven' ? 'You found the secret! Wear it, and ravens follow you to any map.' : 'You found the secret!'}</small>${got ? wearBtn(id, feats.wear === id) : secret ? '' : `<small class="opens">${spProgress(x)}</small>`}</div>`; }).join('')}</div>`, true);
   else openPanel(`<h2>Titles</h2>${tabs}${progressHTML()}<div class="titleGrid">${TITLES.map(([n, pts], i) => `<div class="${i > t ? 'locked' : i === t ? 'now' : ''}">${badge(i, 78)}<b>${n}</b><small>${i > t ? pts.toLocaleString() + ' points' : i === t ? 'Your title' : 'Earned'}</small>${unlocksAt(i) ? `<small class="opens">${i > t ? 'Unlocks' : 'Unlocked'} ${unlocksAt(i)}</small>` : ''}${i === t && own ? wearBtn('', !feats.wear) : ''}</div>`).join('')}</div>
     <div class="btns"><button class="main" onclick="showHowlChart()">How to earn Howl Points</button></div>`, true);
 }
@@ -4766,6 +4769,9 @@ const ART = {
     + `<ellipse cx="50" cy="52" rx="28" ry="5.5" fill="#6d5230"/>` + poly('36,51 39,34 50,38 61,34 64,51', '#9a7a4c') + poly('50,38 61,34 64,51 50,51', '#7f6239') + `<rect x="36" y="46" width="28" height="5" fill="#3a2813"/>`,
   world: () => bg('#101c33', '#0a1222') + [[18, 30, 2.6], [84, 34, 3], [22, 86, 2.4], [80, 84, 2.4]].map(([x, y, r]) => bStar(x, y, r, '#fff')).join('') + `<circle cx="50" cy="56" r="31" fill="#2f7fb4"/>` + poly('28,38 42,28 54,34 50,48 36,54 26,50', '#6da24e') + poly('58,44 72,40 80,54 72,72 60,66', '#6da24e') + poly('34,62 48,60 50,74 40,82', '#6da24e') + `<circle cx="50" cy="56" r="31" fill="none" stroke="#bfe4fa" stroke-width="2"/>` + bPaw(50, 59, 1.35, '#ffffff'),
   ghost: () => bg('#2b2350', '#171232') + `<circle cx="50" cy="50" r="33" fill="#b9a8ff" opacity=".22"/>` + wolf(50, 54, 56, 'white', 'blue', 0.72) + `<path d="M0 80 Q16 70 32 78 T64 77 T100 76 V112 H0Z" fill="#b9a8ff" opacity=".45"/><path d="M0 88 Q18 80 36 88 T72 86 T100 88 V112 H0Z" fill="#171232" opacity=".75"/>`,
+  raven: () => bg('#3d3566', '#231d42') + `<circle cx="36" cy="38" r="23" fill="#ffe9a8"/><circle cx="29" cy="32" r="3.2" fill="#f0d382"/><circle cx="42" cy="26" r="2.2" fill="#f0d382"/>` + bStar(72, 29, 3, '#fff') + bStar(80, 78, 2.4, '#fff')
+    + `<g transform="translate(1 13) scale(.87)">` + poly('14,112 15,82 22,58 33,42 47,34 61,37 69,46 70,62 66,72 72,82 63,83 68,95 59,95 62,112', '#1a1f2b') + poly('33,42 47,34 61,37 52,48 36,56', '#39435c') + poly('61,37 69,46 70,56 52,48', '#2a3245') + poly('22,58 33,42 36,56 28,78 15,82', '#2b3346') + poly('36,56 52,48 54,66 42,82 28,78', '#222938') + poly('28,78 42,82 36,112 14,112 15,82', '#10141d') + poly('54,66 66,72 72,82 63,83 42,82', '#141925') + poly('42,82 63,83 68,95 59,95 50,100', '#272f41')
+    + poly('66,42 80,45 91,54 93,64 87,61 68,59', '#4b556b') + poly('80,45 91,54 93,64 87,61 76,53', '#2f3749') + poly('68,59 87,61 80,66 67,66', '#20263a') + `<circle cx="60" cy="49" r="4.4" fill="#0a0d14"/><circle cx="60" cy="49" r="3.1" fill="#f2c14e"/><circle cx="60.4" cy="49" r="1.6" fill="#0a0d14"/><circle cx="61.4" cy="47.8" r=".8" fill="#fff"/></g>`,
   secret: () => bg('#23282f', '#14181d') + `<text x="50" y="77" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="60" fill="#6c7680">?</text>`};
 const ring = r => Array.from({length: 12}, (_, k) => { const a = (k + .5) * Math.PI / 6; return `${(50 + r * Math.cos(a)).toFixed(1)},${(56 + r * Math.sin(a)).toFixed(1)}`; });
 let n = 0;
@@ -4789,7 +4795,10 @@ const SPECIAL = [
   ['tar', 'Tar Walker', 'Own a tar pit for 3 years in a row without losing a wolf to it', 3 * YEAR, 'years'], ['winter', "Winter's Heart", 'Get through 3 winters in a row with no deaths', 3, 'winters'],
   ['undefeated', 'The Undefeated', 'Win 10 fights in one life and never lose or retreat', 10, 'wins'], ['peace', 'Peacekeeper', 'Lead for 5 years and never attack another pack', 5 * YEAR, 'years'],
   ['last', 'Last One Standing', 'Outlive every wolf that was in your pack on day 1', 0], ['old', 'Old Gray', 'Live to 12 years old', 0],
-  ['ranger', 'Park Ranger', 'Leave a Legendary legacy in all 6 national parks', 6, 'parks'], ['world', 'World Wanderer', 'Play every map in Wolves Around the World', 12, 'maps'], ['ghost', 'Ghost Wolf', 'A secret. Can you find it?', 0]];
+  ['ranger', 'Park Ranger', 'Leave a Legendary legacy in all 6 national parks', 6, 'parks'], ['world', 'World Wanderer', 'Play every map in Wolves Around the World', 12, 'maps'], ['ghost', 'Ghost Wolf', 'A secret. Can you find it?', 0], ['raven', 'Raven Speaker', 'A secret. Can you find it?', 0]];
+// secret titles: the Titles screen only shows ??? until you find them. This is what you read when you do.
+const RAVEN_LEGENDS = 5, SECRETS = {ghost: 'A wolf named Ghost left a Legendary legacy in the Ice Age. You found the secret!',
+  raven: 'You left a Legendary legacy on Raven Island 5 times. The ravens trust you now. Wear this title, and they will follow you to <b>any map</b>!'};
 const spName = id => id === 'lamar' ? (setup.sex === 'F' ? 'Queen' : 'King') + ' of Lamar' : SPECIAL.find(x => x[0] === id)[1];
 // wolf = its name, map = the map it opens, at = the only Wolf Map you can meet it on, fur / coat = how it looks
 const VISITORS = [
@@ -4823,7 +4832,7 @@ function spBest(id, n){ if(TEST || feats.got[id]) return; const goal = SPECIAL.f
 function spGet(id){
   if(TEST || feats.got[id]) return;
   feats.got[id] = true; saveFeats(); const x = SPECIAL.find(y => y[0] === id);
-  queueEvent({cls: 'titleUp', title: 'Special title', text: `${sunRays()}<span class="upBadge">${medal(id, 160)}</span><span class="upName">${spName(id)}</span>${id === 'ghost' ? 'A wolf named Ghost left a Legendary legacy in the Ice Age. You found the secret!' : x[2] + '. You did it!'}`,
+  queueEvent({cls: 'titleUp', title: 'Special title', text: `${sunRays()}<span class="upBadge">${medal(id, 160)}</span><span class="upName">${spName(id)}</span>${SECRETS[id] || x[2] + '. You did it!'}`,
     buttons: [{label: 'Wear it!', main: true, act: () => wearTitle(id)}, {label: 'Maybe later'}]});
 }
 function wearTitle(id){ feats.wear = id; saveFeats(); refreshHowl(); if(panelOpen) showTitles(id ? 'special' : 'points'); }
@@ -4898,6 +4907,7 @@ function featEnd(rank){
   countGame();
   if(rank === 'Legendary'){ if(game.druid) spGet('druid');
     if(setup.name.trim().toLowerCase() === 'ghost' && MAPS[MAP].section === 'iceage') spGet('ghost');   // SECRET: a wolf named Ghost with a Legendary legacy on an Ice Age map
+    if(MAPS[MAP].name === 'Raven Island'){ feats.best.raven = (feats.best.raven || 0) + 1; if(feats.best.raven >= RAVEN_LEGENDS) spGet('raven'); }   // SECRET: leave a Legendary legacy on Raven Island 5 times (they don't have to be in a row)
     if(MAPS[MAP].park && !feats.parks.includes(MAPS[MAP].name)) feats.parks.push(MAPS[MAP].name); }
   checkSavedFeats(); saveFeats();
 }
@@ -5180,7 +5190,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v22';
+const OFF_CACHE = 'wolf-pack-v23';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
