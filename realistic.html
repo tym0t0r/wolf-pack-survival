@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wolf Pack Survival</title>
+<title>Rise of the Pack</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <link rel="icon" href="icons/icon-192.png?v=2">
 <meta name="theme-color" content="#12161b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wolf Pack">
+<meta name="apple-mobile-web-app-title" content="Rise of the Pack">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   :root{
@@ -1569,7 +1569,7 @@ function buildCells(){
     cLand[c] = land >= 5 ? 1 : 0;   // (was 9 of 16) so shore areas that are part land, part water can be marked too
     cTar[c] = tar / 16; cPart[c] = Math.min(1, land / 9);   // a mostly-water area has less room for prey and dens
     if(!cLand[c]) continue;
-    hasW[c] = river || cnt[LAKE] > 0 ? 1 : 0;
+    hasW[c] = river || cnt[LAKE] > 0 ? 1 : 0; cRiv[c] = river;
     cH[c] = sh / 16; const t = st / 16;
     const f = b => cnt[b] / land;
     const fG = f(GRASS), fF = f(FOREST), fB = f(BOREAL), fA = f(ALPINE), fT = f(TUNDRA), fR = f(ROCK) + f(SNOW);
@@ -1663,7 +1663,7 @@ function preyMult(pr, c, m){
   if(pr === 'small' && winter) return 0.5;
   return 1;
 }
-const preyHere = (pr, c, m) => clamp(cHab[pr][c] * preyMult(pr, c, m) * depl[c], 0, 1);
+const preyHere = (pr, c, m) => clamp(cHab[pr][c] * preyMult(pr, c, m) * depl[c] * cDis[c], 0, 1);   // cDis: storms and disasters
 
 // =====================================================================
 //  GAME STATE
@@ -2049,6 +2049,136 @@ function createPlayerPack(den, center, opt = {}){
 // =====================================================================
 //  ONE DAY OF LIFE
 // =====================================================================
+// =====================================================================
+//  STORMS AND DISASTERS (2026-12-16): rare. At most one a year, and some years have none.
+//  Each kind only happens in its own season, on maps where it makes sense.
+// =====================================================================
+const DISASTER_CHANCE = 0.6;   // how likely each year is to have one
+const burnDay = new Int32Array(NC).fill(-9999), cDis = new Float32Array(NC).fill(1), cRiv = new Uint8Array(NC);   // when each area burned; how much prey is left there right now (1 = normal); areas with a river
+let disGround = null, disKey = '';
+const DISASTERS = {
+  blizzard: {name: 'Blizzard', months: [11, 0, 1], days: [5, 9], ok: () => mapTemp() < 0.63 && !MAPS[MAP].noSnow},
+  wildfire: {name: 'Wildfire', months: [6, 7, 8], days: [9, 14], ok: () => landShare(c => fuelOf(c) > 0.2) > 0.3 && mapTemp() > 0.05 && MAPS[MAP].name !== 'Arabian Wolf'},   // sand doesn't burn
+  drought: {name: 'Drought', months: [5, 6], days: [45, 60], ok: () => mapTemp() > 0.32},
+  flood: {name: 'Flood', months: [3, 4], days: [8, 14], ok: () => landShare(c => cRiv[c] && cH[c] < 0.5) > 0.04},
+  sandstorm: {name: 'Sandstorm', months: [3, 4, 5, 6, 7, 8, 9], days: [3, 6], ok: () => ['Arabian Wolf', 'African Golden Wolf'].includes(MAPS[MAP].name)}};
+function landShare(test){ let n = 0, t = 0; for(let c = 0; c < NC; c++) if(cLand[c]){ n++; if(test(c)) t++; } return n ? t / n : 0; }
+function mapTemp(){ let n = 0, t = 0; for(let c = 0; c < NC; c++) if(cLand[c]){ n++; t += cTemp[c]; } return n ? t / n : 0; }
+// forests and grass burn; rock, snow, tar, and wet tundra don't
+function fuelOf(c){ const f = cFr[c]; return !cLand[c] || !f || cTar[c] > 0.1 ? 0 : 0.5 * f[0] + 0.62 * f[1] + 0.62 * f[2] + 0.15 * f[3] + 0.04 * f[4]; }
+const burning = c => game.day - burnDay[c] >= 0 && game.day - burnDay[c] < 3 && game.dis && game.dis.kind === 'wildfire';
+function resetDisasters(){ burnDay.fill(-9999); cDis.fill(1); game.dis = null; game.disPlan = null; game.disLast = -999; disKey = ''; }
+// once a year: roll the dice for this year
+function planDisaster(){
+  game.disPlan = null; if(rand() > DISASTER_CHANCE) return;
+  const kinds = Object.keys(DISASTERS).filter(k => DISASTERS[k].ok()); if(!kinds.length) return;
+  const kind = pick(kinds), day = pick(DISASTERS[kind].months) * 30 + Math.floor(rand() * 30), wait = (day - doy() + DAYS_PER_YEAR) % DAYS_PER_YEAR;
+  if(game.day + wait >= 30 && game.day + wait - game.disLast >= 270) game.disPlan = {kind, day: game.day + wait};   // nothing in your very first month, and never two close together
+}
+function startDisaster(kind){
+  game.disLast = game.day; const D = DISASTERS[kind], P = game.player, d = game.dis = {kind, until: game.day + D.days[0] + Math.floor(rand() * (D.days[1] - D.days[0] + 1)), cells: new Set(), hit: new Set(), shelter: false};
+  let near = false;
+  if(kind === 'wildfire'){   // lightning strikes somewhere dry, about half the time not too far from you
+    const spots = []; for(let c = 0; c < NC; c++) if(fuelOf(c) > 0.35) spots.push(c);
+    const close = P ? spots.filter(c => cellDist(c, P.den) < 15 * LIN && cellDist(c, P.den) > 3) : [], c = pick(close.length && rand() < 0.5 ? close : spots);
+    d.max = Math.min(landShare(() => true) * NC * 0.12, (22 + rand() * 26) * Math.max(1, AREA)); ignite(c); near = P && cellDist(c, P.den) < 14 * LIN;
+  }
+  if(kind === 'flood'){
+    for(let c = 0; c < NC; c++) if(cLand[c] && cRiv[c] && cH[c] < 0.5) d.cells.add(c);
+    for(const c of [...d.cells]){ const x = c % CW, y = (c / CW) | 0; for(const [dx, dy] of N4) if(inC(x + dx, y + dy)){ const n = idx(x + dx, y + dy); if(cLand[n] && cH[n] < 0.28 && rand() < 0.3) d.cells.add(n); } }
+    for(const p of packs) if(!p.dead && d.cells.has(p.den)) floodDen(p);
+    near = P && P.cells.some(c => d.cells.has(c));
+  }
+  updateDisaster(); tellDisaster(kind, near);
+}
+function ignite(c){ burnDay[c] = game.day; game.dis.cells.add(c); }
+function floodDen(p){
+  const pups = p.wolves.filter(w => w.alive && w.age < 90); if(!pups.length) return;
+  if(p.isPlayer) log('Water got into your den. The pack carried the pups to higher ground.');
+  if(rand() < 0.35) killWolf(p, pick(pups), 'in the flood');
+}
+function hurtOne(p, from, txt, chance){   // maybe one grown wolf gets hurt
+  if(rand() > chance) return; const ws = p.wolves.filter(w => w.alive && w.age >= 300 && !w.injury); if(!ws.length) return;
+  const w = pick(ws), bad = rand() < 0.25; injure(w, bad ? 'serious' : 'minor', from); if(p.isPlayer) log(`${w.name} was ${bad ? 'badly ' : ''}${txt}.`);
+}
+function weakDies(p, cause, chance){   // pups, old wolves, and hurt wolves are in the most danger (never you)
+  if(rand() > chance) return; const ws = p.wolves.filter(w => w.alive && !(p.isPlayer && w.id === p.alphaId) && (w.age < 300 || yrs(w) > 8 || w.injury === 'serious')); if(ws.length) killWolf(p, pick(ws), cause);
+}
+function tellDisaster(kind, near){
+  const choices = (stay, go) => [{label: stay, main: true, act: () => { if(game.dis) game.dis.shelter = true; }}, {label: go, act: () => {}}];
+  const T = {
+    blizzard: ['A blizzard is coming!', 'The sky is turning white and the wind is howling. The storm will last about a week, and it is hard to find prey in it.', 'Wolves have two layers of fur. They can sleep outside at -40 degrees, curled up with their tails over their noses while the snow covers them.',
+      choices('Stay close to the den (safer, less food)', 'Keep hunting (more food, more danger)')],
+    sandstorm: ['A sandstorm is coming!', 'A wall of sand is moving across the desert. For a few days it will be hard to see, hunt, or even breathe.', 'Desert wolves dig dens in the ground and under rocks to get away from the sun, the wind, and the sand.',
+      choices('Wait in the den (safer, less food)', 'Keep hunting (more food, more danger)')],
+    wildfire: ['Wildfire!', near ? 'Lightning started a fire close to your land! It will spread through dry forest and grass until it runs out or hits water.' : 'Lightning started a fire far from your land. It will spread through dry forest and grass until it runs out or hits water.',
+      'In 1988, huge fires burned through Yellowstone. Afterward, fresh grass grew on the burned land, and elk came to eat it. Fire hurts at first, but it helps later.'],
+    drought: ['A drought!', 'There has been no rain for weeks. Small streams are drying up, and the prey is leaving dry land to stay near rivers and lakes. Land with water is the best land right now.', 'In dry years, prey animals crowd around the last good water. Wolves know that, and they wait there too.'],
+    flood: ['Flood!', `Rain and melting snow are pouring down from the hills, and the rivers are spilling over.${near ? ' Some of your land is underwater!' : ''} Nobody can hunt on flooded land until the water goes down.`, 'Wolves are strong swimmers. If a den gets wet, the adults pick up the pups in their mouths and carry them to a dry one.']}[kind];
+  queueEvent({title: T[0], text: T[1], fact: T[2], buttons: T[3] || [{label: 'Stay strong!', main: true}]});
+  log(T[0]);
+}
+function disasterDay(m){
+  if(game.day === 1 || doy() === 0) planDisaster();
+  if(!game.dis && game.disPlan && game.day >= game.disPlan.day){ const k = game.disPlan.kind; game.disPlan = null; startDisaster(k); }
+  const d = game.dis;
+  if(d){
+    if(d.kind === 'wildfire') for(const c of [...d.cells]){   // the fire spreads to land next to it
+      if(!burning(c) || d.cells.size >= d.max) continue; const x = c % CW, y = (c / CW) | 0;
+      for(const [dx, dy] of N8){ if(!inC(x + dx, y + dy)) continue; const n = idx(x + dx, y + dy); if(!d.cells.has(n) && d.cells.size < d.max && game.day - burnDay[n] > 720 && rand() < fuelOf(n) * 0.42) ignite(n); }
+    }
+    for(const p of packs){ if(p.dead) continue;
+      if(d.kind === 'blizzard' || d.kind === 'sandstorm'){ const safe = p.isPlayer && d.shelter, snow = d.kind === 'blizzard';
+        hurtOne(p, snow ? 'blizzard' : 'sand', snow ? 'hurt in the blizzard' : 'hurt in the sandstorm', safe ? 0.005 : 0.05); weakDies(p, snow ? 'in the blizzard' : 'in the sandstorm', safe ? 0.004 : 0.02); }
+      if(d.kind === 'wildfire' && !d.hit.has(p.id) && p.cells.some(burning)){ d.hit.add(p.id); hurtOne(p, 'fire', 'burned by the wildfire', 0.3); weakDies(p, 'in the wildfire', p.cells.includes(p.den) && burning(p.den) ? 0.35 : 0.08);
+        if(p.isPlayer){ log('The wildfire reached your land! Your wolves ran from the flames.'); toast('The fire reached your land!'); } } }
+    const out = d.kind === 'wildfire' && ![...d.cells].some(burning);
+    if(game.day >= d.until && d.kind !== 'wildfire' || out){ const over = {blizzard: 'The blizzard is over.', sandstorm: 'The sandstorm is over.', wildfire: 'The wildfire burned out. Fresh grass will grow back.', drought: 'It is raining! The drought is over.', flood: 'The flood water went back down.'}[d.kind]; game.dis = null; log(over); toast(over.split('. ')[0].replace(/\.$/, '')); }
+  }
+  updateDisaster();
+}
+// how much prey each area has because of the weather, and how burned land grows back
+function burnLevel(c){ const a = game.day - burnDay[c]; return a < 0 || a > 900 ? 1 : a < 60 ? 0.12 : a < 260 ? 0.12 + (a - 60) / 200 * 0.88 : a < 720 ? 1.3 : 1; }   // almost nothing, then slowly back, then extra good grass for a year
+function updateDisaster(){
+  const d = game.dis;
+  for(let c = 0; c < NC; c++){ if(!cLand[c]) continue; let v = burnLevel(c);
+    if(d) v *= d.kind === 'blizzard' || d.kind === 'sandstorm' ? 0.5 : d.kind === 'drought' ? 0.5 + 0.5 * cWater[c] : d.kind === 'flood' && d.cells.has(c) ? 0.1 : 1;
+    cDis[c] = v; }
+}
+// ---- drawing: burned ground, flood water, and dry ground are painted on the land; flames, snow, and sand move ----
+function drawDisasterGround(){
+  const key = game.day + (game.dis ? game.dis.kind : '');
+  if(key !== disKey){ disKey = key; disGround = null; const d = game.dis; let any = d && (d.kind === 'flood' || d.kind === 'drought'); if(!any) for(let c = 0; c < NC && !any; c++) if(game.day - burnDay[c] >= 0 && game.day - burnDay[c] < 720) any = true;
+    if(any){ const cv = document.createElement('canvas'); cv.width = MAP_W; cv.height = MAP_H; const g = cv.getContext('2d');
+      const blob = (c, rgb, a, r) => { const j = k => ((Math.imul(c + 7, 2654435761 + k * 977) >>> 0) / 4294967296 - 0.5) * 7, x = (c % CW + 0.5) * CELL + j(1), y = (((c / CW) | 0) + 0.5) * CELL + j(2), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(0.55, `rgba(${rgb},${a * 0.8})`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+      if(d && d.kind === 'drought') for(let c = 0; c < NC; c++) if(cLand[c]) blob(c, '205,165,88', 0.30 * (1 - cWater[c] * 0.85), 15);
+      for(let c = 0; c < NC; c++){ const a = game.day - burnDay[c]; if(a < 0 || a >= 720) continue; if(a < 260) blob(c, '24,18,15', a < 60 ? 0.72 : 0.72 * (1 - (a - 60) / 200), 12); else blob(c, '128,190,62', 0.16 * Math.min(1, (a - 260) / 60) * Math.min(1, (720 - a) / 90), 13); }
+      if(d && d.kind === 'flood') for(const c of d.cells) blob(c, '58,112,152', 0.62, 12);
+      g.globalCompositeOperation = 'destination-out'; g.drawImage(waterMask(), 0, 0, MAP_W, MAP_H); disGround = cv; } }
+  if(disGround) ctx.drawImage(disGround, 0, 0, MAP_W, MAP_H);
+}
+const wobble = (k, n) => ((Math.imul(k + 1, 2654435761) ^ Math.imul(n + 3, 1597334677)) >>> 0) / 4294967296;   // the same "random" number every time for the same k and n
+function drawFlames(S){   // fire and smoke
+  const d = game.dis; if(!d || d.kind !== 'wildfire') return; const t = performance.now() / 1000, u = CELL * view.s;
+  ctx.save();
+  for(const c of d.cells) if(burning(c)){ const [X, Y] = S((c % CW + 0.5) * CELL, (((c / CW) | 0) + 0.5) * CELL); if(X < -60 || Y < -90 || X > innerWidth + 60 || Y > innerHeight + 60) continue;
+    for(let k = 0; k < 2; k++){ const q = (t * 0.28 + wobble(c, k)) % 1, r = u * (0.5 + q * 1.5); ctx.fillStyle = `rgba(62,56,54,${0.26 * (1 - q)})`; ctx.beginPath(); ctx.arc(X + u * (q * 2.2 + wobble(c, k + 5) - 0.5), Y - u * q * 2.6, r, 0, Math.PI * 2); ctx.fill(); } }
+  ctx.globalCompositeOperation = 'lighter';
+  for(const c of d.cells) if(burning(c)){ const [X, Y] = S((c % CW + 0.5) * CELL, (((c / CW) | 0) + 0.5) * CELL); if(X < -60 || Y < -60 || X > innerWidth + 60 || Y > innerHeight + 60) continue;
+    for(let k = 0; k < 4; k++){ const f = 0.65 + 0.35 * Math.sin(t * (7 + 4 * wobble(c, k)) + wobble(c, k + 9) * 6.3), x = X + (wobble(c, k + 2) - 0.5) * u, y = Y + (wobble(c, k + 4) - 0.5) * u, r = u * (0.34 + 0.3 * f), g = ctx.createRadialGradient(x, y, 0, x, y - r * 0.3, r);
+      g.addColorStop(0, `rgba(255,214,110,${0.85 * f})`); g.addColorStop(0.4, `rgba(255,118,24,${0.6 * f})`); g.addColorStop(1, 'rgba(160,20,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y - r * 0.25, r * 0.72, r * 1.15, 0, 0, Math.PI * 2); ctx.fill(); } }
+  ctx.restore();
+}
+function drawWeather(W, H){   // blowing snow or sand over the whole screen
+  const d = game.dis; if(!d || (d.kind !== 'blizzard' && d.kind !== 'sandstorm')) return;
+  const snow = d.kind === 'blizzard', t = performance.now() / 1000, n = Math.round(W * H / 3400);
+  ctx.fillStyle = snow ? `rgba(226,234,242,${0.30 + 0.06 * Math.sin(t * 0.9)})` : `rgba(206,160,92,${0.38 + 0.07 * Math.sin(t * 0.9)})`; ctx.fillRect(0, 0, W, H);
+  ctx.lineCap = 'round'; ctx.strokeStyle = snow ? 'rgba(255,255,255,.85)' : 'rgba(250,222,166,.6)';
+  for(let layer = 0; layer < 3; layer++){ const v = 260 + layer * 210, len = snow ? 5 + layer * 5 : 16 + layer * 14; ctx.lineWidth = snow ? 1.2 + layer * 0.7 : 0.8 + layer * 0.4; ctx.beginPath();
+    for(let k = layer; k < n; k += 3){ const x = (wobble(k, 1) * (W + 80) + t * v * (0.8 + 0.4 * wobble(k, 2))) % (W + 80) - 40, y = (wobble(k, 3) * (H + 40) + t * v * (snow ? 0.42 : 0.07) + Math.sin(t * 2 + k) * 6) % (H + 40) - 20; ctx.moveTo(x, y); ctx.lineTo(x - len, y - len * (snow ? 0.42 : 0.07)); }
+    ctx.stroke(); }
+}
+
 function simulateDay(){
   if(game.over && !(TEST && params.has('keepgoing'))) return;
   game.day++;
@@ -2056,6 +2186,7 @@ function simulateDay(){
   if(s !== game.lastSeason){ game.lastSeason = s; seasonChanged(s); heatDirty = true; }
   if(d % 30 === 0) heatDirty = true;
   for(let c = 0; c < NC; c++) if(depl[c] < 1) depl[c] = Math.min(1, depl[c] + 0.004); // prey slowly comes back
+  disasterDay(m);
   if(d === 40) matingSeason();
   for(const p of packs){ if(p.dead) continue; packDay(p, d, m); }
   loneDay(m);
@@ -2093,7 +2224,7 @@ function huntersOf(p){
   if(n > 1 && p.wolves.some(w => w.alive && w.age < 75)) n--;  // someone stays home to babysit the pups
   return n;
 }
-function availability(p, pr, m){ let s = 0; const hab = cHab[pr]; for(const c of p.cells) s += hab[c] * preyMult(pr, c, m) * depl[c]; return s; }
+function availability(p, pr, m){ let s = 0; const hab = cHab[pr]; for(const c of p.cells) s += hab[c] * preyMult(pr, c, m) * depl[c] * cDis[c]; return s * (p.isPlayer && game.dis && game.dis.shelter ? 0.6 : 1); }   // waiting out a storm: less hunting
 function huntOdds(p, pr, m, n){
   const I = PI(pr), avail = availability(p, pr, m), enc = 1 - Math.exp(-avail / (6 * AREA));
   const sb = seasonBonus(pr, m), chance = clamp(enc * I.success * groupFactor(pr, n) * sb.chance, 0, 0.95);
@@ -2176,7 +2307,7 @@ function killWolf(p, w, cause){
 // A pop-up box each time one of your wolves dies (it pauses the game, like the other events).
 // If a few die on the same day, they share one box.
 const deaths = [];
-const DEATH_FACTS = [[/hunger/, 'Going hungry is one of the biggest dangers for wild wolves, most of all for pups.'], [/old age/, 'Very few wild wolves live long enough to die of old age. Most live only 4 to 5 years.'],
+const DEATH_FACTS = [[/blizzard|sandstorm|wildfire|flood|burns/, 'Storms, fires, and floods are dangerous for wild wolves too. Pups, old wolves, and hurt wolves are in the most danger.'], [/hunger/, 'Going hungry is one of the biggest dangers for wild wolves, most of all for pups.'], [/old age/, 'Very few wild wolves live long enough to die of old age. Most live only 4 to 5 years.'],
   [/tar/, 'More than 4,000 dire wolves have been found in the La Brea Tar Pits. They came to eat stuck animals and got stuck too.'], [/fight|wounds/, 'In Yellowstone, fights with other packs are the #1 natural cause of death for wolves.'],
   [/hunting/, 'Hunting big animals is dangerous. Scientists often find healed broken bones on wolf skeletons.'], [/mange/, 'Mange comes from tiny mites. They make a wolf lose its fur, so it can freeze in winter.'],
   [/sickness|distemper/, 'In a bad year, a sickness like distemper can kill most of the pups in a pack.']];
@@ -2966,7 +3097,7 @@ function wildEvent(p, a){
     else log('Your wolves chased off a wolverine.');
   }
 }
-const WOUND_CAUSE = {fight: 'from fight wounds', grizzly: 'from a grizzly bear\'s wounds', black: 'from a black bear\'s wounds', cougar: 'from a cougar\'s wounds', tar: 'from getting stuck in the tar'};
+const WOUND_CAUSE = {fight: 'from fight wounds', grizzly: 'from a grizzly bear\'s wounds', black: 'from a black bear\'s wounds', cougar: 'from a cougar\'s wounds', tar: 'from getting stuck in the tar', blizzard: 'from getting hurt in the blizzard', sand: 'from getting hurt in the sandstorm', fire: 'from burns'};
 for(const a in WILD_TEXT) WOUND_CAUSE[a] = 'from wounds (' + WILD_TEXT[a].hurt + ')';
 
 function seasonChanged(s){
@@ -3728,7 +3859,7 @@ const condColor = c => easyColors ? (c > 60 ? '#56b4e9' : c > 35 ? '#f0e442' : '
 function updateUI(){
   const s = seasonOf();
   $('seasonIcon').textContent = SEASON_ICON[s];
-  $('date').innerHTML = `${dateText()}<small>${SEASON_NAME[s]} · Year ${yearOf()}</small>`;
+  $('date').innerHTML = `${dateText()}<small>${SEASON_NAME[s]} · Year ${yearOf()}${game.dis ? ` · <b style="color:#ffb36b">${DISASTERS[game.dis.kind].name}</b>` : ''}</small>`;
   const P = game.player; if(!P) return;
   const ws = P.wolves.filter(w => w.alive);
   const f = ws.filter(w => w.sex === 'F').length, m = ws.length - f;
@@ -3763,6 +3894,8 @@ function showCellInfo(c, refresh){
   const m = monthOf(), f = features[cFeat[c]], o = owner[c], q = o >= 0 ? packs[o] : null;
   let h = `<button class="close" onclick="closeInfo()">✕</button><div class="kicker">Area near</div><h3>${f ? f.name : 'the wild'}</h3>`;
   h += `<div class="sub">${terrainName(c)} · ${elevFt(c).toLocaleString()} ft · ${waterWord(c)}</div>`;
+  const ba = game.day - burnDay[c]; if(ba >= 0 && ba < 720) h += `<div class="note">${burning(c) ? 'This land is on fire!' : ba < 260 ? 'A wildfire burned here. The plants are slowly growing back.' : 'A wildfire burned here a while ago. Now fresh grass brings in extra prey.'}</div>`;
+  if(game.dis && game.dis.kind === 'flood' && game.dis.cells.has(c)) h += `<div class="note">This land is flooded. Nobody can hunt here until the water goes down.</div>`;
   if(q) h += packBlock(q);
   else h += `<div class="note">No pack owns this land. Gaps between territories are called <b>buffer zones</b>. Packs avoid them to stay out of fights, so prey often hides there.</div>`;
   h += `<h4>Prey here this ${seasonOf(m)}</h4>`;
@@ -3865,6 +3998,7 @@ function helpHTML(){
     <p><b>New wolves:</b> lone wolves (black dots) and wolves from other packs may ask to join you.</p>
     <p><b>Swimming:</b> on every map, wolves can swim across short stretches of water, like a narrow channel in a lake or the gap to a nearby island, so they can claim land on the other side. On Caribou Coast and Thunder Isle they can swim a little farther (up to about 15 km). Isle Royale is one island in Lake Superior with only a few packs and moose to hunt. Real wolves first reached it by walking across winter ice.</p>
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
+    <p><b>Storms and disasters:</b> these are rare, at most one a year. Blizzards and sandstorms make hunting hard, and you choose whether to wait them out. Wildfires burn the prey off the land, but fresh grass brings extra prey back later. In a drought, prey stays near water. In a spring flood, land by the rivers goes underwater for a while. Each kind only happens on maps where it makes sense.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
     <p><b>Settings:</b> the gear button. Change the music volume (or turn it off). During a game, <b>Restart</b> starts a brand new game on the same map, and <b>End game</b> takes you back to the home screen. <b>Easy to see colors</b> gives packs colors that colorblind players can tell apart. On the home screen, settings also has a <b>Progress code</b>, which brings your Howl Points, titles, and maps to another device, and <b>Start over</b>, which erases your progress.</p>
@@ -3969,6 +4103,7 @@ function drawMap(){
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(getSeasonCanvas(s), 0, 0, MAP_W, MAP_H);
   if(terrDirty && performance.now() - lastTerr > 120) renderTerritory();
+  if(!homeBg && game.started) drawDisasterGround();
   if(homeBg){}
   else if(game.layer === 'territory') ctx.drawImage(terrCanvas, 0, 0, MAP_W, MAP_H);
   else { ctx.globalAlpha = 0.3; ctx.drawImage(terrCanvas, 0, 0, MAP_W, MAP_H); ctx.globalAlpha = 1; if(heatDirty) renderHeat(); ctx.drawImage(heatCanvas, 0, 0, MAP_W, MAP_H); }
@@ -4008,7 +4143,7 @@ function drawMap(){
     ctx.globalAlpha = 1; }
   if(!homeBg) for(const p of packs){ if(p.dead) continue; const [X, Y] = S((p.den % CW + 0.5) * CELL, (((p.den / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r, p.isPlayer); }
   // every wolf as a dot, then any battles happening
-  if(!homeBg){ drawDots(S, zoom); drawBattles(S, zoom); }
+  if(!homeBg){ drawDots(S, zoom); drawBattles(S, zoom); if(game.started){ drawFlames(S); drawWeather(W, H); } }
   // labels
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   const placed = [];
@@ -4592,8 +4727,8 @@ function buildWorld(i){
   MAP = i; WORLD_SEED = MAPS[i].seed;
   const km = MAPS[i].km || 5; KM2_PER_AREA = km * km; AREA = 25 / KM2_PER_AREA * (MAPS[i].packScale || 1); LIN = 5 / km;   // packScale: smaller territories (Isle Royale) or bigger (Denali)
   // wipe the old world
-  features.length = 0;
-  for(const a of [cLand, cH, cWater, cDen, cHigh, cTundra, cMain, cFeat, cTemp]) a.fill(0);
+  features.length = 0; waterMaskCv = null; resetDisasters();   // (the water shape is different on every map)
+  for(const a of [cRiv, cLand, cH, cWater, cDen, cHigh, cTundra, cMain, cFeat, cTemp]) a.fill(0);
   PREY.forEach(pr => cHab[pr].fill(0)); cFr.fill(null); depl.fill(1); owner.fill(-1);
   packs = []; lone = []; denSites = []; treeList = null; usedNames.clear(); wolfById.clear(); ysTag = 0;
   for(const k in seasonCanvases) delete seasonCanvases[k];
@@ -4673,21 +4808,21 @@ async function installApp(){
     return;
   }
   $('panelBack').classList.add('onTop');
-  openPanel(`<h2>Install Wolf Pack</h2>` + installHTML());
+  openPanel(`<h2>Install Rise of the Pack</h2>` + installHTML());
 }
 function installHTML(){
   if(isInstalled()) return `<p>You already have it installed. You're playing the app right now!</p>`;
-  if(installPrompt) return `<p>Tap the button to put Wolf Pack on your home screen. It works with no internet too!</p><div class="btns"><button class="main" onclick="installApp()">Install now</button></div>`;
+  if(installPrompt) return `<p>Tap the button to put Rise of the Pack on your home screen. It works with no internet too!</p><div class="btns"><button class="main" onclick="installApp()">Install now</button></div>`;
   if(!location.protocol.startsWith('http')) return `<p>Open the game from its website to install it.</p>`;
   return isApple
     ? `<p><b>1.</b> Tap the <b>Share</b> button (the square with an arrow pointing up). On iPad it's at the top. On iPhone it's at the bottom.</p>
        <p><b>2.</b> Scroll down and tap <b>Add to Home Screen</b>.</p>
-       <p><b>3.</b> Tap <b>Add</b>, then open Wolf Pack from your home screen. It works with no internet too!</p>`
+       <p><b>3.</b> Tap <b>Add</b>, then open Rise of the Pack from your home screen. It works with no internet too!</p>`
     : `<p>Open your browser's menu and look for <b>Install</b> or <b>Add to Home Screen</b>.</p>
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v15';
+const OFF_CACHE = 'wolf-pack-v16';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
