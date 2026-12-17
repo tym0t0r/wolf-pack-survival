@@ -3757,7 +3757,11 @@ function makeCode(){
   let out = ''; for(let k = 0; k < b.length; k += 5) out += CODE_ABC[parseInt(b.slice(k, k + 5).padEnd(5, '0'), 2)];
   return (out + codeCheck(out)).match(/.{1,4}/g).join('-');
 }
+// the secret code: opens every map, gives every special title, and brings you up to 12,000 Howl Points (capitals don't matter)
+const SECRET_CODE = 'WINSTON1', SECRET_POINTS = 12000;
+const secretProgress = () => ({pts: SECRET_POINTS, maps: [], pups: 0, wins: 0, done: [], got: SPECIAL.map(x => x[0]), open: VISITORS.map(v => v.id), parks: [], isles: 9, best: {}, rec: {}, led: 0, rank: 0});
 function readCode(text){   // gives back the progress, or null if the code isn't right
+  if(text.trim().toUpperCase() === SECRET_CODE) return secretProgress();
   const c = text.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, ''), body = c.slice(0, -3);
   if(c.length < 20 || [...c].some(ch => !CODE_ABC.includes(ch)) || codeCheck(body) !== c.slice(-3)) return null;
   const b = [...body].map(ch => CODE_ABC.indexOf(ch).toString(2).padStart(5, '0')).join(''); let at = 0;
@@ -4982,7 +4986,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v19';
+const OFF_CACHE = 'wolf-pack-v20';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
