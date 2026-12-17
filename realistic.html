@@ -3512,7 +3512,7 @@ function backToHome(again){
   $('eventBack').hidden = true; closePanel(); $('hint').hidden = true; $('tip').hidden = true; $('bigWord').className = '';
   Object.assign(game, {day: 0, speed: 1, started: false, over: false, choosingDen: false, layer: 'territory', mark: false, unmark: false, selected: -1,
     lastSeason: null, player: null, alphaDied: null, pendingAsk: false, druid: false, prevSpeed: 1, stats: {pupsBorn: 0, biggest: 0, wins: 0, losses: 0}});
-  logLines = []; $('log').innerHTML = ''; $('howlCards').innerHTML = ''; deaths.length = 0; game.hp = null; game.ft = null; game.ghost = null;
+  logLines = []; $('log').innerHTML = ''; $('howlCards').innerHTML = ''; deaths.length = 0; game.hp = null; game.ft = null;
   for(const k in deathTally) delete deathTally[k];
   birthTally.n = 0; birthTally.disp = 0; familyLitters = 0; nextWolfId = 1; nextTag = 101; RS.yearAdults = null;
   loadProfile();   // your saved wolf (the secret Druid game changes the name and looks)
@@ -3898,7 +3898,7 @@ function drawMap(){
     ctx.globalAlpha = 1; }
   if(!homeBg) for(const p of packs){ if(p.dead) continue; const [X, Y] = S((p.den % CW + 0.5) * CELL, (((p.den / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r, p.isPlayer); }
   // every wolf as a dot, then any battles happening
-  if(!homeBg){ drawDots(S, zoom); drawBattles(S, zoom); drawGhost(S, zoom); }
+  if(!homeBg){ drawDots(S, zoom); drawBattles(S, zoom); }
   // labels
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   const placed = [];
@@ -4034,7 +4034,7 @@ function clickMap(e){
     game.choosingDen = false; $('hint').hidden = true;
     createPlayerPack(den, c); beginGame(); return;
   }
-  if(!game.started || tapGhost(e)) return;
+  if(!game.started) return;
   if(c >= 0 && cLand[c]) showCellInfo(c);
 }
 let unmarkMsgT = 0;
@@ -4296,7 +4296,7 @@ function spBest(id, n){ if(TEST || feats.got[id]) return; const goal = SPECIAL.f
 function spGet(id){
   if(TEST || feats.got[id]) return;
   feats.got[id] = true; saveFeats(); const x = SPECIAL.find(y => y[0] === id);
-  queueEvent({cls: 'titleUp', title: 'Special title', text: `${sunRays()}<span class="upBadge">${medal(id, 160)}</span><span class="upName">${spName(id)}</span>${id === 'ghost' ? 'You caught the ghost wolf! Almost nobody ever sees it.' : x[2] + '. You did it!'}`,
+  queueEvent({cls: 'titleUp', title: 'Special title', text: `${sunRays()}<span class="upBadge">${medal(id, 160)}</span><span class="upName">${spName(id)}</span>${id === 'ghost' ? 'A wolf named Ghost left a Legendary legacy in the Ice Age. You found the secret!' : x[2] + '. You did it!'}`,
     buttons: [{label: 'Wear it!', main: true, act: () => wearTitle(id)}, {label: 'Maybe later'}]});
 }
 function wearTitle(id){ feats.wear = id; saveFeats(); refreshHowl(); if(panelOpen) showTitles(id ? 'special' : 'points'); }
@@ -4330,7 +4330,7 @@ function openWolfMap(q, w){
 // ---- keeping track during a game ----
 function featStart(){
   const P = game.player, here = visitorsHere();
-  game.ft = {season: seasonOf(), winters: 0, deaths: 0, fullWinter: false, lamar: 0, tar: 0, attacked: false, retreated: false, ghostDay: 0, counted: false,
+  game.ft = {season: seasonOf(), winters: 0, deaths: 0, fullWinter: false, lamar: 0, tar: 0, attacked: false, retreated: false, counted: false,
     dayOne: P.wolves.filter(w => w.id !== P.alphaId).map(w => w.id),   // everyone in your pack on day 1
     visitor: !TEST && feats.wait <= 0 && here.length ? pick(here) : null, visitDay: 30 + Math.floor(rand() * 150)};   // is it time for a visitor?
   checkSavedFeats();
@@ -4348,7 +4348,7 @@ function featDay(P){
   const s = seasonOf();
   // winters: only a whole one counts (from its first day to its last)
   if(s !== F.season){
-    if(s === 'winter'){ F.deaths = 0; F.fullWinter = true; F.ghostDay = rand() < 0.6 ? game.day + 5 + Math.floor(rand() * 75) : 0; }
+    if(s === 'winter'){ F.deaths = 0; F.fullWinter = true; }
     else if(F.season === 'winter' && F.fullWinter){ F.winters = F.deaths ? 0 : F.winters + 1; spBest('winter', F.winters); }
     F.season = s;
   }
@@ -4361,7 +4361,6 @@ function featDay(P){
     if(gone > (feats.best.last || 0)) feats.best.last = gone;
     if(gone === F.dayOne.length) spGet('last');
   }
-  if(F.ghostDay === game.day && !feats.got.ghost && !game.ghost) ghostAppear(P);
   // a visitor from far away
   if(F.visitor && game.day >= F.visitDay && !game.pendingAsk){ const v = F.visitor; F.visitor = null; askVisitor(v); }
   for(const w of P.wolves) if(w.alive && w.visitDay !== undefined && !feats.open[w.visitor] && game.day - w.visitDay >= YEAR) openWolfMap(VISITORS.find(v => v.id === w.visitor), w);
@@ -4370,26 +4369,10 @@ function featDay(P){
 function featEnd(rank){
   if(TEST) return;
   countGame();
-  if(rank === 'Legendary'){ if(game.druid) spGet('druid'); if(MAPS[MAP].park && !feats.parks.includes(MAPS[MAP].name)) feats.parks.push(MAPS[MAP].name); }
+  if(rank === 'Legendary'){ if(game.druid) spGet('druid');
+    if(setup.name.trim().toLowerCase() === 'ghost' && MAPS[MAP].section === 'iceage') spGet('ghost');   // SECRET: a wolf named Ghost with a Legendary legacy on an Ice Age map
+    if(MAPS[MAP].park && !feats.parks.includes(MAPS[MAP].name)) feats.parks.push(MAPS[MAP].name); }
   checkSavedFeats(); saveFeats();
-}
-
-// ---- SECRET: on some winter nights a faint ghost wolf drifts through your land. Tap it before it fades away! ----
-const GHOST_SECONDS = 14;
-function ghostAppear(P){ const c = pick(P.cells); game.ghost = {x: (c % CW + 0.5) * CELL, y: (((c / CW) | 0) + 0.5) * CELL, dir: rand() * Math.PI * 2, left: GHOST_SECONDS, t: performance.now()}; }
-function drawGhost(S, zoom){
-  const g = game.ghost; if(!g) return;
-  const now = performance.now(), dt = Math.min(0.1, (now - g.t) / 1000); g.t = now;
-  if(!paused()){ g.left -= dt; g.dir += (Math.random() - 0.5) * 0.3; g.x += Math.cos(g.dir) * 5 * dt; g.y += Math.sin(g.dir) * 5 * dt; }
-  if(g.left <= 0){ game.ghost = null; return; }
-  const [X, Y] = S(g.x, g.y), r = clamp(4 * Math.sqrt(zoom), 4.5, 8), a = Math.min(1, g.left / 3, (GHOST_SECONDS - g.left) / 3) * (0.72 + 0.13 * Math.sin(now / 400));
-  // pale in the middle, violet around it, so it shows on both snow and dark forest
-  const glow = ctx.createRadialGradient(X, Y, 0, X, Y, r * 3.4); glow.addColorStop(0, `rgba(240,234,255,${a})`); glow.addColorStop(0.22, `rgba(190,170,255,${a * 0.9})`); glow.addColorStop(0.5, `rgba(120,95,215,${a * 0.5})`); glow.addColorStop(1, 'rgba(110,85,205,0)');
-  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(X, Y, r * 3.4, 0, Math.PI * 2); ctx.fill();
-}
-function tapGhost(e){
-  const g = game.ghost; if(!g || Math.hypot(view.x + g.x * view.s - e.clientX, view.y + g.y * view.s - e.clientY) > 30) return false;
-  game.ghost = null; spGet('ghost'); return true;
 }
 
 // THE SEAWOLF ISLES unlock one at a time: get a Legendary legacy on one island to open the next
@@ -4592,7 +4575,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v13';
+const OFF_CACHE = 'wolf-pack-v14';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
