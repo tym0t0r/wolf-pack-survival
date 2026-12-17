@@ -44,7 +44,9 @@
     box-shadow:inset 0 2px 1px var(--hi),inset 0 -3px 4px rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.55)}
   #wood::after{content:"";position:absolute;right:9px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:var(--rivet);box-shadow:0 1px 1px rgba(0,0,0,.7)}
   #playerName{font-size:22px;font-weight:800;color:var(--txt);text-shadow:var(--tsh);letter-spacing:.5px;line-height:1.1}
-  #packName{font-size:12.5px;color:var(--txt2);text-shadow:var(--tsh)}
+  #packName{font-size:12.5px;color:var(--txt2);text-shadow:var(--tsh);line-height:1.2}
+  #titleName{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#f2c14e;text-shadow:0 1px 0 #000,0 0 5px rgba(0,0,0,.9);line-height:1.2}
+  #ringBadge{position:absolute;right:-2px;bottom:-4px;line-height:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
   /* frame materials */
   .frame-wood{--ring:
       radial-gradient(circle, transparent 54%, rgba(0,0,0,.35) 62%, transparent 70%),
@@ -128,6 +130,7 @@
 
   #tip{position:absolute;z-index:6;pointer-events:none;padding:5px 9px;font-size:12px;border-radius:7px;background:rgba(10,12,15,.92);border:1px solid var(--line);white-space:nowrap}
   #toast{position:absolute;top:86px;left:50%;transform:translateX(-50%);z-index:7;font-size:32px;font-weight:800;text-shadow:0 3px 10px rgba(0,0,0,.8);pointer-events:none;opacity:0;transition:opacity .6s;white-space:nowrap}
+  #toast.long{font-size:20px}
   #hint{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:8;padding:10px 16px;font-size:15px;font-weight:600;text-align:center}
 
   /* ---------- pop-ups ---------- */
@@ -135,14 +138,35 @@
   .back[hidden]{display:none}
   #panelBack{z-index:15}
   #panelBack.onTop{z-index:25}
-  #deathCards{position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
-  .deathCard{pointer-events:auto;cursor:pointer;background:rgba(22,19,17,.93);border:1px solid #6e2a24;border-left:5px solid #c0392b;border-radius:8px;padding:8px 14px;color:#eee;font-size:15px;
+  #howlCards{position:absolute;top:118px;left:50%;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+  .howlCard{pointer-events:auto;cursor:pointer;background:rgba(30,24,12,.95);border:1px solid #8a6a26;border-left:5px solid var(--gold);border-radius:8px;padding:8px 14px;color:#eee;font-size:15px;
     min-width:230px;max-width:360px;box-shadow:0 4px 14px rgba(0,0,0,.55);animation:dcIn .3s ease-out;transition:opacity .7s}
-  .deathCard span{display:block;font-size:12px;color:#b9b2a8;margin-top:2px}
-  .deathCard.fade{opacity:0}
+  .howlCard b{color:var(--gold)}
+  .howlCard span{display:block;font-size:12px;color:#c8bba0;margin-top:2px}
+  .howlCard.fade{opacity:0}
   @keyframes dcIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
-  body.home #deathCards{display:none}
-  @media (max-width:700px), (max-height:500px){ #deathCards{top:62px} .deathCard{font-size:13px;min-width:190px;max-width:270px;padding:6px 10px} .deathCard span{font-size:11px} }
+  body.home #howlCards{display:none}
+  @media (max-width:700px), (max-height:500px){ #howlCards{top:74px;left:auto;right:8px;transform:none} .howlCard{font-size:13px;min-width:170px;max-width:250px;padding:6px 10px} .howlCard span{font-size:11px} }
+  .hpPaw{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}
+  .badge{display:inline-block;vertical-align:middle}
+  #howlBar{position:absolute;right:132px;top:30px;height:44px;padding:0 16px;display:flex;align-items:center;gap:8px;font-size:19px}
+  #howlBar b{color:var(--gold)} #howlBar small{font-size:12.5px;font-weight:600;color:#c9d0d6}
+  #howlBar:hover{filter:brightness(1.2)}
+  .howlProg{display:flex;align-items:center;gap:14px;font-size:14.5px;flex-wrap:wrap} .howlProg>.bar{flex:1;min-width:120px} .howlProg b{color:var(--gold)}
+  .titleGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 8px;margin-top:18px;text-align:center}
+  .titleGrid b{display:block;font-size:14px;margin-top:5px} .titleGrid small{display:block;font-size:12px;color:var(--muted)} .titleGrid .opens{color:#e3cf9a}
+  .titleGrid .now b{color:var(--gold)} .titleGrid .now .badge{filter:drop-shadow(0 0 9px rgba(242,193,78,.85))}
+  .titleGrid .locked .badge{filter:grayscale(1) brightness(.62)} .titleGrid .locked b{color:#a5adb4}
+  .howlTable{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px}
+  .howlTable td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08)} .howlTable td:last-child{text-align:right;font-weight:800;color:var(--gold);white-space:nowrap}
+  .howlTable th{text-align:left;padding:14px 4px 3px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}
+  .howlTable .total td{font-weight:800;font-size:16px;border-bottom:none;padding-top:9px}
+  .titleUp{text-align:center;overflow:hidden auto} .titleUp h2{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#c9d0d6;position:relative} .titleUp p,.titleUp .btns{position:relative}
+  .titleUp .rays{position:absolute;left:50%;top:-115px;width:400px;transform:translateX(-50%);fill:var(--gold);opacity:.14;pointer-events:none}
+  .upBadge{display:block;position:relative;filter:drop-shadow(0 0 16px rgba(242,193,78,.65))} .upName{display:block;position:relative;font-size:32px;font-weight:900;letter-spacing:1.5px;color:var(--gold);margin:8px 0}
+  .upOpen{display:block;margin-top:8px;font-size:17px;font-weight:800;color:#f5e2b0}
+  .mapCard .badge{display:block;margin-top:8px}
+  @media (max-width:700px){ .titleGrid{grid-template-columns:repeat(3,1fr)} }
   #bigWord{position:absolute;left:50%;top:36%;z-index:12;font-size:min(13vw,104px);font-weight:900;letter-spacing:8px;pointer-events:none;
     text-shadow:0 4px 22px rgba(0,0,0,.75),0 0 3px #000;animation:bigIn 2s ease-out forwards}
   #bigWord.win{color:var(--gold)} #bigWord.lose{color:#e8564a}
@@ -278,16 +302,18 @@
   @media (max-width:700px), (max-height:500px){
     #hud{left:8px;top:6px}
     #profileRing{width:64px;height:64px;padding:5px}
-    #wood{margin-left:-16px;padding:2px 14px 2px 24px;min-width:0;height:38px}
+    #wood{margin-left:-16px;padding:2px 14px 2px 24px;min-width:0;height:46px}
     #wood::after{display:none}
     #playerName{font-size:15px}
     #packName{font-size:10.5px}
+    #titleName{font-size:9px} #ringBadge svg{width:24px;height:27px}
+    #howlBar{right:78px;top:17px;height:38px;padding:0 11px;font-size:16px} #howlBar small{display:none}
     #sideBtn{display:block;position:absolute;left:8px;top:78px;z-index:5;padding:7px 12px;font-size:14px;font-weight:700;border-radius:9px}
     #sideBtn[hidden]{display:none}
     #side{display:none;left:8px;top:120px;max-height:calc(100% - 130px)}
     body.sideOpen #side:not([hidden]){display:flex}
     #info{right:8px;top:8px;width:min(296px,calc(100% - 16px));max-height:calc(100% - 16px)}
-    #toast{font-size:20px}
+    #toast{font-size:20px} #toast.long{font-size:15px;white-space:normal;width:80vw;text-align:center}
     #homeSet{left:10px;bottom:10px;width:46px;height:46px;font-size:23px}
     #globeBtn{right:10px;top:10px;width:52px;height:52px}
     #mapsBtn{right:10px;bottom:10px;padding:8px 14px 10px}
@@ -329,8 +355,8 @@
 <canvas id="map"></canvas>
 
 <div id="hud" class="frame-wood" hidden>
-  <div id="profileRing" title="Edit your wolf"><div id="profile"></div><div id="editTag">EDIT</div></div>
-  <div id="wood"><div id="playerName">Wolf</div><div id="packName"></div></div>
+  <div id="profileRing" title="Edit your wolf"><div id="profile"></div><div id="ringBadge"></div><div id="editTag">EDIT</div></div>
+  <div id="wood"><div id="playerName">Wolf</div><div id="titleName"></div><div id="packName"></div></div>
 </div>
 
 <button id="sideBtn" class="panel" hidden>Pack ▾</button>
@@ -342,6 +368,7 @@
   <div><div class="lab"><span>Injuries</span></div><div class="small" id="sInjury"></div></div>
   <div><div class="lab"><span>Food</span></div><div class="bar"><div id="sFood"></div></div><div class="legend" id="sFoodText"></div></div>
   <div><div class="lab"><span>Territory</span></div><div class="small" id="sTerritory"></div></div>
+  <div><div class="lab"><span>Howl Points this life</span></div><div class="small" id="sHowl"></div></div>
   <button class="sbtn" id="bRoster">Pack roster</button>
   <button class="sbtn" id="bHunt">Hunting</button>
   <button class="sbtn" id="bMark">Mark territory</button>
@@ -365,7 +392,7 @@
 <div id="log" class="panel" hidden></div>
 <div id="tip" hidden></div>
 <div id="toast"></div>
-<div id="deathCards"></div>
+<div id="howlCards"></div>
 <div id="hint" class="panel" hidden></div>
 
 <div id="panelBack" class="back" hidden><div id="panel" class="panel modal"></div></div>
@@ -387,6 +414,7 @@
     <button id="tabHelp" class="panel" title="How to play">?</button>
   </div>
   <button id="homeSet" class="panel" title="Settings">⚙️</button>
+  <button id="howlBar" class="panel" title="Howl Points and titles"></button>
   <button id="globeBtn" class="panel" title="The Wolf World" aria-label="World map"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#1d4f7a" stroke="#f2c14e" stroke-width="3"/>
     <path d="M18 18 L28 14 L34 20 L30 28 L22 30 L16 26Z M36 30 L46 26 L52 34 L46 44 L38 42Z M20 38 L28 36 L30 46 L24 50Z" fill="#7a9a52" stroke="#f2c14e" stroke-width="1.2" stroke-linejoin="round"/>
     <ellipse cx="32" cy="32" rx="12" ry="26" fill="none" stroke="#f2c14e" stroke-width="1.6" opacity=".7"/><path d="M6 32 H58" stroke="#f2c14e" stroke-width="1.6" opacity=".7"/></svg></button>
@@ -935,6 +963,63 @@ MAPS.push(
 // what each of these maps is about, which Maps section it's in, and what its prey are called there
 const MORE_MAPS = {"Seawolf Isle": {"section": "isles", "isle": 0, "rivals": 5, "about": "A rainy forest island with little islets all around to swim to. The first island of the chain.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Fog Island": {"section": "isles", "isle": 1, "rivals": 6, "about": "Dark spruce forest, small lakes, and a long open meadow, often hidden in fog.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Alder Island": {"section": "isles", "isle": 2, "rivals": 4, "about": "A long island of forest and grassy hills, with a sunny southern shore.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Raven Island": {"section": "isles", "isle": 3, "rivals": 3, "about": "Open grassland on one side, thick forest on the other, and a tiny islet offshore.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Otter Island": {"section": "isles", "isle": 4, "rivals": 5, "about": "Forest, meadows, and lakes, with rocky islets scattered all around.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Spruce Isle": {"section": "isles", "isle": 5, "rivals": 4, "about": "A cool island of spruce forest around a wide, open valley.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Seal Island": {"section": "isles", "isle": 6, "rivals": 3, "about": "A forested island ringed by little rocks where seals rest.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Orca Island": {"section": "isles", "isle": 7, "rivals": 5, "about": "A wet, green island with a smaller island across the strait.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Driftwood Island": {"section": "isles", "isle": 8, "rivals": 2, "about": "The smallest island: beaches, meadows, and islets. Room for only a few packs.", "prey": {"deer": {"label": "Black-tailed deer", "fact": "On the rainy islands of British Columbia, wolves hunt small black-tailed deer in the forest."}, "small": {"label": "Salmon and seals", "fact": "Real coastal \"sea wolves\" swim between islands, catch salmon in the rivers, and even hunt seals resting on the rocks.", "meat": 15}}, "preyMult": {"deer": 2.4, "elk": 0.4, "moose": 0, "caribou": 0, "bison": 0}}, "Arctic Wolf": {"section": "species", "rivals": 6, "about": "The high Arctic, like Ellesmere Island in Canada. Rocky tundra, icy ridges, and fjords. Hunt muskox, Arctic hares, and caribou.", "habCopy": {"bison": ["caribou", 0.8]}, "prey": {"bison": {"label": "Muskox", "fact": "Muskoxen make a circle with their horns facing out to protect their calves. Arctic wolves try to make them run so the circle breaks.", "meat": 200, "danger": 0.02, "kick": "gored by a muskox"}, "caribou": {"label": "Peary caribou", "fact": "Peary caribou are small, pale caribou that live on the Arctic islands of Canada."}, "small": {"label": "Arctic hares", "fact": "Arctic hares are white, fast, and live in big groups. Arctic wolves catch lots of them in summer."}}}, "Mexican Wolf": {"section": "species", "rivals": 8, "about": "The Sky Islands of Arizona and New Mexico. Hot, dry grassland with cool pine-forest mountains. Hunt elk and deer.", "prey": {"elk": {"label": "Elk", "fact": "Elk are the main food of Mexican wolves in Arizona and New Mexico."}, "deer": {"label": "Deer", "fact": "Mexican wolves also hunt white-tailed deer and mule deer."}, "small": {"label": "Rabbits and rodents", "fact": "Rabbits, ground squirrels, and other small animals are a snack between big hunts."}}}, "Red Wolf": {"section": "species", "rivals": 9, "about": "The coastal swamps of North Carolina. Warm, wet forest full of ponds. Hunt deer, raccoons, and rabbits.", "prey": {"deer": {"label": "White-tailed deer", "fact": "White-tailed deer are the biggest prey red wolves hunt."}, "small": {"label": "Raccoons and rabbits", "fact": "Red wolves eat lots of raccoons, rabbits, and nutria, a big swamp rodent.", "meat": 8}}}, "Ethiopian Wolf": {"section": "species", "rivals": 7, "about": "The Bale Mountains of Ethiopia in Africa. A high plateau of meadows and rocky peaks. Hunt giant mole rats and hares.", "prey": {"small": {"label": "Giant mole rats", "fact": "Giant mole rats live in burrows in the high meadows. An Ethiopian wolf waits by a hole and pounces when one pops up.", "meat": 12, "success": 0.6}, "deer": {"label": "Hares", "fact": "Hares and the odd young antelope add to the mole rats Ethiopian wolves mostly eat.", "meat": 14, "success": 0.5}}, "preyMult": {"elk": 0, "bison": 0, "moose": 0, "caribou": 0, "deer": 1.6, "small": 1.6}}, "Iberian Wolf": {"section": "species", "rivals": 8, "about": "The hills of northern Spain and Portugal. Oak woods and open fields. Hunt red deer, roe deer, and wild boar.", "habCopy": {"bison": ["deer", 0.8]}, "prey": {"elk": {"label": "Red deer", "fact": "Red deer are the European cousin of the elk."}, "deer": {"label": "Roe deer", "fact": "Roe deer are small deer that live in woods and fields all over Europe."}, "bison": {"label": "Wild boar", "fact": "Wild boar have sharp tusks and fight back hard. Iberian wolves hunt lots of them.", "meat": 70, "success": 0.3, "danger": 0.012, "kick": "slashed by a wild boar"}, "small": {"label": "Rabbits", "fact": "Rabbits are a quick snack in the fields."}}}, "Himalayan Wolf": {"section": "species", "rivals": 8, "about": "The Himalaya, the roof of the world. Snowy mountains and a cold high plateau. Hunt blue sheep, wild yak, gazelles, and kiang.", "habCopy": {"bison": ["elk", 0.5]}, "prey": {"elk": {"label": "Blue sheep", "fact": "Blue sheep climb steep cliffs. They are the main wild prey of Himalayan wolves and snow leopards.", "meat": 45}, "bison": {"label": "Wild yak", "fact": "Wild yaks are huge, shaggy, and dangerous. Only a big pack can bring one down.", "meat": 300, "danger": 0.035, "kick": "gored by a wild yak"}, "deer": {"label": "Tibetan gazelle", "fact": "Tibetan gazelles are small and fast, with heart-shaped white rumps."}, "caribou": {"label": "Kiang", "fact": "Kiang are big wild donkeys that live in herds on the high plateau.", "meat": 90}, "small": {"label": "Marmots and pikas", "fact": "In summer, marmots and pikas are everywhere, and wolves snack on them."}}}, "Beringia": {"section": "iceage", "about": "20,000 years ago. The land bridge between Asia and Alaska. Cold grassland and tundra. Hunt wild horses, steppe bison, caribou, and woolly mammoths.", "prey": {"elk": {"label": "Wild horse", "fact": "Small wild horses lived in huge herds on the Ice Age grasslands. Bones show Ice Age wolves ate lots of them.", "meat": 130}, "bison": {"label": "Steppe bison", "fact": "Steppe bison were bigger than bison today, with long, wide horns."}, "small": {"label": "Ground squirrels", "fact": "Arctic ground squirrels dig burrows in the grassland and sleep all winter."}}, "wildMult": 1.25, "fightRate": 1.15}, "Mammoth Steppe": {"section": "iceage", "about": "20,000 years ago. Endless cold grassland where woolly mammoths roamed. Hunt mammoths, wild horses, steppe bison, saiga, and reindeer.", "prey": {"elk": {"label": "Wild horse", "fact": "Small wild horses lived in huge herds on the Ice Age grasslands. Bones show Ice Age wolves ate lots of them.", "meat": 130}, "bison": {"label": "Steppe bison", "fact": "Steppe bison were bigger than bison today, with long, wide horns."}, "deer": {"label": "Saiga antelope", "fact": "Saiga are small antelope with big, floppy noses that warm up the freezing air."}, "caribou": {"label": "Reindeer", "fact": "Reindeer are the same animal as caribou. Huge herds crossed the Ice Age steppe."}, "small": {"label": "Ground squirrels", "fact": "Ground squirrels dig burrows in the grassland and sleep all winter."}}, "wildMult": 1.25, "fightRate": 1.15}, "Ice Sheet Edge": {"section": "iceage", "about": "20,000 years ago. A giant glacier covers the north, with meltwater lakes along its edge. Hunt caribou, stag-moose, ancient bison, and mammoths.", "prey": {"moose": {"label": "Stag-moose", "fact": "The stag-moose was a giant Ice Age deer, like a moose with fancy antlers.", "meat": 260}, "bison": {"label": "Ancient bison", "fact": "Ancient bison were bigger than bison today."}, "small": {"label": "Arctic hares", "fact": "Arctic hares turn white in winter to hide in the snow."}}, "wildMult": 1.25, "fightRate": 1.15}, "Tar Pits": {"section": "iceage", "about": "20,000 years ago, where Los Angeles is now. Warm grassland and oak woods with sticky black tar pits. Hunt horses, ancient bison, deer, and Columbian mammoths.", "prey": {"elk": {"label": "Western horse", "fact": "Western horses were a little bigger than wild horses today. Hundreds were found in the tar pits.", "meat": 130}, "bison": {"label": "Ancient bison", "fact": "Ancient bison were bigger than bison today. Many got stuck in the tar."}, "small": {"label": "Rabbits", "fact": "Rabbits were a quick snack in the warm grassland."}, "mammoth": {"label": "Columbian mammoth", "fact": "Columbian mammoths were even taller than woolly mammoths and had less hair, since they lived in warmer places. Some got stuck in the tar pits."}}, "wildMult": 1.25, "fightRate": 1.15}};
 for(const m of MAPS) if(MORE_MAPS[m.name]) Object.assign(m, MORE_MAPS[m.name], {preyMult: {...(m.preyMult || {}), ...(MORE_MAPS[m.name].preyMult || {})}});
+// SIX MORE WOLVES AROUND THE WORLD (2026-12-16)
+// pal = this map's own ground colors, noSnow = too hot for snow, dry = prey stays near water, dryRivers = fewer streams
+const SAND = {grass: [206, 182, 128], forest: [128, 130, 84], alpine: [184, 160, 116], rock: [160, 132, 100], snow: [176, 150, 118]};
+MAPS.push(
+  // INDIAN WOLF: the hot, dry grassland of the Deccan plateau. Golden grass, thorny scrub woods, low rocky hills, a few rivers.
+  {...SP_BASE, name: 'Indian Wolf', section: 'species', seed: 8107, rivals: 8, denSpacing: 5, noSnow: true, pal: {grass: [188, 166, 96], forest: [104, 112, 62]},
+   about: 'The dry grasslands of India. Golden grass, thorny woods, and low hills. Hunt blackbuck and nilgai.',
+   group: spLand(8107, [[0.25, 0.36, 0.74, 0.36, 0.26], [0.42, 0.5, 0.54, 0.7, 0.2], [0.72, 0.5, 0.75, 0.56, 0.1]]),
+   hills: [[0.32, 0.36, 0.07, 0.3], [0.64, 0.42, 0.07, 0.34], [0.49, 0.64, 0.05, 0.3], [0.48, 0.26, 0.05, 0.22]],
+   lakes: {n: 4, x: 0.3, w: 0.4, y: 0.35, h: 0.3}, pondR: 0.4, moistAdd: -0.22, moistNoise: 0.45, dryRivers: 1.6,
+   tempBase: 0.95, tempGrad: 0.05, preyMult: {elk: 0.9, deer: 2.2, moose: 0, caribou: 0, bison: 0},
+   prey: {deer: {label: 'Blackbuck', meat: 30, kick: 'hurt chasing a blackbuck', fact: 'Blackbuck are antelope that can run about 80 km/h (50 mph). Wolves hide in the grass and take turns chasing them.'},
+     elk: {label: 'Nilgai', meat: 120, kick: 'kicked by a nilgai', fact: 'The nilgai is the biggest antelope in Asia. Its name means "blue cow."'}, small: {label: 'Hares and rodents', fact: 'Hares and rodents are everyday food for Indian wolves.'}}},
+  // ARABIAN WOLF: sandy desert, bare rocky mountains along one side, dry valleys, and a few green oases.
+  {...SP_BASE, name: 'Arabian Wolf', section: 'species', seed: 8108, rivals: 7, noSnow: true, pal: SAND, dry: 0.5, dryRivers: 5,
+   about: 'The deserts of Arabia. Sand, bare mountains, and a few green oases. Prey stays close to water. Hunt ibex, gazelles, and hares.',
+   group: spLand(8108, [[0.27, 0.3, 0.45, 0.62, 0.24], [0.45, 0.35, 0.72, 0.45, 0.24], [0.5, 0.65, 0.72, 0.6, 0.17]]),
+   hills: [[0.22, 0.32, 0.06, 0.52], [0.28, 0.45, 0.06, 0.56], [0.36, 0.6, 0.06, 0.5], [0.74, 0.5, 0.05, 0.34], [0.54, 0.5, 0.16, 0.12], [0.58, 0.62, 0.09, 0.17]], denSpacing: 4.5,
+   lakes: {n: 8, x: 0.35, w: 0.35, y: 0.32, h: 0.3}, pondR: 0.28, lakeMin: 0.01, moistAdd: -0.75, moistNoise: 0.12,
+   wetSpots: [[0.53, 0.38, 0.026, 1.1], [0.64, 0.38, 0.024, 1.1], [0.56, 0.6, 0.025, 1.1], [0.36, 0.34, 0.022, 1]],
+   tempBase: 1.05, tempGrad: 0.05, preyMult: {elk: 0.9, deer: 2, moose: 0, caribou: 0, bison: 0, small: 1.3},
+   prey: {elk: {label: 'Nubian ibex', meat: 45, danger: 0.006, kick: 'butted by an ibex', fact: 'Ibex are wild goats with huge curved horns. They climb steep cliffs to get away from wolves.'},
+     deer: {label: 'Arabian gazelles', meat: 18, kick: 'hurt chasing a gazelle', fact: 'Gazelles in the desert can go a long time without drinking. They get water from the plants they eat.'}, small: {label: 'Hares and rodents', meat: 9, fact: 'Small animals are most of what a desert wolf eats.'}}},
+  // STEPPE WOLF: the endless grassland of Mongolia. Snowy mountains in the west, low rolling hills, long rivers, almost no trees.
+  {...SP_BASE, name: 'Steppe Wolf', section: 'species', seed: 8109, rivals: 10,
+   about: 'The wide open grassland of Mongolia, with snowy mountains in the west. Hunt gazelles, wild horses, and marmots.',
+   group: spLand(8109, [[0.2, 0.42, 0.8, 0.42, 0.3], [0.35, 0.62, 0.7, 0.64, 0.18]]),
+   hills: [[0.16, 0.34, 0.06, 0.62], [0.22, 0.46, 0.07, 0.62], [0.3, 0.3, 0.05, 0.45], [0.55, 0.36, 0.08, 0.16], [0.74, 0.46, 0.08, 0.2], [0.52, 0.64, 0.06, 0.18]],
+   lakes: {n: 5, x: 0.3, w: 0.45, y: 0.35, h: 0.3}, pondR: 0.6, moistAdd: -0.58, moistNoise: 0.18, wetSpots: [[0.36, 0.5, 0.04, 0.3]],
+   tempBase: 0.66, tempGrad: 0.12, preyMult: {elk: 0.7, deer: 2, moose: 0, caribou: 0, bison: 0},
+   prey: {deer: {label: 'Mongolian gazelles', meat: 32, kick: 'hurt chasing a gazelle', fact: 'Mongolian gazelles travel in herds of thousands, one of the last great animal migrations on Earth.'},
+     elk: {label: 'Wild horses', meat: 130, danger: 0.012, kick: 'kicked by a wild horse', fact: 'Przewalski\'s horses are often called the last truly wild horses. The herd makes a circle around its foals when wolves come.'}, small: {label: 'Marmots', meat: 8, fact: 'Marmots are big ground squirrels. They whistle to warn each other and sleep underground all winter.'}}},
+  // EASTERN WOLF: Algonquin Park country in Canada. Maple and pine forest with lakes and ponds everywhere.
+  {...SP_BASE, name: 'Eastern Wolf', section: 'species', seed: 8110, rivals: 10, rough: 0.16,
+   about: 'The forests of Algonquin in Canada, with lakes everywhere you look. Hunt white-tailed deer, moose, and beavers.',
+   group: spLand(8110, [[0.25, 0.4, 0.75, 0.42, 0.3], [0.35, 0.64, 0.62, 0.64, 0.2]]),
+   hills: [[0.4, 0.36, 0.08, 0.16], [0.64, 0.5, 0.07, 0.15]],
+   lakes: {n: 42, x: 0.15, w: 0.7, y: 0.2, h: 0.55}, pondR: 0.5, lakeMin: 0.006, bigLakes: [[0.3, 0.34, 0.03, 0.2], [0.52, 0.3, 0.025, 0.2], [0.72, 0.38, 0.03, 0.2], [0.5, 0.62, 0.025, 0.2]],
+   moistAdd: 0.22, moistNoise: 0.35, tempBase: 0.5, tempGrad: 0.16, preyMult: {elk: 0, deer: 1.8, moose: 1.1, caribou: 0, bison: 0},
+   prey: {deer: {label: 'White-tailed deer', fact: 'In winter, deer gather in thick evergreen woods called deer yards, where the snow is not as deep. Wolves know where they are.'}, small: {label: 'Beavers', meat: 14, fact: 'Wolves wait beside beaver trails and catch beavers when they come on land to cut trees.'}}},
+  // SCANDINAVIAN WOLF: Norway and Sweden. Snowy mountains and fjords in the west, dark forest and long lakes in the east, tundra in the far north.
+  {...SP_BASE, name: 'Scandinavian Wolf', section: 'species', seed: 8111, rivals: 8, denSpacing: 4.5, fjordX: 0.42, coastRough: 0.5,
+   about: 'Norway and Sweden. Snowy mountains and fjords in the west, dark forest and lakes in the east. Hunt moose, reindeer, and roe deer.',
+   group: spLand(8111, [[0.62, 0.24, 0.46, 0.5, 0.22], [0.46, 0.5, 0.42, 0.72, 0.2], [0.6, 0.5, 0.62, 0.68, 0.14]]),
+   hills: [[0.5, 0.26, 0.06, 0.6], [0.4, 0.4, 0.06, 0.66], [0.33, 0.54, 0.06, 0.66], [0.34, 0.68, 0.05, 0.5]],
+   lakes: {n: 14, x: 0.45, w: 0.22, y: 0.3, h: 0.45}, pondR: 0.5, lakeMin: 0.015, moistAdd: 0.12, moistNoise: 0.3,
+   tempBase: -0.05, tempGrad: 0.75, preyMult: {elk: 0, deer: 1, moose: 1.5, caribou: 1.3, bison: 0},
+   prey: {deer: {label: 'Roe deer', meat: 22, fact: 'Roe deer are small deer that live alone or in little groups in the forest.'}, caribou: {label: 'Reindeer', fact: 'Reindeer and caribou are the same animal. In Europe people call them reindeer.'},
+     moose: {label: 'Moose', fact: 'Moose are the main food of Scandinavian wolves. Sweden has one of the biggest moose populations in the world.'}, small: {label: 'Beavers and hares', fact: 'Mountain hares turn white in winter, and beavers are a good summer meal.'}}},
+  // AFRICAN GOLDEN WOLF: North Africa. The Atlas Mountains in the north, dry grassland in the middle, the edge of the Sahara in the south.
+  {...SP_BASE, name: 'African Golden Wolf', section: 'species', seed: 8112, rivals: 8, denSpacing: 4.5, noSnow: true, pal: {...SAND, grass: [200, 176, 112], forest: [104, 116, 66]}, dryRivers: 2.2,
+   about: 'North Africa, from the Atlas Mountains down to the edge of the Sahara. Hunt gazelles, hares, and rodents.',
+   group: spLand(8112, [[0.22, 0.36, 0.78, 0.34, 0.24], [0.35, 0.55, 0.72, 0.56, 0.22]]),
+   hills: [[0.26, 0.32, 0.06, 0.48], [0.38, 0.27, 0.06, 0.56], [0.5, 0.25, 0.06, 0.58], [0.62, 0.24, 0.06, 0.5], [0.6, 0.6, 0.05, 0.28]],
+   lakes: {n: 4, x: 0.3, w: 0.4, y: 0.35, h: 0.25}, pondR: 0.4, moistAdd: -0.5, moistNoise: 0.2, wetSpots: [[0.36, 0.18, 0.07, 0.5], [0.56, 0.16, 0.07, 0.5], [0.45, 0.55, 0.025, 0.7]],
+   tempBase: 0.95, tempGrad: 0.1, preyMult: {elk: 0, deer: 1.8, moose: 0, caribou: 0, bison: 0, small: 1.7},
+   prey: {deer: {label: 'Gazelles', meat: 18, success: 0.36, kick: 'hurt chasing a gazelle', fact: 'Golden wolves mostly catch young gazelles that hide in the grass. Grown gazelles are usually too fast.'}, small: {label: 'Hares and rodents', meat: 12, success: 0.65, fact: 'Golden wolves eat lots of small animals, and even insects and fruit.'}}});
 
 let ysLakeMask = new Uint8Array(TW * TH);   // only the real lakes hold water
 // ---- REAL PARKS: every park is a list of real places. This turns the list into land. ----
@@ -1188,7 +1273,7 @@ function genTerrain(){
   // ---- rivers: count how much water flows through each spot ----
   const acc = new Float32Array(N);
   for(let k = oc - 1; k >= 0; k--){ const i = order[k]; if(biome[i] === OCEAN) continue; acc[i] += 0.7 + clamp(moist[i], 0, 1) * 0.6; if(down[i] >= 0) acc[down[i]] += acc[i]; }
-  const RIVER_MIN = 120;
+  const RIVER_MIN = 120 * (MAPS[MAP].dryRivers || 1);   // deserts: only the biggest streams have water
   const isRiver = new Uint8Array(N), hasUp = new Uint8Array(N), canyon = new Uint8Array(N), bestUp = new Int32Array(N).fill(-1);
   for(let i = 0; i < N; i++) if(biome[i] !== OCEAN && biome[i] !== LAKE && acc[i] >= RIVER_MIN) isRiver[i] = 1;
   for(let i = 0; i < N; i++){
@@ -1217,6 +1302,10 @@ function landBiome(e, t, m){
 }
 
 // ---- give names to lakes, rivers, canyons, peaks and other places ----
+const PLACE_ENDS = {[GRASS]: ['Flats','Butte','Prairie','Meadows','Bench','Mesa','Draw','Coulee','Knoll','Bluffs'], [FOREST]: ['Hollow','Woods','Ridge','Springs','Glen','Grove','Gulch','Knob','Falls'],
+  [BOREAL]: ['Hollow','Woods','Ridge','Springs','Muskeg','Bog','Fen','Narrows'], [ALPINE]: ['Ridge','Basin','Pass','Cirque','Saddle','Dome'], [ROCK]: ['Ridge','Pass','Crags','Spire','Gorge'],
+  [TUNDRA]: ['Barrens','Plateau','Hills','Kettle','Esker','Moraine']};
+const COAST_ENDS = ['Point','Cove','Bay','Head','Spit','Inlet','Bluffs','Beach','Shoals','Harbor'];   // places by the sea
 function genFeatures(){
   if(MAPS[MAP].real){ realFeatures(MAPS[MAP].real); return; }
   const wr = rand;   // new place names every game (so packs get new names too)
@@ -1265,13 +1354,9 @@ function genFeatures(){
   let firstCreek = true;
   for(const i of creekSpots){ const [x, y] = tc(i); if(!far(x, y, 52)) continue; features.push({name: take(firstCreek && !RECENT.words.has('Rose') ? 'Rose' : null) + ' Creek', type: 'creek', x, y, major: false}); firstCreek = false; }
   // other land features
-  const ENDS = {[GRASS]: ['Flats','Butte','Prairie','Meadows','Bench','Mesa','Draw','Coulee','Knoll','Bluffs'], [FOREST]: ['Hollow','Woods','Ridge','Springs','Glen','Grove','Gulch','Knob','Falls'],
-    [BOREAL]: ['Hollow','Woods','Ridge','Springs','Muskeg','Bog','Fen','Narrows'], [ALPINE]: ['Ridge','Basin','Pass','Cirque','Saddle','Dome'], [ROCK]: ['Ridge','Pass','Crags','Spire','Gorge'],
-    [TUNDRA]: ['Barrens','Plateau','Hills','Kettle','Esker','Moraine']};
-  const COAST = ['Point','Cove','Bay','Head','Spit','Inlet','Bluffs','Beach','Shoals','Harbor'];   // places by the sea
   const nearSea = i => { const x = i % TW, y = (i / TW) | 0; for(const [dx, dy] of N8){ const X = x + dx * 3, Y = y + dy * 3; if(X >= 0 && Y >= 0 && X < TW && Y < TH && biome[Y * TW + X] === OCEAN) return true; } return false; };
-  for(let k = 0; k < 2500; k++){ const i = Math.floor(wr() * N); const e = ENDS[biome[i]]; if(!e) continue; const [x, y] = tc(i); if(!far(x, y, 58)) continue;
-    features.push({name: take() + ' ' + pick(nearSea(i) ? COAST : e, wr), type: 'place', x, y, major: false}); }
+  for(let k = 0; k < 2500; k++){ const i = Math.floor(wr() * N); const e = PLACE_ENDS[biome[i]]; if(!e) continue; const [x, y] = tc(i); if(!far(x, y, 58)) continue;
+    features.push({name: take() + ' ' + pick(nearSea(i) ? COAST_ENDS : e, wr), type: 'place', x, y, major: false}); }
 }
 
 // ---- prepare every pixel once, so each season can be painted fast ----
@@ -1306,10 +1391,12 @@ const PAL = {   // muted, natural colors (the ground under the trees is darker)
 };
 const SNOW_LINE = {winter: 0.4, spring: 0.56, summer: 0.68, fall: 0.65};
 const seasonCanvases = {};
-function getSeasonCanvas(s){ if(!seasonCanvases[s]) seasonCanvases[s] = paintSeason(s); return seasonCanvases[s]; }
+function getSeasonCanvas(s){
+  if(MAPS[MAP].noSnow && (s === 'winter' || s === 'fall')) s = 'summer';   // hot places: no snow and no orange leaves
+  if(!seasonCanvases[s]) seasonCanvases[s] = paintSeason(s); return seasonCanvases[s]; }
 function paintSeason(s){
   const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
-  const g = cv.getContext('2d'), img = g.createImageData(PW, PH), d = img.data, pal = PAL[s];
+  const g = cv.getContext('2d'), img = g.createImageData(PW, PH), d = img.data, pal = {...PAL[s], ...(MAPS[MAP].pal || {})};
   const cols = BKEY.map(k => pal[k]), snowLine = SNOW_LINE[s];
   for(let p = 0, P = PW * PH; p < P; p++){
     const b = pxB[p], n = pxN[p] / 255, k = p * 4;
@@ -1502,7 +1589,8 @@ function buildCells(){
     cWater[c] = hasW[c] ? 1 : Math.max(0, 1 - dist[c] * 0.22 / LIN);
     const [fG, fF, fB, fA, fT, fR] = cFr[c];
     cHab.small[c] = clamp(0.45 * cWater[c] + 0.3 * (fF + fB) + 0.2 * fG, 0, 1);
-    for(const p of ['elk','bison','deer','moose','caribou','mammoth']) cHab[p][c] = clamp(cHab[p][c] * (0.7 + 0.3 * cWater[c]), 0, 1);
+    const dry = MAPS[MAP].dry || 0.3;   // how much the prey needs water close by (a lot in the desert)
+    for(const p of ['elk','bison','deer','moose','caribou','mammoth']) cHab[p][c] = clamp(cHab[p][c] * (1 - dry + dry * cWater[c]), 0, 1);
     // good dens: dug into forest or hillsides, close to water, not on bare rock
     cDen[c] = clamp((fF + fB) * 0.9 + fA * 0.5 + fG * 0.45 - fR * 1.2 + fT * (MAPS[MAP].tundraDen || -0.3), 0, 1) * (0.3 + 0.7 * cWater[c]) * (cH[c] < 0.6 ? 1 : 0.3);
     const k = cPart[c] * (1 - cTar[c]); if(k < 1){ for(const p of PREY) cHab[p][c] *= k; cDen[c] *= k; }
@@ -1671,16 +1759,55 @@ function populatePack(p, size){
     p.wolves.push(newWolf(rand() < 0.5 ? 'F' : 'M', lastBirth + 360 * gen + Math.floor(rand() * 10), {mother: mom.id, father: dad.id, coat: inheritCoat(mom, dad)}));
   }
 }
+// A pack is named after a place inside (or right next to) its own land, measured from its den.
+// No place that close? The land around the den gets a new name of its own.
+// In the parks, a pack a little past a real place gets a direction, like "East Lamar Valley".
+const nameNear = () => Math.max(40, 0.8 * CELL * Math.sqrt(24 * AREA / Math.PI));   // in map pixels: about how far a pack's land reaches from its den
 function uniquePackName(c){
-  const x = (c % CW + 0.5) * CELL, y = (((c / CW) | 0) + 0.5) * CELL;
-  const taken = new Set(packs.filter(p => p.name).map(p => p.name));   // no repeats in one game, even of packs that are gone
-  const order = features.map((f, i) => [i, (f.x - x) ** 2 + (f.y - y) ** 2]).filter(([i]) => !['town', 'range'].includes(features[i].type)).sort((a, b) => a[1] - b[1]);
-  // pick from the 6 closest free names, but skip kinds that other packs already have lots of (so not every pack is a "Creek" pack)
+  const x = (c % CW + 0.5) * CELL, y = (((c / CW) | 0) + 0.5) * CELL, nm = f => f.name + ' Pack', R = nameNear();
+  if(MAPS[MAP].real) labelRivers(MAPS[MAP].real, x, y, R);
+  const used = new Set(packs.filter(p => p.name).map(p => p.name));   // no repeats in one game, even of packs that are gone
+  const list = features.filter(f => !['town', 'range'].includes(f.type)).map(f => ({f, d: Math.hypot(f.x - x, f.y - y)})).sort((a, b) => a.d - b.d);
+  // two or three places close by? lean away from kinds other packs already have (so not every pack is a "Creek" pack)
   const ending = n => n.replace(/ Pack$/, '').split(' ').pop(), endCount = {};
   for(const p of packs) if(!p.dead && p.name) endCount[ending(p.name)] = (endCount[ending(p.name)] || 0) + 1;
-  const free = order.map(([i]) => features[i].name + ' Pack').filter(n => !taken.has(n)).slice(0, 6);
-  if(!free.length) return 'Wanderer Pack';
-  return free.map((n, k) => [n, k + 2.5 * (endCount[ending(n)] || 0)]).sort((a, b) => a[1] - b[1])[0][0];
+  const score = o => o.d + 8 * (endCount[ending(nm(o.f))] || 0), near = list.filter(o => o.d <= R && !used.has(nm(o.f)));
+  if(near.length) return nm(near.sort((a, b) => score(a) - score(b))[0].f);
+  if(MAPS[MAP].real) for(const {f, d} of list){
+    if(d > R * 1.3) break;
+    const ew = x > f.x ? 'East' : 'West', ns = y > f.y ? 'South' : 'North', sideways = Math.abs(x - f.x) > Math.abs(y - f.y), n = `${sideways ? ew : ns} ${f.name} Pack`;
+    if(!/^(North|South|East|West|Middle) /.test(f.name) && !used.has(n)) return n;
+  }
+  return newPlace(c, x, y) + ' Pack';
+}
+// a real river is long, so put its name on the map again where it runs past this den (real maps do that too)
+function labelRivers(P, x, y, R){
+  for(const [pts] of P.rivers || []){
+    const line = pts.map(([lat, lon]) => parkPx(P, lat, lon)); let best = null, bd = 1e9, name = null, nd = 14;
+    for(let k = 1; k < line.length; k++){
+      const [ax, ay] = line[k - 1], dx = line[k][0] - ax, dy = line[k][1] - ay, len = dx * dx + dy * dy || 1;
+      const at = (px, py) => { const t = clamp(((px - ax) * dx + (py - ay) * dy) / len, 0, 1); return [ax + dx * t, ay + dy * t]; };
+      const q = at(x, y), d = Math.hypot(q[0] - x, q[1] - y); if(d < bd){ bd = d; best = q; }
+      for(const f of features) if(f.type === 'river' || f.type === 'creek'){ const g = at(f.x, f.y), e = Math.hypot(g[0] - f.x, g[1] - f.y); if(e < nd){ nd = e; name = f; } }
+    }
+    if(name && bd <= R * 0.8 && features.every(f => f.name !== name.name || Math.hypot(f.x - best[0], f.y - best[1]) > R)) addPlace({name: name.name, type: name.type, x: best[0], y: best[1], major: false});
+  }
+}
+// add a place to the map, and tell every area that is now closest to it
+function addPlace(p){
+  features.push(p);
+  for(let q = 0; q < NC; q++){ const f = features[cFeat[q]], qx = (q % CW + 0.5) * CELL, qy = (((q / CW) | 0) + 0.5) * CELL;
+    if(!f || (p.x - qx) ** 2 + (p.y - qy) ** 2 < (f.x - qx) ** 2 + (f.y - qy) ** 2) cFeat[q] = features.length - 1; }
+}
+// name the land right around a den, and put the name on the map
+function newPlace(c, x, y){
+  const usedWords = new Set(features.map(f => f.name.replace(/^Mount /, '').split(' ')[0]));
+  const free = FEATURE_WORDS.filter(w => !usedWords.has(w)), fresh = free.filter(w => !RECENT.words.has(w));
+  const cx = c % CW, cy = (c / CW) | 0;
+  const sea = N8.some(([dx, dy]) => { const X = cx + dx, Y = cy + dy; return inC(X, Y) && !cLand[idx(X, Y)] && T.biome[(Y * 4 + 2) * TW + X * 4 + 2] === OCEAN; });
+  const name = pick(fresh.length ? fresh : free.length ? free : FEATURE_WORDS) + ' ' + pick(sea ? COAST_ENDS : PLACE_ENDS[cMain[c]] || ['Hills']);
+  addPlace({name, type: 'place', x, y, major: false});
+  return name;
 }
 const capOf = p => Math.round((12 + 4 * fighters(p)) * AREA);   // bigger packs can defend bigger territories
 function claimCell(p, c){ if(owner[c] >= 0) releaseCell(c); owner[c] = p.id; p.cells.push(c); terrDirty = true; terrStamp++; }
@@ -1871,6 +1998,7 @@ function createPlayerPack(den, center, opt = {}){
   const start = Math.round((opt.area || 24) * AREA), got = growPack(P, start, false);
   if(got < start) growPack(P, start - got, true);
   P.name = opt.name || uniquePackName(den);
+  for(const f of features) if(P.name.includes(f.name) && Math.hypot(f.x - (den % CW + 0.5) * CELL, f.y - (((den / CW) | 0) + 0.5) * CELL) < 2 * nameNear()) f.major = true;   // your pack's place always shows its name on the map
   // no other pack may share your name
   for(const q of packs) if(q !== P && !q.dead && q.name === P.name){ q.name = ''; q.name = uniquePackName(q.den); }
   game.player = P;
@@ -1900,6 +2028,7 @@ function simulateDay(){
     if(d === 330){ const al = packs.filter(q => !q.dead && !q.isPlayer); al.forEach(q => { RS.packSizes.push(q.wolves.length); RS.terr.push(q.cells.length * KM2_PER_AREA); }); RS.packCount.push(al.length); } }
   for(const p of packs) if(!p.dead) cleanupPack(p);
   checkPlayer();
+  if(game.player && !game.over && game.day % DAYS_PER_YEAR === 0) addHowl(HOWL.year, 'years', 'Another year as leader', `${game.day / DAYS_PER_YEAR} so far`);
   if(game.player) game.stats.biggest = Math.max(game.stats.biggest, game.player.wolves.length);
   uiDirty = true;
 }
@@ -1910,7 +2039,8 @@ function packDay(p, d, m){
   p.extraDens = extraDens(p);
   if(!p.roam || rand() < 0.3) pickRoam(p);
   goSolo(p, m);
-  for(const w of p.wolves){ w.age++; if(w.age === 360) RS.pupsTo1++; }
+  let grown = 0; for(const w of p.wolves){ w.age++; if(w.age === 360 && w.alive){ RS.pupsTo1++; grown++; } }
+  if(grown && p.isPlayer) howlPups(grown);
   hunt(p, m);
   tarDay(p);
   if(p.isPlayer) wildlifeDay(p, m);
@@ -2000,21 +2130,33 @@ function killWolf(p, w, cause){
   if(w.age < 360) RS.pupsDied++; else RS.adultCauses[cause] = (RS.adultCauses[cause] || 0) + 1;
   if(p && p.isPlayer){
     sfx('death');
-    log(`${w.name} died ${cause}.`); deathCard(p, w, cause);
+    log(`${w.name} died ${cause}.`); noteDeath(p, w, cause);
     if(w.id === p.alphaId) game.alphaDied = w;
     if(w.id === p.mateId){ p.mateId = 0; if(w.id !== p.alphaId) log(`Your mate ${w.name} is gone.`); }
   }
 }
-// a pop-up card each time one of your wolves dies. It doesn't pause the game; it fades after 5 seconds (tap to close it sooner).
-function deathCard(p, w, cause){
+// A pop-up box each time one of your wolves dies (it pauses the game, like the other events).
+// If a few die on the same day, they share one box.
+const deaths = [];
+const DEATH_FACTS = [[/hunger/, 'Going hungry is one of the biggest dangers for wild wolves, most of all for pups.'], [/old age/, 'Very few wild wolves live long enough to die of old age. Most live only 4 to 5 years.'],
+  [/tar/, 'More than 4,000 dire wolves have been found in the La Brea Tar Pits. They came to eat stuck animals and got stuck too.'], [/fight|wounds/, 'In Yellowstone, fights with other packs are the #1 natural cause of death for wolves.'],
+  [/hunting/, 'Hunting big animals is dangerous. Scientists often find healed broken bones on wolf skeletons.'], [/mange/, 'Mange comes from tiny mites. They make a wolf lose its fur, so it can freeze in winter.'],
+  [/sickness|distemper/, 'In a bad year, a sickness like distemper can kill most of the pups in a pack.']];
+function noteDeath(p, w, cause){
   if(TEST || w.id === p.alphaId) return;   // your own wolf dying ends the game, and that has its own screen
-  const box = $('deathCards'), el = document.createElement('div'), left = p.wolves.filter(x => x.alive).length;
-  const st = stage(w), who = st === 'pup' ? 'Pup' : (st === 'juvenile' ? 'Young ' : 'Adult ') + sexWord(w);
-  el.className = 'deathCard';
-  el.innerHTML = `<b>${w.name}</b> died ${cause}.<span>${who}, ${ageText(w)} old · ${left} ${left === 1 ? 'wolf' : 'wolves'} left in your pack</span>`;
-  el.onclick = () => el.remove();
-  box.prepend(el); while(box.children.length > 3) box.lastChild.remove();
-  setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.remove(), 700); }, 5000);
+  const st = stage(w);
+  deaths.push({name: w.name, cause, mate: w.id === p.mateId, who: `${st === 'pup' ? 'Pup' : (st === 'juvenile' ? 'Young ' : 'Adult ') + sexWord(w)}, ${ageText(w)} old`});
+}
+function showDeaths(){
+  if(!deaths.length || battleOpen) return;   // after a fight, the fight report comes first
+  const list = deaths.splice(0), P = game.player; if(!P || game.over) return;
+  const left = P.wolves.filter(x => x.alive).length, one = list.length === 1, d = list[0];
+  const fact = DEATH_FACTS.find(([re]) => re.test(d.cause));
+  queueEvent({title: one ? `${d.name} has died` : `${list.length} wolves have died`,
+    text: list.map(x => `<b>${x.name}</b> died ${x.cause}.<br><span style="color:var(--muted)">${x.who}${x.mate ? ' · your mate' : ''}</span>`).join('<br><br>')
+      + `<br><br>Your pack now has <b>${left} ${left === 1 ? 'wolf' : 'wolves'}</b>.`,
+    fact: fact ? fact[1] : 'Life is hard in the wild. Only about half of all wolf pups live to be 1 year old.',
+    buttons: [{label: one ? `Goodbye, ${d.name}` : 'Goodbye, friends', main: true}]});
 }
 function removeFromPack(p, w){ const k = p.wolves.indexOf(w); if(k >= 0) p.wolves.splice(k, 1); if(p.isPlayer && w.id === p.mateId) p.mateId = 0; }
 function cleanupPack(p){
@@ -2344,6 +2486,7 @@ function showBattleResult(r){
   const won = playerAttacked === r.win;
   sfx(won ? 'win' : 'lose');
   if(won) game.stats.wins++; else game.stats.losses++;
+  if(won) howlWin(other.name);
   const myDead = r.dead[P.id], myHurt = r.hurt[P.id], theirDead = r.dead[other.id].length;
   let text = won ? (playerAttacked ? `Your pack drove the ${other.name} back!` : `Your pack fought off the ${other.name}!`)
                  : (playerAttacked ? `The ${other.name} was too strong. Your pack had to run.` : `The ${other.name} beat your pack.`);
@@ -2710,12 +2853,15 @@ const WILDLIFE = {
   'Seawolf Isle': ['black'], 'Fog Island': ['black'], 'Alder Island': ['black'], 'Raven Island': ['black'], 'Otter Island': ['black'], 'Spruce Isle': ['black'], 'Seal Island': ['black'], 'Orca Island': ['black'],
   'Mexican Wolf': ['black', 'cougar', 'coyote'], 'Red Wolf': ['black', 'coyote'],
   'Arctic Wolf': ['polar'], 'Ethiopian Wolf': ['hyena'], 'Himalayan Wolf': ['snowleopard'], 'Iberian Wolf': [],
+  'Indian Wolf': ['leopard', 'stripedhyena', 'jackal'], 'Arabian Wolf': ['stripedhyena', 'jackal'], 'Steppe Wolf': ['snowleopard'], 'Eastern Wolf': ['black', 'coyote'],
+  'Scandinavian Wolf': ['brownbear', 'wolverine'], 'African Golden Wolf': ['stripedhyena', 'leopard'],
   // the Ice Age was full of big predators, so these maps have the most competition
   'Beringia': ['shortface', 'cavelion', 'grizzly', 'wolverine'], 'Mammoth Steppe': ['cavelion', 'cavehyena', 'wolverine'],
   'Ice Sheet Edge': ['shortface', 'direwolf', 'sabertooth', 'wolverine'], 'Tar Pits': ['sabertooth', 'direwolf', 'amlion', 'shortface', 'coyote']};   // Isle Royale has no bears, cougars, or coyotes
-const WILD_PER_YEAR = {coyote: 4, grizzly: 2.5, black: 1.5, cougar: 0.6, wolverine: 0.3, sabertooth: 1, shortface: 1.2, cavelion: 1, amlion: 0.8, direwolf: 2, cavehyena: 1.5, polar: 0.4, snowleopard: 0.8, hyena: 1.5};
+const WILD_PER_YEAR = {coyote: 4, grizzly: 2.5, black: 1.5, cougar: 0.6, wolverine: 0.3, sabertooth: 1, shortface: 1.2, cavelion: 1, amlion: 0.8, direwolf: 2, cavehyena: 1.5, polar: 0.4, snowleopard: 0.8, hyena: 1.5, leopard: 0.7, stripedhyena: 1.2, jackal: 3, brownbear: 1.8};
 const WILD_NAME = {grizzly: 'grizzly bears', black: 'black bears', cougar: 'cougars', coyote: 'coyotes', wolverine: 'wolverines', sabertooth: 'saber-toothed cats', shortface: 'giant short-faced bears',
-  cavelion: 'cave lions', amlion: 'American lions', direwolf: 'dire wolves', cavehyena: 'cave hyenas', polar: 'polar bears', snowleopard: 'snow leopards', hyena: 'spotted hyenas'};
+  cavelion: 'cave lions', amlion: 'American lions', direwolf: 'dire wolves', cavehyena: 'cave hyenas', polar: 'polar bears', snowleopard: 'snow leopards', hyena: 'spotted hyenas',
+  leopard: 'leopards', stripedhyena: 'striped hyenas', jackal: 'golden jackals', brownbear: 'brown bears'};
 // the newer animals all work the same way: p = [steals your kill below this, you win below this, a wolf gets hurt below this, else a wolf dies]
 const WILD_TEXT = {
   sabertooth: {name: 'a saber-toothed cat', sfx: 'cougar', p: [0.3, 0.8, 0.95], win: 70, steal: 'A saber-toothed cat claimed your pack\'s kill. Nobody argues with those teeth.', drive: 'Your pack chased a saber-toothed cat off its kill and took the meat.', hurt: 'slashed by a saber-toothed cat'},
@@ -2726,13 +2872,17 @@ const WILD_TEXT = {
   cavehyena: {name: 'cave hyenas', sfx: 'coyote', p: [0.45, 0.85, 1], win: 0, keep: 0.75, steal: 'A clan of cave hyenas stole meat from your pack\'s kill.', drive: 'Your wolves chased cave hyenas away from the den.', hurt: 'bitten by a cave hyena'},
   polar: {name: 'a polar bear', sfx: 'bear', p: [0.5, 0.92, 0.99], win: 0, steal: 'A polar bear wandered inland and took over your pack\'s kill.', drive: 'Your pack circled a polar bear until it walked back toward the sea ice.', hurt: 'swiped by a polar bear'},
   snowleopard: {name: 'a snow leopard', sfx: 'cougar', p: [0.1, 0.9, 0.99], win: 40, steal: 'A snow leopard dragged your pack\'s kill up a cliff where wolves can\'t follow.', drive: 'Your wolves chased a snow leopard off its kill and took the meat.', hurt: 'clawed by a snow leopard'},
-  hyena: {name: 'a spotted hyena', sfx: 'coyote', p: [0.5, 0.9, 1], win: 0, keep: 0.75, steal: 'A spotted hyena chased your wolves away from their food.', drive: 'Your wolves mobbed a spotted hyena until it left.', hurt: 'bitten by a spotted hyena'}};   // run-ins per year for one pack
+  hyena: {name: 'a spotted hyena', sfx: 'coyote', p: [0.5, 0.9, 1], win: 0, keep: 0.75, steal: 'A spotted hyena chased your wolves away from their food.', drive: 'Your wolves mobbed a spotted hyena until it left.', hurt: 'bitten by a spotted hyena'},
+  leopard: {name: 'a leopard', sfx: 'cougar', p: [0.35, 0.85, 0.98], win: 25, steal: 'A leopard grabbed your pack\'s kill and carried it up a tree.', drive: 'Your pack chased a leopard off its kill and took the meat.', hurt: 'clawed by a leopard'},
+  stripedhyena: {name: 'a striped hyena', sfx: 'coyote', p: [0.35, 0.95, 1], win: 0, keep: 0.8, steal: 'A striped hyena snuck in at night and ate from your pack\'s kill.', drive: 'Your wolves chased off a striped hyena.', hurt: 'bitten by a striped hyena'},
+  jackal: {name: 'golden jackals', sfx: 'coyote', p: [0.3, 1, 1], win: 0, keep: 0.9, steal: 'Golden jackals grabbed scraps from your pack\'s kill.', drive: 'Your wolves chased golden jackals away from their food.', hurt: 'bitten by a jackal'},
+  brownbear: {name: 'a brown bear', sfx: 'bear', p: [0.6, 0.87, 0.99], win: 0, steal: 'A brown bear took over your pack\'s kill. The wolves had to back off.', drive: 'Your pack stood together and drove a brown bear away from its kill.', hurt: 'swiped by a brown bear'}};   // run-ins per year for one pack
 const wildTally = {};
 const bearAwake = m => m >= 3 && m <= 9;   // April to October
 function wildlifeDay(p, m){
   const list = WILDLIFE[MAPS[MAP].name] || [];
   for(const a of list){
-    const bear = a === 'grizzly' || a === 'black' || a === 'shortface';
+    const bear = a === 'grizzly' || a === 'black' || a === 'shortface' || a === 'brownbear';
     if(bear && !bearAwake(m)){   // winter: very rarely, wolves find a black bear asleep in its den
       if(a === 'black' && rand() < 0.04 / 150) wildEvent(p, 'blackDen');
       continue;
@@ -2805,11 +2955,15 @@ function endOfLife(P, me){
   const left = P.wolves.filter(w => w.alive), [rank, words] = legacyRating(left.length);
   if(!TEST) saveRecords(true, left.length, rank);
   const opened = TEST ? '' : unlockNextIsle(rank);
+  if(HOWL.rating[rank]) addHowl(HOWL.rating[rank], 'rating', rank);
+  milestone('age12', me && me.age >= MAX_AGE_YEARS * DAYS_PER_YEAR, HOWL.age12, 'Lived to 12 years old');
+  const hp = game.hp || {}, rows = [['Years leading the pack', hp.years], ['Pups that grew up', hp.pups], ['Fights won', hp.wins], ['First time on this map', hp.map], [`${rank} legacy`, hp.rating], ['Milestones', hp.miles]].filter(r => r[1]);
+  const howlText = rows.length ? `<table class="howlTable">${rows.map(([a, n]) => `<tr><td>${a}</td><td>+${n}</td></tr>`).join('')}<tr class="total"><td>Howl Points earned</td><td>+${rows.reduce((t, r) => t + r[1], 0)}</td></tr></table>` : '';
   const led = (game.day / DAYS_PER_YEAR).toFixed(1), oldAge = me && me.cause === 'of old age';
   if(!left.length) for(const c of [...P.cells]) releaseCell(c);
   const how = me ? `<b>${me.name}</b> died ${me.cause || ''} at <b>${ageText(me)}</b> old, after leading the ${P.name} for <b>${led} years</b>.` : `You led the ${P.name} for <b>${led} years</b>.`;
   queueEvent({title: oldAge ? 'A long, full life' : 'Your life is over',
-    text: `${how}<br><br><span style="font-size:20px;font-weight:800">${rank}</span><br>${words}<br><br>Wolves left in your pack: <b>${left.length}</b><br>Pups born: ${game.stats.pupsBorn}<br>Biggest pack: ${game.stats.biggest} wolves<br>Fights won: ${game.stats.wins} · lost: ${game.stats.losses}${opened ? `<br><br><b style="color:var(--gold)">New island unlocked: ${opened}!</b>` : ''}`,
+    text: `${how}<br><br><span style="font-size:20px;font-weight:800">${rank}</span><br>${words}<br><br>Wolves left in your pack: <b>${left.length}</b><br>Pups born: ${game.stats.pupsBorn}<br>Biggest pack: ${game.stats.biggest} wolves<br>Fights won: ${game.stats.wins} · lost: ${game.stats.losses}${opened ? `<br><br><b style="color:var(--gold)">New island unlocked: ${opened}!</b>` : ''}${howlText}`,
     fact: 'Most wild wolves live only 4 to 5 years, and very few reach 12. The famous Yellowstone wolf 21 led the Druid Peak Pack and lived to about 9.', buttons: [{label: 'Play again', main: true, act: () => { if(!TEST) backToHome(); }}]});
 }
 
@@ -2827,7 +2981,7 @@ function nextEvent(){
   const ev = events.shift();
   if(!ev){ modalOpen = false; $('eventBack').hidden = true; return; }
   modalOpen = true;
-  const box = $('event');
+  const box = $('event'); box.className = 'panel modal' + (ev.cls ? ' ' + ev.cls : '');
   box.innerHTML = `<h2>${ev.title}</h2><p>${ev.text}</p>${ev.chance ? `<div class="chance">${ev.chance}</div>` : ''}${ev.fact ? `<div class="fact">💡 <b>Real wolves:</b> ${ev.fact}</div>` : ''}<div class="btns"></div>`;
   const bs = box.querySelector('.btns');
   for(const b of ev.buttons || [{label: 'OK', main: true}]){
@@ -3180,6 +3334,66 @@ const WOLF_FACTS = [
       "Some scientists think they should count as their own species.",
       "Scientists are still working out how many there are.",
       "They sometimes hunt farm animals, which causes trouble with herders."]},
+  {ch: "Wolves Around the World", title: "Indian wolf", big: "About 3,000", bigLabel: "Indian wolves left in the wild",
+    text: "The Indian wolf lives on hot, open grassland and scrub in India and Pakistan. It is smaller and thinner than northern wolves, with short fur that keeps it cool.",
+    text2: "Its family line is one of the oldest of all gray wolves. Scientists who read its DNA found that it split off from other wolves a very long time ago.",
+    more: ["They usually live in small packs of about 4 to 8 wolves.",
+      "Blackbuck, a fast antelope with twisted horns, is one of their favorite prey.",
+      "They hunt mostly at night and at dawn, when it is cooler.",
+      "They don't howl as often as northern wolves do.",
+      "Grassland is disappearing in India, which is their biggest problem.",
+      "They share their land with striped hyenas, golden jackals, and leopards.",
+      "In The Jungle Book, Mowgli is raised by a family of Indian wolves."]},
+  {ch: "Wolves Around the World", title: "Arabian wolf", big: "20 kg", bigLabel: "about how much one weighs (45 pounds), one of the smallest wolves",
+    text: "The Arabian wolf lives in the deserts of the Middle East. It is small and light, with big ears that let heat out of its body and thin summer fur.",
+    text2: "Desert wolves can't find enough food for a big pack, so they live in twos and threes, or small family groups. They eat almost anything: hares, gazelles, ibex, birds, rodents, and even fruit.",
+    more: ["On many Arabian wolves, the two middle toes are joined together at the pads.",
+      "They grow a thicker coat for winter, because deserts get cold at night.",
+      "They dig dens to hide from the hot sun.",
+      "They hunt mostly at night.",
+      "Water holes are some of the most important places in their land.",
+      "They live in places like Oman, Saudi Arabia, Jordan, and Israel.",
+      "Most have yellow eyes. Some have brown eyes."]},
+  {ch: "Wolves Around the World", title: "Steppe wolf", big: "1992", bigLabel: "the year wild horses came back to Mongolia, where wolves live beside them",
+    text: "The steppe wolf lives on the huge open grasslands of Mongolia, Kazakhstan, and southern Russia. There are almost no trees, so it can see for miles, and so can its prey.",
+    text2: "Mongolia has thousands of wolves. They hunt gazelles, marmots, deer, and sometimes the foals of Przewalski's horses, often called the last truly wild horses on Earth.",
+    more: ["Its fur is short, rough, and the color of dry grass.",
+      "Mongolian gazelles travel in herds of thousands.",
+      "Marmots are an easy summer meal, but they sleep underground all winter.",
+      "Winter on the steppe can drop below -40 degrees.",
+      "Wolves are in many old Mongolian stories and songs.",
+      "Wolves and herders with sheep and horses have lived side by side for thousands of years.",
+      "Przewalski's horses were once gone from the wild. People brought them back."]},
+  {ch: "Wolves Around the World", title: "Eastern wolf", big: "1963", bigLabel: "the year people first went out to howl with the wolves in Algonquin Park",
+    text: "The eastern wolf lives in the forests and lake country of Ontario and Quebec in Canada. Its most famous home is Algonquin Provincial Park.",
+    text2: "It is smaller than a gray wolf and bigger than a coyote, with reddish-brown fur behind its ears. Scientists still argue about whether it is its own species.",
+    more: ["On summer nights in Algonquin Park, hundreds of people gather to howl and hear wolves howl back.",
+      "White-tailed deer, moose, and beavers are its main prey.",
+      "Beavers are an important food in spring and summer.",
+      "Fewer than about 1,000 are left.",
+      "Eastern wolves sometimes have pups with coyotes.",
+      "Hunting wolves is not allowed in and around Algonquin Park.",
+      "It may be a close relative of the red wolf."]},
+  {ch: "Wolves Around the World", title: "Scandinavian wolf", big: "3", bigLabel: "wolves that started almost the whole population",
+    text: "Wolves were gone from Norway and Sweden by the 1960s. Then in the 1980s, a few wolves walked all the way from Finland and Russia and started over.",
+    text2: "Almost every Scandinavian wolf today comes from just three of those wolves. Because they are all related, new wolves walking in from the east are very important.",
+    more: ["There are around 400 wolves in Scandinavia today, most of them in Sweden.",
+      "Moose are by far their most important prey.",
+      "They also hunt roe deer and beavers.",
+      "One pack's land can be 1,000 square kilometers or more.",
+      "Scientists follow their tracks in the snow every winter to count them.",
+      "In the far north, the Sami people herd reindeer.",
+      "Wolves there share the forest with brown bears, lynx, and wolverines."]},
+  {ch: "Wolves Around the World", title: "African golden wolf", big: "2015", bigLabel: "the year scientists found out it isn't a jackal",
+    text: "The African golden wolf lives in North and East Africa, from Morocco to Tanzania. For a long time, people thought it was a golden jackal. In 2015, DNA tests showed it is really a kind of wolf.",
+    text2: "It is small, about the size of a coyote, with golden-gray fur. Its DNA shows that long ago, its family mixed gray wolves and Ethiopian wolves.",
+    more: ["It weighs only about 7 to 15 kilograms.",
+      "It eats rodents, hares, birds, young gazelles, insects, and fruit.",
+      "It lives in deserts, mountains, and open grassland.",
+      "A mother and father often stay together for many years.",
+      "Older brothers and sisters sometimes help raise the new pups.",
+      "In the Atlas Mountains, it lives where it snows in winter.",
+      "The wolf-like animals in ancient Egyptian art may be golden wolves."]},
   {ch: "Ice Age", title: "Ice Age wolves", big: "57,000", bigLabel: "years old: a wolf pup found frozen in the Yukon",
     text: "During the last Ice Age, gray wolves lived across the frozen north beside woolly mammoths, wild horses, and giant bison. In Alaska and the Yukon, a family of big Ice Age wolves had stronger jaws and bigger teeth than wolves today.",
     text2: "Those Beringian wolves hunted and scavenged huge animals, and their bones show they ate lots of wild horses and bison. When the Ice Age ended and the giant animals died out, that wolf family disappeared too, but other gray wolves survived and spread.",
@@ -3289,7 +3503,7 @@ function backToHome(again){
   $('eventBack').hidden = true; closePanel(); $('hint').hidden = true; $('tip').hidden = true; $('bigWord').className = '';
   Object.assign(game, {day: 0, speed: 1, started: false, over: false, choosingDen: false, layer: 'territory', mark: false, unmark: false, selected: -1,
     lastSeason: null, player: null, alphaDied: null, pendingAsk: false, druid: false, prevSpeed: 1, stats: {pupsBorn: 0, biggest: 0, wins: 0, losses: 0}});
-  logLines = []; $('log').innerHTML = ''; $('deathCards').innerHTML = '';
+  logLines = []; $('log').innerHTML = ''; $('howlCards').innerHTML = ''; deaths.length = 0; game.hp = null;
   for(const k in deathTally) delete deathTally[k];
   birthTally.n = 0; birthTally.disp = 0; familyLitters = 0; nextWolfId = 1; nextTag = 101; RS.yearAdults = null;
   loadProfile();   // your saved wolf (the secret Druid game changes the name and looks)
@@ -3315,7 +3529,7 @@ function log(msg){
   $('log').innerHTML = logLines.slice(0, 5).join('');
 }
 let toastTimer = 0;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 2200); }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.toggle('long', msg.length > 40); t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 2200); }
 
 // =====================================================================
 //  SCREEN: stats on the left, date on top, info on the right
@@ -3413,6 +3627,7 @@ function updateUI(){
   $('sInjury').innerHTML = (minor + bad + mange) ? [bad && `${bad} badly hurt`, minor && `${minor} lightly hurt`, mange && `${mange} with mange`].filter(Boolean).join('<br>') : 'Everyone is healthy';
   $('sFood').style.width = P.cond + '%'; $('sFood').style.background = condColor(P.cond);
   $('sFoodText').textContent = `${condWord(P.cond)} · hunting ${PI(P.lastPrey).label.toLowerCase()}`;
+  $('sHowl').innerHTML = `<b style="color:var(--gold)">+${Object.values(game.hp || {}).reduce((t, n) => t + n, 0)}</b>`;
   const cap = capOf(P);
   const ex = extraDens(P);
   $('sTerritory').innerHTML = `${P.cells.length} areas (${P.cells.length * KM2_PER_AREA} km²)<br><span style="color:var(--muted)">Your pack can hold ${cap} areas</span>`
@@ -3512,17 +3727,18 @@ function helpHTML(){
     <p><b>Goal:</b> keep your pack alive and thriving for as long as <i>you</i> live. Wolves can live up to 12 years (most die much sooner). When your wolf dies, the game ends and you see how strong a pack you left behind: Legendary, Thriving, Surviving, or Struggling.</p>
     <p><b>Your wolf:</b> on the home screen, tap your name badge in the top-left corner to pick your name, male or female, pack color, fur, eyes, and frame. Your wolf is saved on this device, so it stays the same after Play again. You can't change it during a game.</p>
     <p><b>Maps:</b> tap <b>Maps</b> to choose where to play. The Wolf World has eight continents: three islands, the Great Divide (Cedar Coast, High Divide, and Sagebrush Plains are joined together), and the Frozen North (Barren Grounds and Boreal Forest are joined). Each map is played on its own. Tap the <b>globe</b> in the top-right corner to see the whole Wolf World.</p>
+    <p><b>Howl Points and titles:</b> you earn Howl Points for every year you lead, every pup that grows up, every fight you win, every new map, and the legacy you leave behind. You keep them forever. More points give you a better title, from Pup all the way to Spirit of the Wild, and titles unlock maps. Tap your Howl Points on the home screen to see every title and how to earn points.</p>
     <p><b>Seawolf Isles:</b> a chain of nine small islands in the bottom-right of the Wolf World. Only Seawolf Isle is open at first. Get a <b>Legendary</b> legacy (15 or more wolves left when your wolf dies) on an island to unlock the next one.</p>
-    <p><b>Wolves Around the World:</b> one map for each kind of wild wolf: Arctic, Mexican, red, Ethiopian, Iberian, and Himalayan. Each one looks like the land that wolf really lives in, and you hunt the prey it really hunts, like muskox, wild boar, or wild yak.</p>
-    <p><b>Ice Age:</b> four maps from about 20,000 years ago: Beringia, Mammoth Steppe, Ice Sheet Edge, and Tar Pits. Hunt Ice Age animals like wild horses, steppe bison, stag-moose, and mammoths (you need at least 4 hunters to try for a mammoth, and young calves in spring are easiest). Ice Age maps have more big predators, so there's more competition. The Tar Pits map has real tar pits: stuck animals are free meat, but a wolf can get stuck too.</p>
+    <p><b>Wolves Around the World:</b> one map for each kind of wild wolf: Arctic, Mexican, red, Ethiopian, Iberian, Himalayan, Indian, Arabian, steppe, eastern, Scandinavian, and African golden. Each one looks like the land that wolf really lives in, and you hunt the prey it really hunts, like muskox, wild boar, or wild yak.</p>
+    <p><b>Ice Age:</b> (unlocked by the <b>Legend</b> title) four maps from about 20,000 years ago: Beringia, Mammoth Steppe, Ice Sheet Edge, and Tar Pits. Hunt Ice Age animals like wild horses, steppe bison, stag-moose, and mammoths (you need at least 4 hunters to try for a mammoth, and young calves in spring are easiest). Ice Age maps have more big predators, so there's more competition. The Tar Pits map has real tar pits: stuck animals are free meat, but a wolf can get stuck too.</p>
     <p><b>Prey:</b> every map has its own animals to hunt. Tap an area of the map to see which prey live there.</p>
-    <p><b>National Parks:</b> Yellowstone, Grand Teton, Glacier, Denali, Voyageurs, and Isle Royale are built from real places: the real mountains, rivers, lakes, and names. Each park has the prey that really lives there.</p>
+    <p><b>National Parks:</b> Yellowstone, Grand Teton, Glacier, Denali, Voyageurs, and Isle Royale are built from real places: the real mountains, rivers, lakes, and names (a pack far from any of them gets a made-up place name). Each park has the prey that really lives there. Each park unlocks with a title: Yellowstone with Yearling, Grand Teton with Scout, Glacier with Tracker, Denali with Hunter, Voyageurs with Pack Leader, and Isle Royale with Alpha.</p>
     <p><b>Starting:</b> press <b>Play</b>, then tap where you want your territory. It needs a free den site close by. Only den sites you can use are shown.</p>
     <p><b>Speed:</b> the buttons at the bottom pause the game or make it go faster. On a computer, the space bar pauses.</p>
     <p><b>Food:</b> your pack hunts by itself every day. Better land (more prey) means more food. Use <b>Hunting</b> to pick the prey.</p>
     <p><b>Territory:</b> turn on <b>Mark territory</b>, then tap or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and tap or drag on your own land (you can't give up your den, or land that would cut your territory in two). Areas along a shore or lake that are partly water can be marked too.</p>
-    <p><b>When a wolf dies:</b> a card pops up with its name, age, and how it died. It fades by itself, or tap it to close it.</p>
-    <p><b>Names:</b> no two wolves or packs share a name in one game, and the game tries not to reuse names from your last few games.</p>
+    <p><b>When a wolf dies:</b> a box pops up with its name, age, and how it died.</p>
+    <p><b>Names:</b> every pack is named after a place close to its den. No two wolves or packs share a name in one game, and the game tries not to reuse names from your last few games.</p>
     <p><b>Den sites:</b> every extra den site inside your land (up to 3) makes your pups safer and your litters a little bigger. Real packs move their pups to another den when danger comes close.</p>
     <p><b>Fights:</b> tap another pack's land and press <b>Attack</b>. Watch the battle play out in the red zone on the map! Winning takes some of their land, not always all of it. A red zone somewhere else means two other packs are fighting.</p>
     <p><b>Dots:</b> every wolf is a dot in its pack's color. Black dots are lone wolves. Tap a dot to see who it is.</p>
@@ -3860,7 +4076,7 @@ function showMapButtons(){
   $('mapName').textContent = MAPS[MAP].name;
   // two sections: the made-up world, then real national parks
   const card = i => mapLocked(i)
-    ? `<button class="mapCard panel locked" onclick="toast('Get a Legendary legacy on ${prevIsle(i)} to unlock ${MAPS[i].name}')"><b>${MAPS[i].name}</b><span>Locked. Get a Legendary legacy on ${prevIsle(i)} to unlock it.</span></button>`
+    ? `<button class="mapCard panel locked" onclick="toast('${lockText(i)}${MAPS[i].name}')"><b>${MAPS[i].name}</b><span>Locked. ${lockText(i)}it.</span>${titleFor(i) ? badge(titleFor(i), 38) : ''}</button>`
     : `<button class="mapCard panel ${i === MAP ? 'on' : ''}" onclick="chooseMap(${i})"><b>${MAPS[i].name}</b><span>${MAPS[i].about}</span><small>${wildLine(i)}</small></button>`;
   const idx = MAPS.map((m, i) => i), sec = (title, list) => `<h3>${title}</h3><div class="mapGrid">${list.map(card).join('')}</div>`;
   $('mapList').innerHTML = sec('Wolf Maps', idx.filter(i => !MAPS[i].park && !MAPS[i].section)) + sec('Seawolf Isles', idx.filter(i => MAPS[i].section === 'isles'))
@@ -3876,9 +4092,119 @@ $('mapsBack').onclick = () => { $('mapsScreen').hidden = true; };
 $('globeBtn').onclick = () => { const im = $('worldImg'); if(!im.src) im.src = 'world.jpg?v=6'; $('worldScreen').hidden = false; };
 $('worldBack').onclick = $('worldScreen').onclick = e => { if(e.target.id !== 'worldImg' && e.target.id !== 'worldWrap') $('worldScreen').hidden = true; };
 function chooseMap(i){ $('mapsScreen').hidden = true; pickMap(i); }
+// ---- title badges (our own art): a faceted shield in 6 materials with a picture on it ----
+const MET = {wood: ['#b88a58', '#86603a', '#573a1f', '#2e1d0e', '#f6e2bc'], bronze: ['#eab079', '#b8763f', '#7e4a22', '#43260f', '#fff0d8'],
+  silver: ['#f4f6f8', '#bcc3ca', '#7e8790', '#3f464d', '#ffffff'], gold: ['#ffe58f', '#e2b240', '#a97a19', '#5a3f0a', '#fff9e0'],
+  crystal: ['#dcf6ff', '#7fcaee', '#3a86b8', '#163f60', '#ffffff'], aurora: ['#c9ffe9', '#5fd0bd', '#6b57d4', '#221a5c', '#ffffff']};
+const TIER = ['wood', 'wood', 'bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'crystal', 'aurora'];
+const bPaw = (x, y, s, f) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><ellipse cx="0" cy="5" rx="7" ry="5.8"/><ellipse cx="-8.5" cy="-3" rx="2.8" ry="3.6"/><ellipse cx="-3.2" cy="-8.4" rx="2.8" ry="3.7"/><ellipse cx="3.2" cy="-8.4" rx="2.8" ry="3.7"/><ellipse cx="8.5" cy="-3" rx="2.8" ry="3.6"/></g>`;
+const bStar = (x, y, r, f) => { const p = []; for(let k = 0; k < 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; p.push((x + Math.cos(a) * q).toFixed(1) + ',' + (y + Math.sin(a) * q).toFixed(1)); } return `<polygon points="${p.join(' ')}" fill="${f}"/>`; };
+const bHead = (x, y, s, fur) => wolfSVG(fur, 'amber').replace('<svg ', `<svg x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" `);
+// one claw cut: thin at both ends, fat in the middle, with a torn edge
+const bClaw = (x, y, len, w, f) => `<path transform="translate(${x} ${y}) rotate(24)" d="M0 ${-len / 2} C${w * 0.9} ${-len * 0.22} ${w} ${len * 0.12} ${w * 0.1} ${len / 2} C${-w * 0.35} ${len * 0.2} ${-w * 0.55} ${len * 0.08} ${-w * 0.3} ${-len * 0.02} L${-w * 0.75} ${-len * 0.08} C${-w * 0.5} ${-len * 0.25} ${-w * 0.2} ${-len * 0.4} 0 ${-len / 2} Z" fill="${f}"/>`;
+const bClaws = (f, d) => [[29, 55, 46], [43, 51, 62], [57, 52, 64], [71, 56, 48]].map(([x, y, l]) => bClaw(x + 1.6, y + 1.8, l, 9, d) + bClaw(x, y, l, 9, f)).join('');
+// low-poly wolf howling, seen from the side (nose up and to the right)
+const bHowl = (c) => { const P = (pts, f) => `<polygon points="${pts}" fill="${f}"/>`;   // c = main, dark, light, ear
+  return P('38,46 27,60 31,63 18,82 22,104 46,104 48,62', c[1]) + P('48,62 46,104 70,104 72,86 64,72 68,66 60,52', c[0]) + P('48,62 60,52 68,66 64,72 72,86 58,92', c[2])
+    + P('36,38 20,42 23,30 34,30', c[3]) + P('36,38 24,40 25,33', c[1]) + P('34,30 36,38 38,46 48,62 52,42 48,26', c[0]) + P('48,62 60,52 58,42 52,42', c[2])
+    + P('48,26 68,10 74,13 56,36 52,42', c[1]) + P('48,26 34,30 52,42 56,36', c[0]) + P('56,36 74,13 74,19 58,40', c[2]) + P('58,42 57,40 73,27 75,31 60,52', c[2]) + P('57,40 72,22 73,27 58,42', '#7e2b2b')
+    + P('68,10 74,9 76,14 72,16', '#15181b') + P('49,33 55,29 53,34', '#15181b'); };
+const bLaurel = f => [1, -1].map(s => `<g transform="translate(50 0) scale(${s} 1)"><path d="M3 93 Q31 86 31 48" fill="none" stroke="${f}" stroke-width="2"/>` + [[9, 91, 75], [18, 86, 58], [25, 78, 40], [29.5, 68, 22], [31.5, 57, 8], [31, 47, -5]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="6.6" transform="rotate(${a + 32} ${x} ${y})" fill="${f}"/><ellipse cx="${x - 4}" cy="${y - 4}" rx="2.6" ry="5.6" transform="rotate(${a - 38} ${x - 4} ${y - 4})" fill="${f}" opacity=".85"/>`).join('') + '</g>').join('');
+const WHITEW = ['#eef3f6', '#c3ced6', '#ffffff', '#93a1ab'];
+function badgeArt(i, M){ const f = M[4], d = M[3];
+  switch(i){
+    case 0: return bPaw(50, 54, 1.75, f);
+    case 1: return bPaw(39, 66, 1.15, f) + bPaw(61, 40, 1.15, f);
+    case 2: return [['50,22 57,47', 1], ['50,22 43,47', .7], ['78,52 57,47', .7], ['78,52 57,58', 1], ['50,84 57,58', .7], ['50,84 43,58', 1], ['22,52 43,58', .7], ['22,52 43,47', 1]].map(([p, a]) => `<polygon points="${p} 50,52" fill="${f}" opacity="${a}"/>`).join('');
+    case 3: return bPaw(35, 80, 0.8, f) + bPaw(53, 62, 0.8, f) + bPaw(40, 43, 0.8, f) + bPaw(60, 27, 0.8, f);
+    case 4: return bClaws(f, d);   // claw marks
+    case 5: return bHead(50, 55, 52, 'gray');
+    case 6: return bHead(50, 60, 46, 'black') + bStar(50, 26, 9, f);
+    case 7: return bLaurel(d) + bHead(50, 54, 42, 'white');   // a wise white wolf in a wreath
+    case 8: return `<path d="M50 8 L88 20 L84.5 62 Q79 88 50 103 Q21 88 15.5 62 L12 20 Z" fill="#0d2a48" opacity=".8"/><circle cx="60" cy="40" r="21" fill="#ffe9a8"/>` + bStar(24, 28, 3.5, '#fff') + bStar(22, 60, 2.5, '#fff') + bStar(80, 66, 3, '#fff') + `<g transform="translate(5 14) scale(.88)">${bHowl(WHITEW)}</g>`;   // howling at the moon
+    case 9: return `<path d="M18 40 Q34 28 50 38 T82 34" fill="none" stroke="#c9ffe9" stroke-width="4" opacity=".8"/><path d="M18 50 Q34 40 50 48 T82 44" fill="none" stroke="#b9a8ff" stroke-width="3" opacity=".7"/>` + bHead(50, 64, 40, 'white') + bStar(30, 26, 4, f) + bStar(72, 22, 5, f) + bStar(80, 46, 3, f);
+  } }
+let bId = 0;
+function badge(i, size){ const M = MET[TIER[i]], id = 'bc' + (bId++);
+  return `<svg class="badge" width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 100 112"><clipPath id="${id}"><path d="M50 8 L88 20 L84.5 62 Q79 88 50 103 Q21 88 15.5 62 L12 20 Z"/></clipPath>
+    <path d="M50 2 L94 16 L90 63 Q84 93 50 110 Q16 93 10 63 L6 16 Z" fill="${M[3]}"/><path d="M50 8 L88 20 L84.5 62 Q79 88 50 103 Q21 88 15.5 62 L12 20 Z" fill="${M[1]}"/>
+    <polygon points="50,8 12,20 15.5,62 50,56" fill="${M[0]}" opacity=".7"/><polygon points="50,8 88,20 84.5,62 50,56" fill="${M[0]}" opacity=".25"/>
+    <polygon points="15.5,62 50,56 50,103 21,88" fill="${M[2]}" opacity=".45"/><polygon points="84.5,62 50,56 50,103 79,88" fill="${M[2]}" opacity=".8"/><g clip-path="url(#${id})">${badgeArt(i, M)}</g></svg>`; }
+
+// =====================================================================
+//  HOWL POINTS AND TITLES: points you earn in every game and keep forever (saved on this device).
+//  Enough points gives you a new title, and titles unlock maps.
+// =====================================================================
+const TITLES = [['Pup', 0], ['Yearling', 100], ['Scout', 300], ['Tracker', 600], ['Hunter', 1000], ['Pack Leader', 1500], ['Alpha', 2500], ['Elder', 4000], ['Legend', 6000], ['Spirit of the Wild', 10000]];
+const PARK_TITLE = {'Yellowstone': 1, 'Grand Teton': 2, 'Glacier': 3, 'Denali': 4, 'Voyageurs': 5, 'Isle Royale': 6}, ICE_AGE_TITLE = 8;   // which title opens which maps
+const HOWL = {year: 10, pup: 2, win: 5, newMap: 5, rating: {Struggling: 5, Surviving: 10, Thriving: 25, Legendary: 50}, pups50: 100, wins25: 100, age12: 75, section: 150};
+// what's saved: pts = your points, maps = maps you've played, pups / wins = totals from every game, done = milestones you already got
+let myHowl = {pts: 0, maps: [], pups: 0, wins: 0, done: {}};
+try { myHowl = {...myHowl, ...JSON.parse(localStorage.getItem('wolfHowl') || '{}')}; } catch(e){ console.warn('could not read your Howl Points', e); }
+const titleAt = pts => { let i = 0; while(i + 1 < TITLES.length && pts >= TITLES[i + 1][1]) i++; return i; };
+const myTitle = () => titleAt(myHowl.pts);
+const titleFor = i => MAPS[i].park ? PARK_TITLE[MAPS[i].name] || 0 : MAPS[i].section === 'iceage' ? ICE_AGE_TITLE : 0;   // the title a map needs (0 = open)
+const unlocksAt = t => t === ICE_AGE_TITLE ? 'all the Ice Age maps' : Object.keys(PARK_TITLE).find(n => PARK_TITLE[n] === t) || '';
+const sectionOf = m => m.park ? 'National Parks' : {isles: 'Seawolf Isles', species: 'Wolves Around the World', iceage: 'Ice Age'}[m.section] || 'Wolf Maps';
+function addHowl(n, key, what, note){
+  if(TEST) return;
+  const before = myTitle();
+  myHowl.pts += n; if(game.hp) game.hp[key] = (game.hp[key] || 0) + n;
+  try { localStorage.setItem('wolfHowl', JSON.stringify(myHowl)); } catch(e){ console.warn('could not save your Howl Points', e); }
+  if(!game.over) howlCard(n, what, note);
+  refreshHowl();
+  const now = myTitle(); if(now === before) return;
+  showMapButtons();
+  const opened = []; for(let t = before + 1; t <= now; t++) if(unlocksAt(t)) opened.push(unlocksAt(t));
+  const next = TITLES[now + 1], rays = Array.from({length: 16}, (_, k) => `<polygon points="200,200 ${[-0.09, 0.09].map(q => [200 + 260 * Math.cos(k * Math.PI / 8 + q), 200 + 260 * Math.sin(k * Math.PI / 8 + q)].map(v => v.toFixed(1)).join(',')).join(' ')}"/>`).join('');
+  queueEvent({cls: 'titleUp', title: 'New title', text: `<svg class="rays" viewBox="0 0 400 400">${rays}</svg><span class="upBadge">${badge(now, 140)}</span><span class="upName">${TITLES[now][0]}</span>
+    You have <b>${myHowl.pts.toLocaleString()}</b> Howl Points.${next ? ` Next title: <b>${next[0]}</b> at ${next[1].toLocaleString()}.` : ' That is the highest title there is!'}${opened.length ? `<span class="upOpen">You unlocked ${opened.join(' and ')}!</span>` : ''}`,
+    buttons: [{label: 'Awesome!', main: true}]});
+}
+// milestones: big bonuses you can get one time each
+function milestone(id, ok, n, what){ if(TEST || !ok || myHowl.done[id]) return; myHowl.done[id] = true; addHowl(n, 'miles', what, 'Milestone'); }
+function howlGameStart(){
+  game.hp = {}; const name = MAPS[MAP].name; if(TEST) return;
+  if(!myHowl.maps.includes(name)){ myHowl.maps.push(name); addHowl(HOWL.newMap, 'map', 'New map', `First time on ${name}`); }
+  for(const sec of new Set(MAPS.map(sectionOf))) milestone('section ' + sec, MAPS.every(m => sectionOf(m) !== sec || myHowl.maps.includes(m.name)), HOWL.section, `Played every map in ${sec}`);
+}
+function howlPups(n){ myHowl.pups += n; addHowl(HOWL.pup * n, 'pups', n === 1 ? 'A pup grew up' : `${n} pups grew up`, 'They made it to 1 year old'); milestone('pups50', myHowl.pups >= 50, HOWL.pups50, 'Raised 50 pups in all'); }
+function howlWin(other){ myHowl.wins++; addHowl(HOWL.win, 'wins', 'Fight won', `Against the ${other}`); milestone('wins25', myHowl.wins >= 25, HOWL.wins25, 'Won 25 fights in all'); }
+// gold cards at the top of the screen. They wait while a box is open, then fade after 4 seconds (tap to close).
+function howlCard(n, what, note){
+  const box = $('howlCards'), el = document.createElement('div'); el.className = 'howlCard'; el.secs = 4;
+  el.innerHTML = `<b>+${n} Howl Points</b> · ${what}${note ? `<span>${note}</span>` : ''}`; el.onclick = () => el.remove();
+  box.prepend(el); while(box.children.length > 3) box.lastChild.remove();
+}
+setInterval(() => { if(modalOpen || battleOpen) return; for(const el of [...$('howlCards').children]){ el.secs--; if(el.secs < 1) el.classList.add('fade'); if(el.secs < 0) el.remove(); } }, 1000);
+const PAW_SVG = `<svg class="hpPaw" viewBox="-12 -13 24 24">${bPaw(0, 0, 1, '#f2c14e')}</svg>`;
+function refreshHowl(){
+  const t = myTitle(); $('titleName').textContent = TITLES[t][0]; $('ringBadge').innerHTML = badge(t, 40);
+  $('howlBar').innerHTML = `${PAW_SVG}<b>${myHowl.pts.toLocaleString()}</b><small>Howl Points</small>`;
+}
+const progressHTML = () => { const t = myTitle(), a = TITLES[t], z = TITLES[t + 1];
+  return `<div class="howlProg"><span>${PAW_SVG} <b>${myHowl.pts.toLocaleString()}</b> Howl Points</span><div class="bar"><div style="width:${z ? (myHowl.pts - a[1]) / (z[1] - a[1]) * 100 : 100}%;background:var(--gold)"></div></div><span>${z ? `Next: <b>${z[0]}</b> (${z[1].toLocaleString()})` : 'Highest title!'}</span></div>`; };
+function showTitles(){
+  const t = myTitle(); $('panelBack').classList.add('onTop');
+  openPanel(`<h2>Titles</h2>${progressHTML()}<div class="titleGrid">${TITLES.map(([n, pts], i) => `<div class="${i > t ? 'locked' : i === t ? 'now' : ''}">${badge(i, 78)}<b>${n}</b><small>${i > t ? pts.toLocaleString() + ' points' : i === t ? 'Your title' : 'Earned'}</small>${unlocksAt(i) ? `<small class="opens">${i > t ? 'Unlocks' : 'Unlocked'} ${unlocksAt(i)}</small>` : ''}</div>`).join('')}</div>
+    <div class="btns"><button class="main" onclick="showHowlChart()">How to earn Howl Points</button></div>`, true);
+}
+function showHowlChart(){
+  const row = (a, n, done) => `<tr><td>${done ? '✓ ' : ''}${a}</td><td>+${n}</td></tr>`, R = HOWL.rating, secs = [...new Set(MAPS.map(sectionOf))];
+  $('panelBack').classList.add('onTop');
+  openPanel(`<h2>Howl Points</h2><p>You earn them in every game. You never lose them, and they raise your title.</p><table class="howlTable">
+    <tr><th colspan="2">During a game</th></tr>${row('Each year you lead your pack', HOWL.year)}${row('Each pup that grows up (turns 1)', HOWL.pup)}${row('Each fight you win', HOWL.win)}${row('First game on a new map', HOWL.newMap)}
+    <tr><th colspan="2">When your wolf's life ends</th></tr>${Object.keys(R).map(k => row(k + ' legacy', R[k])).join('')}
+    <tr><th colspan="2">Milestones (one time each)</th></tr>${row(`Raise 50 pups in all (${Math.min(50, myHowl.pups)} so far)`, HOWL.pups50, myHowl.done.pups50)}${row(`Win 25 fights in all (${Math.min(25, myHowl.wins)} so far)`, HOWL.wins25, myHowl.done.wins25)}${row('Live to 12 years old', HOWL.age12, myHowl.done.age12)}
+    ${secs.map(x => row(`Play every map in ${x}`, HOWL.section, myHowl.done['section ' + x])).join('')}</table>
+    <div class="btns"><button onclick="showTitles()">Back to titles</button></div>`);
+}
+$('howlBar').onclick = showTitles;
+
 // THE SEAWOLF ISLES unlock one at a time: get a Legendary legacy on one island to open the next
 function islesOpen(){ try { return Math.max(1, parseInt(localStorage.getItem('wolfIsles')) || 1); } catch(e){ return 1; } }
-const mapLocked = i => !TEST && MAPS[i].isle !== undefined && MAPS[i].isle >= islesOpen();
+const mapLocked = i => !TEST && ((MAPS[i].isle !== undefined && MAPS[i].isle >= islesOpen()) || titleFor(i) > myTitle());
+const lockText = i => { const t = titleFor(i); return t ? `Earn the ${TITLES[t][0]} title (${TITLES[t][1].toLocaleString()} Howl Points) to unlock ` : `Get a Legendary legacy on ${prevIsle(i)} to unlock `; };
 const prevIsle = i => MAPS.find(m => m.isle === MAPS[i].isle - 1).name;
 function unlockNextIsle(rank){   // returns the name of the island you just opened, or ''
   const k = MAPS[MAP].isle; if(rank !== 'Legendary' || k === undefined || k !== islesOpen() - 1) return '';
@@ -3952,11 +4278,12 @@ function beginGame(){
   sfx('howl');
   const nearPlace = features[cFeat[game.player.den]];
   log(`The ${game.player.name} claimed land${nearPlace ? ' near ' + nearPlace.name : ''}.`);
-  uiDirty = true;
+  uiDirty = true; $('howlCards').innerHTML = '';
   if(game.druid) queueEvent({title: `Secret unlocked: the Druid Peak Pack`, text: `You are <b>wolf ${setup.name}</b>, leader of the legendary <b>Druid Peak Pack</b>:${game.player.wolves.length} wolves living in Lamar Valley, the best elk country in Yellowstone. Your mate is ${game.player.wolves[1].name}.<br><br>Every pack in the park knows your name. Keep it that way for as long as you live (wolves can live up to ${MAX_AGE_YEARS} years).`,
     fact: 'The real Druid Peak Pack lived in Lamar Valley from 1996 to 2010. Around 2000 it grew to 37 wolves, one of the biggest packs ever recorded. Its leaders, wolves 21 and 42, are some of the most famous wolves in the world.', buttons: [{label: "Let's go!", main: true}]});
   else queueEvent({title: `Welcome, ${setup.name}`, text: `You lead the <b>${game.player.name}</b>: ${game.player.wolves.length} wolves. It's early spring, and pups will be born in April.<br><br>You are ${ageText(game.player.wolves[0])} old, and wolves can live up to ${MAX_AGE_YEARS}. Keep your pack fed, defend your land, and grow for as long as you live. Other packs are watching.`,
     fact: 'A real wolf pack is a family: usually a mother and father (the breeding pair) and their pups from the last few years.', buttons: [{label: "Let's go!", main: true}]});
+  howlGameStart();
 }
 
 // =====================================================================
@@ -3968,6 +4295,7 @@ const paused = () => !game.started || game.over || game.speed === 0 || modalOpen
 function loop(t){
   const dt = Math.min(0.1, (t - (lastT || t)) / 1000); lastT = t;
   if(!paused()){ dayAcc += dt * game.speed; while(dayAcc >= SECONDS_PER_DAY && !paused()){ dayAcc -= SECONDS_PER_DAY; simulateDay(); } }
+  showDeaths();
   if(uiDirty){ uiDirty = false; updateUI(); }
   drawMap();
   requestAnimationFrame(loop);
@@ -3990,6 +4318,7 @@ function buildWorld(i){
 }
 const P0 = () => game.player;
 function init(){
+  refreshHowl();
   const t0 = performance.now();
   buildWorld(clamp(params.has('map') ? +params.get('map') : TEST ? 0 : savedMap(), 0, MAPS.length - 1));
   resize();
@@ -4072,7 +4401,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v8';
+const OFF_CACHE = 'wolf-pack-v9';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
