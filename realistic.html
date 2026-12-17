@@ -4102,15 +4102,9 @@ const bStar = (x, y, r, f) => { const p = []; for(let k = 0; k < 10; k++){ const
 const bHead = (x, y, s, fur) => wolfSVG(fur, 'amber').replace('<svg ', `<svg x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" `);
 // one claw cut: thin at both ends, fat in the middle, with a torn edge
 const bClaw = (x, y, len, w, f) => `<path transform="translate(${x} ${y}) rotate(24)" d="M0 ${-len / 2} C${w * 0.9} ${-len * 0.22} ${w} ${len * 0.12} ${w * 0.1} ${len / 2} C${-w * 0.35} ${len * 0.2} ${-w * 0.55} ${len * 0.08} ${-w * 0.3} ${-len * 0.02} L${-w * 0.75} ${-len * 0.08} C${-w * 0.5} ${-len * 0.25} ${-w * 0.2} ${-len * 0.4} 0 ${-len / 2} Z" fill="${f}"/>`;
-const bClaws = (f, d) => [[29, 55, 46], [43, 51, 62], [57, 52, 64], [71, 56, 48]].map(([x, y, l]) => bClaw(x + 1.6, y + 1.8, l, 9, d) + bClaw(x, y, l, 9, f)).join('');
+const bClaws = (f, d) => [[28, 56, 46], [43, 52, 64], [58, 52, 66], [73, 56, 48]].map(([x, y, l]) => bClaw(x + 1.1, y + 1.2, l, 5, d) + bClaw(x, y, l, 5, f)).join('');
 // low-poly wolf howling, seen from the side (nose up and to the right)
-const bHowl = (c) => { const P = (pts, f) => `<polygon points="${pts}" fill="${f}"/>`;   // c = main, dark, light, ear
-  return P('38,46 27,60 31,63 18,82 22,104 46,104 48,62', c[1]) + P('48,62 46,104 70,104 72,86 64,72 68,66 60,52', c[0]) + P('48,62 60,52 68,66 64,72 72,86 58,92', c[2])
-    + P('36,38 20,42 23,30 34,30', c[3]) + P('36,38 24,40 25,33', c[1]) + P('34,30 36,38 38,46 48,62 52,42 48,26', c[0]) + P('48,62 60,52 58,42 52,42', c[2])
-    + P('48,26 68,10 74,13 56,36 52,42', c[1]) + P('48,26 34,30 52,42 56,36', c[0]) + P('56,36 74,13 74,19 58,40', c[2]) + P('58,42 57,40 73,27 75,31 60,52', c[2]) + P('57,40 72,22 73,27 58,42', '#7e2b2b')
-    + P('68,10 74,9 76,14 72,16', '#15181b') + P('49,33 55,29 53,34', '#15181b'); };
 const bLaurel = f => [1, -1].map(s => `<g transform="translate(50 0) scale(${s} 1)"><path d="M3 93 Q31 86 31 48" fill="none" stroke="${f}" stroke-width="2"/>` + [[9, 91, 75], [18, 86, 58], [25, 78, 40], [29.5, 68, 22], [31.5, 57, 8], [31, 47, -5]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="6.6" transform="rotate(${a + 32} ${x} ${y})" fill="${f}"/><ellipse cx="${x - 4}" cy="${y - 4}" rx="2.6" ry="5.6" transform="rotate(${a - 38} ${x - 4} ${y - 4})" fill="${f}" opacity=".85"/>`).join('') + '</g>').join('');
-const WHITEW = ['#eef3f6', '#c3ced6', '#ffffff', '#93a1ab'];
 function badgeArt(i, M){ const f = M[4], d = M[3];
   switch(i){
     case 0: return bPaw(50, 54, 1.75, f);
@@ -4121,7 +4115,8 @@ function badgeArt(i, M){ const f = M[4], d = M[3];
     case 5: return bHead(50, 55, 52, 'gray');
     case 6: return bHead(50, 60, 46, 'black') + bStar(50, 26, 9, f);
     case 7: return bLaurel(d) + bHead(50, 54, 42, 'white');   // a wise white wolf in a wreath
-    case 8: return `<path d="M50 8 L88 20 L84.5 62 Q79 88 50 103 Q21 88 15.5 62 L12 20 Z" fill="#0d2a48" opacity=".8"/><circle cx="60" cy="40" r="21" fill="#ffe9a8"/>` + bStar(24, 28, 3.5, '#fff') + bStar(22, 60, 2.5, '#fff') + bStar(80, 66, 3, '#fff') + `<g transform="translate(5 14) scale(.88)">${bHowl(WHITEW)}</g>`;   // howling at the moon
+    case 8: return `<path d="M50 8 L88 20 L84.5 62 Q79 88 50 103 Q21 88 15.5 62 L12 20 Z" fill="#0d2a48" opacity=".85"/><circle cx="50" cy="45" r="27" fill="#ffe9a8"/><circle cx="36" cy="30" r="3.5" fill="#f3d685"/><circle cx="60" cy="25" r="2.6" fill="#f3d685"/><circle cx="51" cy="33" r="2" fill="#f3d685"/>`
+      + [[21, 27, 3.6], [80, 28, 4.2], [20, 50, 2.4], [82, 52, 2.6], [27, 73, 3.4], [74, 74, 3], [50, 94, 2.6]].map(([x, y, r]) => bStar(x, y, r, '#fff')).join('') + bHead(50, 60, 46, 'white');   // white wolf, moon, and stars
     case 9: return `<path d="M18 40 Q34 28 50 38 T82 34" fill="none" stroke="#c9ffe9" stroke-width="4" opacity=".8"/><path d="M18 50 Q34 40 50 48 T82 44" fill="none" stroke="#b9a8ff" stroke-width="3" opacity=".7"/>` + bHead(50, 64, 40, 'white') + bStar(30, 26, 4, f) + bStar(72, 22, 5, f) + bStar(80, 46, 3, f);
   } }
 let bId = 0;
@@ -4401,7 +4396,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v9';
+const OFF_CACHE = 'wolf-pack-v10';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
