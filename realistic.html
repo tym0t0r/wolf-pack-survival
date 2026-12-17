@@ -208,7 +208,11 @@
     box-shadow:inset 0 0 0 2px rgba(0,0,0,.65),inset 0 8px 16px rgba(0,0,0,.65)}
   #goBtn{width:min(340px,70vw);padding:clamp(12px,2.4vh,20px);border-radius:14px;border:2px solid #8a6514;background:linear-gradient(180deg,#ffd76a,#f2c14e 45%,#d9a12c);color:#2a1d04;
     font-weight:900;font-size:clamp(22px,4vh,32px);letter-spacing:3px;text-transform:uppercase;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 8px 22px rgba(0,0,0,.55)}
-  #goBtn:hover{filter:brightness(1.08)}
+  #contBtn{width:min(380px,78vw);padding:clamp(9px,1.8vh,15px) 14px;border-radius:14px;border:2px solid #8a6514;background:linear-gradient(180deg,#ffd76a,#f2c14e 45%,#d9a12c);color:#2a1d04;font-weight:900;font-size:clamp(20px,3.8vh,30px);letter-spacing:2.5px;text-transform:uppercase;line-height:1.15;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 8px 22px rgba(0,0,0,.55)}
+  #contBtn small{display:block;margin-top:3px;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;color:#4a3608;line-height:1.3}
+  #goBtn.second{width:min(240px,52vw);padding:clamp(7px,1.4vh,11px);font-size:clamp(14px,2.4vh,18px);letter-spacing:2px;color:#f2e6cc;border:1px solid rgba(196,164,104,.55);background:linear-gradient(180deg,rgba(46,50,54,.97),rgba(22,25,28,.97));box-shadow:0 6px 16px rgba(0,0,0,.5)}
+  @media (max-height:500px){ #goBtn.second{width:170px} #start{gap:10px} }
+  #contBtn:hover,#goBtn:hover{filter:brightness(1.08)}
   #homeTabs{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:34px}
   #homeTabs button{width:88px;height:88px;padding:0 0 0 4px;border-radius:0 18px 18px 0;border-left:none;font-size:40px;line-height:1;display:flex;align-items:center;justify-content:center}
   #homeTabs button:hover{filter:brightness(1.2)}
@@ -421,6 +425,7 @@
 </div></div>
 <div id="start" class="back" hidden>
   <div id="homeRing" class="frame-wood"><div id="startWolf"></div></div>
+  <button id="contBtn" hidden></button>
   <button id="goBtn">Play</button>
   <div id="homeTabs">
     <button id="tabRecords" class="panel" title="Pack records" aria-label="Pack records"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11H9v3c0 4 3 7 7 7M34 11h5v3c0 4-3 7-7 7" fill="none" stroke="#c9922a" stroke-width="3"/><polygon points="14,8 24,8 24,28 17,24 14,16" fill="#d9a12c"/><polygon points="24,8 34,8 34,16 31,24 24,28" fill="#ffd76a"/><polygon points="14,8 34,8 33,10.5 15,10.5" fill="#fff3c4"/><polygon points="21,27 27,27 26,34 22,34" fill="#b9842a"/><polygon points="13,40 14,34 24,34 24,40" fill="#c9922a"/><polygon points="24,34 34,34 35,40 24,40" fill="#f2c14e"/></svg></button>
@@ -3190,6 +3195,7 @@ function endOfLife(P, me){
   sfx('sadHowl');
   const left = P.wolves.filter(w => w.alive), [rank, words] = legacyRating(left.length);
   if(!TEST) saveRecords(true, left.length, rank);
+  clearSave();   // this life is over
   const opened = TEST ? '' : unlockNextIsle(rank);
   if(HOWL.rating[rank]) addHowl(HOWL.rating[rank], 'rating', rank);
   milestone('age12', me && me.age >= MAX_AGE_YEARS * DAYS_PER_YEAR, HOWL.age12, 'Lived to 12 years old');
@@ -3215,7 +3221,7 @@ function queueEvent(ev){
 }
 function nextEvent(){
   if(battleOpen) return;
-  const ev = events.shift();
+  const ev = shownEvent = events.shift();
   if(!ev){ modalOpen = false; $('eventBack').hidden = true; return; }
   modalOpen = true;
   const box = $('event'); box.className = 'panel modal' + (ev.cls ? ' ' + ev.cls : '');
@@ -3223,10 +3229,11 @@ function nextEvent(){
   const bs = box.querySelector('.btns');
   for(const b of ev.buttons || [{label: 'OK', main: true}]){
     const el = document.createElement('button'); el.innerHTML = b.label; if(b.main) el.className = 'main'; if(b.cls) el.className = b.cls;
-    el.onclick = () => { $('eventBack').hidden = true; modalOpen = false; inAction = true; if(b.act) b.act(); checkPlayer(); inAction = false; uiDirty = true; nextEvent(); };
+    el.onclick = () => { $('eventBack').hidden = true; modalOpen = false; inAction = true; if(b.act) b.act(); checkPlayer(); inAction = false; uiDirty = true; nextEvent(); if(!modalOpen) saveGame(); };
     bs.appendChild(el);
   }
   $('eventBack').hidden = false;
+  if(!hasChoice(ev)) saveGame();
 }
 // leaving the home screen: the name badge goes back to normal (it comes back when the game starts)
 function leaveHome(){ document.body.classList.remove('home'); view.s = fitS; centerView(); $('hud').hidden = true; $('mapsScreen').hidden = true; $('factsScreen').hidden = true; $('worldScreen').hidden = true; }
@@ -3789,13 +3796,14 @@ function useCode(){
 // ---- START OVER: erases progress for good, so it asks first and shows your code as a backup ----
 function askStartOver(){
   $('panelBack').classList.add('onTop');
-  openPanel(`<h2>Start over?</h2><p>This erases ${progressText(myProgress())}. It also erases your pack records. <b>You can't undo it.</b></p><p>Your wolf's look and your settings stay the same.</p>
+  openPanel(`<h2>Start over?</h2><p>This erases ${progressText(myProgress())}. It also erases your pack records and your saved game. <b>You can't undo it.</b></p><p>Your wolf's look and your settings stay the same.</p>
     <p>Want a backup? Save this code first. It can bring back everything except your list of last lives:</p><div class="codeBox" id="myCode">${makeCode()}</div><div class="setRow"><button onclick="copyCode()" id="copyBtn">Copy code</button></div>
     <div class="setRow"><button onclick="openHomeSettings()">Cancel</button><button class="danger" onclick="startOver()">Yes, erase everything</button></div>`);
 }
 function startOver(){
   if(TEST || !onHome()) return;
   for(const k of ['wolfHowl', 'wolfFeats', RECORDS_KEY, 'wolfIsles', 'wolfRecent']) localStorage.removeItem(k);
+  clearSave();
   myHowl = newHowl(); feats = newFeats(); feats.wait = newWait() - 1; saveFeats();
   refreshHowl(); if(mapLocked(MAP)) pickMap(0); else showMapButtons();
   closePanel(); toast('Fresh start!');
@@ -3815,7 +3823,7 @@ function askEndGame(){
 // start a fresh game without reloading the page (so the music never stops).
 // again = true: skip the home screen and start over on the same map.
 function backToHome(again){
-  countGame();
+  countGame(); clearSave();
   const wasDruid = game.druid, druidName = setup.name;
   events.length = 0; modalOpen = false; inAction = false; battleOpen = false; camGoal = null; mapBattles.length = 0;
   $('eventBack').hidden = true; closePanel(); $('hint').hidden = true; $('tip').hidden = true; $('bigWord').className = '';
@@ -3832,10 +3840,10 @@ function backToHome(again){
     buildWorld(MAP); refreshAvatar(); showMapButtons();
     $('loading').hidden = true;
     if(again){   // same map, brand new world: go straight to picking your spot (Druid games restart as Druid)
-      if(wasDruid) becomeDruid(parseInt(druidName)); else $('goBtn').onclick();
+      if(wasDruid) becomeDruid(parseInt(druidName)); else pickSpot();
       return;
     }
-    $('start').hidden = false; document.body.classList.add('home'); $('hud').hidden = false; homeView();
+    $('start').hidden = false; document.body.classList.add('home'); $('hud').hidden = false; homeView(); showContinue();
   }, 40);
 }
 function openPanel(html, wide){ const el = $('panel'); el.className = 'panel modal' + (wide ? ' wide' : ''); el.innerHTML = `<button class="close" onclick="closePanel()">✕</button>` + html; $('panelBack').hidden = false; panelOpen = true; }
@@ -4058,6 +4066,7 @@ function helpHTML(){
     <p><b>Prey:</b> every map has its own animals to hunt. Tap an area of the map to see which prey live there.</p>
     <p><b>National Parks:</b> Yellowstone, Grand Teton, Glacier, Denali, Voyageurs, and Isle Royale are built from real places: the real mountains, rivers, lakes, and names (a pack far from any of them gets a made-up place name). Each park has the prey that really lives there. Each park unlocks with a title: Yellowstone with Yearling, Grand Teton with Scout, Glacier with Tracker, Denali with Hunter, Voyageurs with Pack Leader, and Isle Royale with Alpha.</p>
     <p><b>Starting:</b> press <b>Play</b>, then tap where you want your territory. It needs a free den site close by. Only den sites you can use are shown.</p>
+    <p><b>Continue your game:</b> the game saves by itself, even when you close the app. Tap <b>Continue</b> on the home screen to keep playing. There is one saved game on each device. It's gone when your wolf's life ends, when you press <b>End game</b> or <b>Restart</b>, or when you start a new game.</p>
     <p><b>Speed:</b> the buttons at the bottom pause the game or make it go faster. On a computer, the space bar pauses.</p>
     <p><b>Food:</b> your pack hunts by itself every day. Better land (more prey) means more food. Use <b>Hunting</b> to pick the prey.</p>
     <p><b>Territory:</b> turn on <b>Mark territory</b>, then tap or drag on empty land next to yours. Bigger packs can hold more land. Marking land right next to another pack makes them angry. To give land up, turn on <b>Unmark territory</b> and tap or drag on your own land (you can't give up your den, or land that would cut your territory in two). Areas along a shore or lake that are partly water can be marked too.</p>
@@ -4718,10 +4727,87 @@ $('homeSet').onclick = openHomeSettings;
 $('tabHelp').onclick = showHomeHelp;
 $('tabRecords').onclick = showRecords;
 $('tabFacts').onclick = openFacts;
-$('goBtn').onclick = () => {
+// =====================================================================
+//  CONTINUE YOUR GAME (2026-12-16): the game saves itself on this device every few seconds, after every choice,
+//  and when you close the app. There is one saved game. It's gone when your wolf's life ends or you start a new game.
+// =====================================================================
+const SAVE_KEY = 'wolfSavedGame', SAVE_INFO_KEY = 'wolfSavedInfo', SAVE_VERSION = 1, SAVE_EVERY = 4000;   // SAVE_EVERY: real milliseconds
+let lastSave = 0, savedDay = -1, shownEvent = null;
+const saveInfo = () => { try { return localStorage.getItem(SAVE_KEY) ? JSON.parse(localStorage.getItem(SAVE_INFO_KEY)) : null; } catch(e){ return null; } };
+function clearSave(){ if(TEST) return; localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_INFO_KEY); savedDay = -1; showContinue(); }
+// A box with a choice in it can't be saved. Then the last save (from just before the box) is kept, and the choice comes up again.
+const hasChoice = ev => ev.cls !== 'titleUp' && (ev.buttons || []).some(b => b.act);
+const canSave = () => !TEST && game.started && !game.over && !!game.player && !battleOpen && !deaths.length && !events.some(hasChoice) && !(modalOpen && shownEvent && hasChoice(shownEvent));
+const pairs = (arr, keep) => { const o = []; for(let c = 0; c < NC; c++) if(keep(arr[c])) o.push(c, Math.round(arr[c] * 1e8) / 1e8); return o; };   // only the areas that aren't normal
+const DROP_WOLF = ['pos', 'off', 'spd', 'solo', 'fxUntil'];   // where each dot is on the screen: not worth saving
+const trim = (o, drop) => Object.fromEntries(Object.entries(o).filter(([k]) => !drop.includes(k)));
+function saveGame(){
+  if(!canSave()) return false;
+  const P = game.player, living = [...packs.flatMap(p => p.wolves), ...lone.map(L => L.w)], ids = new Set(living.map(w => w.id)), old = new Map();
+  for(const w of living) for(const id of w.family) if(!ids.has(id) && wolfById.has(id)) old.set(id, wolfById.get(id));   // parents and grandparents who are gone still matter (no breeding with family)
+  const F = game.ft, d = game.dis, data = {v: SAVE_VERSION, map: MAPS[MAP].name,
+    game: trim(game, ['player', 'alphaDied', 'ft', 'dis', 'myNames', 'packWords', 'selected']), player: P.id, names: [...(game.myNames || [])], words: [...(game.packWords || [])],
+    ft: F && {...F, visitor: F.visitor ? F.visitor.id : null}, dis: d && {...d, cells: [...d.cells], hit: [...d.hit]},
+    packs: packs.map(p => ({...trim(p, ['rgb', 'wolves']), wolves: p.wolves.map(w => w.id)})), lone: lone.filter(L => !L.gone && L.w.alive).map(L => ({...L, w: L.w.id})),
+    wolves: living.map(w => trim(w, DROP_WOLF)), old: [...old.values()].map(w => ({id: w.id, name: w.name, sex: w.sex, age: w.age, coat: w.coat, mother: w.mother, father: w.father, family: w.family, traits: w.traits, alive: w.alive})),
+    features: features.map(f => ({...f})), dens: denSites, depl: pairs(depl, v => v < 0.999), burn: pairs(burnDay, v => v > -9999), used: [...usedNames], next: [nextWolfId, nextTag, ysTag], sky: skyTime, log: logLines,
+    setup: {...setup}, av: {...AV}, easy: easyColors};
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); localStorage.setItem(SAVE_INFO_KEY, JSON.stringify({pack: P.name, map: data.map, year: yearOf(), wolves: P.wolves.filter(w => w.alive).length})); }
+  catch(e){ console.warn('could not save your game', e); return false; }
+  lastSave = performance.now(); savedDay = game.day; return true;
+}
+function autoSave(){ if(game.day !== savedDay && performance.now() - lastSave > SAVE_EVERY) saveGame(); }
+document.addEventListener('visibilitychange', () => { if(document.hidden) saveGame(); }); addEventListener('pagehide', () => saveGame());
+
+function loadGame(data){   // put everything back the way it was
+  if(data.v !== SAVE_VERSION) throw new Error('this save is from a different version');
+  const mi = MAPS.findIndex(m => m.name === data.map); if(mi < 0) throw new Error('no map called ' + data.map);
+  buildWorld(mi);   // the land is the same every time; everything that lives on it comes from the save
+  Object.assign(setup, data.setup); Object.assign(AV, data.av);
+  features.length = 0; features.push(...data.features);
+  for(let c = 0; c < NC; c++){ const x = (c % CW + 0.5) * CELL, y = (((c / CW) | 0) + 0.5) * CELL; let bd = 1e12; features.forEach((f, i) => { const q = (f.x - x) ** 2 + (f.y - y) ** 2; if(q < bd){ bd = q; cFeat[c] = i; } }); }
+  wolfById.clear(); for(const w of [...data.old, ...data.wolves]) wolfById.set(w.id, w);
+  packs = data.packs.map(p => ({...p, rgb: hexToRgb(p.color), wolves: p.wolves.map(id => wolfById.get(id))})); lone = data.lone.map(L => ({...L, w: wolfById.get(L.w)}));
+  owner.fill(-1); for(const p of packs) for(const c of p.cells) owner[c] = p.id;
+  denSites = data.dens; depl.fill(1); for(let k = 0; k < data.depl.length; k += 2) depl[data.depl[k]] = data.depl[k + 1];
+  usedNames.clear(); for(const n of data.used) usedNames.add(n); [nextWolfId, nextTag, ysTag] = data.next;
+  Object.assign(game, data.game, {player: packs[data.player], alphaDied: null, pendingAsk: false, selected: -1, choosingDen: false, over: false, started: true, myNames: new Set(data.names), packWords: new Set(data.words),
+    ft: data.ft && {...data.ft, visitor: VISITORS.find(v => v.id === data.ft.visitor) || null}, dis: data.dis && {...data.dis, cells: new Set(data.dis.cells), hit: new Set(data.dis.hit)}});
+  burnDay.fill(-9999); for(let k = 0; k < data.burn.length; k += 2) burnDay[data.burn[k]] = data.burn[k + 1];
+  updateDisaster(); if(data.easy !== easyColors) recolorPacks();
+  skyTime = data.sky; logLines = data.log; terrDirty = true; terrStamp++; heatDirty = true; getSeasonCanvas(seasonOf());
+}
+function continueGame(){
+  let data; try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){ console.warn('could not read the saved game', e); } if(!data){ clearSave(); return; }
+  $('loading').textContent = 'Finding your pack...'; $('loading').hidden = false;
+  setTimeout(() => {
+    try { loadGame(data); } catch(e){ console.error('could not open the saved game', e); game.started = false; game.player = null; loadProfile(); buildWorld(savedMap()); refreshAvatar(); showMapButtons(); homeView(); $('loading').hidden = true; toast("Sorry, that saved game won't open"); return; }
+    const P = game.player; $('start').hidden = true; leaveHome(); $('loading').hidden = true; showMapButtons();
+    for(const id of ['hud', 'side', 'sideBtn', 'top', 'log', 'setBtn']) $(id).hidden = false;
+    $('playerName').textContent = setup.name; $('packName').textContent = P.name; refreshAvatar(); updateProfile(); refreshHowl(); $('log').innerHTML = logLines.slice(0, 5).join('');
+    setMarkMode(null); setSpeed(1); savedDay = game.day; lastSave = performance.now(); updateUI();
+    queueEvent({title: `Welcome back, ${setup.name}`, text: `The <b>${P.name}</b> has <b>${P.wolves.filter(w => w.alive).length} wolves</b>. It's ${dateText()}, year ${yearOf()}.`, buttons: [{label: 'Keep going!', main: true}]});
+  }, 40);
+}
+// the home screen: with a saved game, Continue is the big gold button and Play turns into New game
+function showContinue(){
+  const i = saveInfo(); $('contBtn').hidden = !i; $('goBtn').classList.toggle('second', !!i); $('goBtn').textContent = i ? 'New game' : 'Play';
+  if(i) $('contBtn').innerHTML = `Continue<small>${i.pack} · ${i.wolves} ${i.wolves === 1 ? 'wolf' : 'wolves'} · Year ${i.year} · ${i.map}</small>`;
+}
+let newGameAction = null;
+function askNewGame(go){   // starting a new game replaces the saved one, so check first
+  const i = onHome() && saveInfo(); if(!i){ go(); return; }
+  newGameAction = go; $('panelBack').classList.add('onTop');
+  openPanel(`<h2>Start a new game?</h2><p>Your saved game with the <b>${i.pack}</b> (year ${i.year}, ${i.map}) will be gone for good.</p>
+    <div class="setRow"><button onclick="closePanel()">Cancel</button><button class="danger" onclick="closePanel(); clearSave(); newGameAction()">Yes, new game</button></div>`);
+}
+$('contBtn').onclick = continueGame;
+
+$('goBtn').onclick = () => askNewGame(pickSpot);
+function pickSpot(){
   $('start').hidden = true; leaveHome(); game.choosingDen = true;
   $('hint').innerHTML = 'Tap where you want your territory.<br><span class="small">It needs a free den site close by. Your pack will move into that den.</span>'; $('hint').hidden = false;
-};
+}
 // SECRET: the hidden paw on the start screen makes you the Druid Peak Pack,
 // the famous Yellowstone pack that ruled Lamar Valley from 1996 to 2010.
 // gens: how many years before last spring each of the other wolves was born (0 = pups from last spring)
@@ -4765,7 +4851,7 @@ function druidStart(name){
   if(MAP !== 3){ $('loading').textContent = 'Building Yellowstone...'; $('loading').hidden = false; setTimeout(() => { buildWorld(3); showMapButtons(); $('loading').hidden = true; go(); }, 40); }
   else go();
 }
-$('druidBtn').onclick = showDruidPick;
+$('druidBtn').onclick = () => askNewGame(showDruidPick);
 function beginGame(){
   for(const id of ['hud', 'side', 'sideBtn', 'top', 'log', 'setBtn']) $(id).hidden = false;
   game.started = true; game.lastSeason = seasonOf();
@@ -4790,7 +4876,7 @@ const paused = () => !game.started || game.over || game.speed === 0 || modalOpen
 function loop(t){
   const dt = Math.min(0.1, (t - (lastT || t)) / 1000); lastT = t;
   if(!paused()){ dayAcc += dt * game.speed; while(dayAcc >= SECONDS_PER_DAY && !paused()){ dayAcc -= SECONDS_PER_DAY; simulateDay(); } }
-  showDeaths();
+  showDeaths(); autoSave();
   if(uiDirty){ uiDirty = false; updateUI(); }
   drawMap();
   requestAnimationFrame(loop);
@@ -4813,7 +4899,7 @@ function buildWorld(i){
 }
 const P0 = () => game.player;
 function init(){
-  refreshHowl();
+  refreshHowl(); showContinue();
   const t0 = performance.now();
   buildWorld(clamp(params.has('map') ? +params.get('map') : TEST ? 0 : savedMap(), 0, MAPS.length - 1));
   resize();
@@ -4825,7 +4911,7 @@ function init(){
     refreshAvatar();
     createPlayerPack(denForArea(best), best); beginGame();
     document.body.setAttribute('data-dens', denSites.length + ' sites, ' + denSites.filter(denFree).length + ' free, player extra dens ' + extraDens(game.player));
-    if(params.has('choose')){ game.started = false; game.choosingDen = true; for(const id of ['hud', 'side', 'sideBtn', 'top', 'log', 'setBtn']) $(id).hidden = true; for(const c of [...game.player.cells]) releaseCell(c); packs.pop(); game.player = null; hoverCell = best; $('goBtn').onclick(); requestAnimationFrame(loop); return; }
+    if(params.has('choose')){ game.started = false; game.choosingDen = true; for(const id of ['hud', 'side', 'sideBtn', 'top', 'log', 'setBtn']) $(id).hidden = true; for(const c of [...game.player.cells]) releaseCell(c); packs.pop(); game.player = null; hoverCell = best; pickSpot(); requestAnimationFrame(loop); return; }
     const days = +params.get('days') || 0, trace = [];
     for(let i = 0; i < days && (!game.over || params.has('keepgoing')); i++){
       simulateDay();
@@ -4896,7 +4982,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v18';
+const OFF_CACHE = 'wolf-pack-v19';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
