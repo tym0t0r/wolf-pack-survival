@@ -97,7 +97,9 @@
   /* ---------- top middle: date + speed ---------- */
   #top{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:7px 14px;z-index:4;display:flex;align-items:center;gap:12px}
   #seasonIcon{font-size:28px}
+  #dial{width:32px;height:32px;flex:0 0 32px} #dial svg{width:100%;height:100%;display:block}
   #date{font-size:15px;font-weight:700;min-width:170px}
+  @media (max-width:1180px){ #date{min-width:126px} }
   #date small{display:block;color:var(--muted);font-weight:400;font-size:12px}
   .speed{display:flex;gap:4px}
   .speed button{min-width:38px;height:32px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:13px}
@@ -300,7 +302,8 @@
   .editGrid{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
   .setRow.col{flex-direction:column}
   .setRow button.go{background:var(--gold);color:#222;border-color:var(--gold)}
-  .setLine{display:flex;align-items:center;gap:16px;margin:16px 0} .setLine>div{flex:1} .setLine b{display:block;font-size:15px} .setLine small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+  .traits{display:block;font-size:11.5px;color:#e3cf9a;padding-left:15px} .traitNote{display:block;margin-top:7px;font-size:13px;color:#e3cf9a}
+  .setLine{display:flex;align-items:center;gap:16px;margin:14px 0} .setLine>div{flex:1} .setLine b{display:block;font-size:15px} .setLine small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--muted)}
   .switch{flex:0 0 54px;height:30px;padding:0;border-radius:15px;border:1px solid var(--line);background:#11171e;position:relative;transition:background .2s} .switch i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#9aa4ae;transition:left .2s,background .2s} .switch.on{background:var(--gold)} .switch.on i{left:27px;background:#222}
   .codeBox{margin:12px 0 0;padding:14px;border-radius:10px;background:#0f1419;border:1px solid rgba(242,193,78,.4);font:700 18px/1.6 Consolas,Menlo,monospace;letter-spacing:1px;text-align:center;color:#f5e2b0;word-spacing:4px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
   .editWolf{width:220px;height:220px;border-radius:50%;overflow:hidden;margin:0 auto;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);box-shadow:0 0 0 6px #4a2e17,0 0 0 8px #1a0f06}
@@ -353,6 +356,7 @@
   @media (max-width:700px){
     #top{top:auto;bottom:8px;left:8px;right:8px;transform:none;justify-content:space-between;padding:5px 10px;gap:8px}
     #date{min-width:0}
+    table.list td,table.list th{padding-left:3px;padding-right:3px} .traits{padding-left:0}
     #side{max-height:calc(100% - 240px)}
     .speed button{min-width:36px}
     #setBtn{right:8px;bottom:62px;width:40px;height:40px}
@@ -388,6 +392,7 @@
 <div id="top" class="panel" hidden>
   <span id="seasonIcon">🌱</span>
   <div id="date">March 1<small>Spring · Year 1</small></div>
+  <div id="dial" hidden></div>
   <div class="speed" id="speed">
     <button data-speed="0" title="Pause (space)">⏸</button>
     <button data-speed="1" class="on" title="Normal">▶</button>
@@ -1672,7 +1677,7 @@ const params = new URLSearchParams(location.search);
 const TEST = params.has('test');
 const game = {day: 0, speed: 1, started: false, over: false, choosingDen: false, layer: 'territory', mark: false, selected: -1,
   lastSeason: null, player: null, alphaDied: null, pendingAsk: false, stats: {pupsBorn: 0, biggest: 0, wins: 0, losses: 0}};
-const setup = {name: 'Wolf', sex: 'M', coat: 'gray', color: '#e53935'};
+const setup = {name: 'Wolf', sex: 'M', coat: 'gray', color: '#e53935', trait: ''};   // trait: your wolf's personality ('' = surprise me)
 let packs = [], lone = [], logLines = [];
 const deathTally = {}, birthTally = {n: 0, disp: 0};
 let familyLitters = 0;
@@ -1720,13 +1725,33 @@ function wolfName(sex){
 }
 function randomCoat(){ const r = rand(); return r < 0.52 ? 'gray' : r < 0.9 ? 'black' : r < 0.95 ? 'white' : 'tan'; }
 const wolfById = new Map();   // every wolf ever born, so we can look up family
+// ---- things you can turn on and off in the home screen settings (saved on this device) ----
+const OPTIONS_KEY = 'wolfOptions', options = {night: true, personality: true};
+try { Object.assign(options, JSON.parse(localStorage.getItem(OPTIONS_KEY) || '{}')); } catch(e){ console.warn('could not read your settings', e); }
+function setOption(key, on){ options[key] = on; try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(options)); } catch(e){ console.warn('could not save your settings', e); } openHomeSettings(); }
+
+// ---- WOLF PERSONALITIES: every wolf has one or two, and pups often get one from a parent. [name, what it does] ----
+const TRAITS = {brave: ['Brave', 'fights better, but gets hurt more'], shy: ['Shy', 'weaker in fights, but rarely gets hurt'], nose: ['Sharp Nose', 'helps the pack catch more prey'], fast: ['Fast', 'helps the pack catch deer, caribou, and other quick prey'],
+  caretaker: ['Caretaker', 'keeps the pups in your pack safer'], loyal: ['Loyal', 'never leaves the pack'], wanderer: ['Wanderer', 'more likely to leave and start its own pack'], tough: ['Tough', 'heals twice as fast and gets through hard times better'],
+  trouble: ['Troublemaker', 'makes other packs more likely to attack'], peace: ['Peacemaker', 'makes other packs less likely to attack'], lucky: ['Lucky', 'might survive one time when it should have died'], leader: ['Born Leader', 'helps the whole pack hunt and fight a little better']};
+const TRAIT_CLASH = [['brave', 'shy'], ['loyal', 'wanderer'], ['trouble', 'peace']];   // nobody is both
+const hasTrait = (w, t) => options.personality && !!w.traits && w.traits.includes(t);
+const countTrait = (p, t, max) => { if(!options.personality) return 0; let n = 0; for(const w of p.wolves) if(w.alive && w.age >= 360 && w.traits.includes(t) && ++n >= max) break; return n; };   // grown wolves only, up to max
+function rollTraits(m, f){
+  const all = Object.keys(TRAITS), fam = [...(m ? m.traits : []), ...(f ? f.traits : [])], got = [fam.length && rand() < 0.55 ? pick(fam) : pick(all)];
+  if(rand() < 0.3){ const t = pick(all); if(t !== got[0] && !TRAIT_CLASH.some(c => c.includes(t) && c.includes(got[0]))) got.push(t); }
+  return got;
+}
+const traitNames = w => options.personality && w.traits ? w.traits.map(t => TRAITS[t][0]).join(', ') : '';
+const traitLine = w => traitNames(w) ? `<br><br>Personality: <b>${traitNames(w)}</b> <span style="color:var(--muted)">(${w.traits.map(t => TRAITS[t][1]).join('; ')})</span>` : '';
+
 function newWolf(sex, age, o = {}){
   const mother = o.mother || 0, father = o.father || 0;
   const m = wolfById.get(mother), f = wolfById.get(father);
   // family = parents + grandparents
   const family = [mother, father, m ? m.mother : 0, m ? m.father : 0, f ? f.mother : 0, f ? f.father : 0].filter(Boolean);
   const w = {id: nextWolfId++, tag: nextTag++, name: o.name || wolfName(sex), sex, age, coat: o.coat || randomCoat(),
-    injury: null, injDays: 0, mother, father, family, alive: true};
+    injury: null, injDays: 0, mother, father, family, alive: true, traits: o.traits || rollTraits(m, f)};
   wolfById.set(w.id, w);
   return w;
 }
@@ -2023,7 +2048,7 @@ function createPlayerPack(den, center, opt = {}){
   // recolor any rival with a color close to the player's
   for(const q of packs){ if(q === P) continue; const d = Math.abs(q.rgb[0] - P.rgb[0]) + Math.abs(q.rgb[1] - P.rgb[1]) + Math.abs(q.rgb[2] - P.rgb[2]); if(d < 110){ q.color = pickColor(); q.rgb = hexToRgb(q.color); } }
   const pYrs = opt.parentYears || 3;
-  const alpha = newWolf(setup.sex, 360 * pYrs + 200, {name: setup.name, coat: setup.coat});
+  const alpha = newWolf(setup.sex, 360 * pYrs + 200, {name: setup.name, coat: setup.coat, traits: TRAITS[setup.trait] ? [setup.trait] : undefined});
   const mate = newWolf(setup.sex === 'M' ? 'F' : 'M', 360 * pYrs + 40, opt.mateName ? {name: opt.mateName} : undefined);
   P.wolves.push(alpha, mate); P.alphaId = alpha.id; P.mateId = mate.id;
   const mom = alpha.sex === 'F' ? alpha : mate, dad = alpha.sex === 'M' ? alpha : mate;
@@ -2169,6 +2194,36 @@ function drawFlames(S){   // fire and smoke
       g.addColorStop(0, `rgba(255,214,110,${0.85 * f})`); g.addColorStop(0.4, `rgba(255,118,24,${0.6 * f})`); g.addColorStop(1, 'rgba(160,20,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y - r * 0.25, r * 0.72, r * 1.15, 0, 0, Math.PI * 2); ctx.fill(); } }
   ctx.restore();
 }
+// DAY AND NIGHT: one full day takes DAY_SECONDS of real time at every game speed, and stops when you pause.
+// (A game day is only 1.5 seconds, so a night for each one would just flash.) It only changes how the map looks.
+const DAY_SECONDS = 60;
+// [time, red, green, blue] time: 0 = sunrise, 0.5 = sunset, 0.76 = the middle of the night. The map's colors get multiplied by these.
+const SKY = [[0, 255, 202, 166], [0.08, 255, 241, 222], [0.2, 255, 255, 255], [0.42, 255, 255, 255], [0.48, 255, 214, 152], [0.54, 238, 146, 120], [0.61, 126, 108, 168], [0.69, 62, 78, 140], [0.84, 62, 78, 140], [0.93, 134, 108, 160], [1, 255, 202, 166]];
+let skyTime = 0.15, skyLast = 0, moonCv = null, dialNow = '';
+function skyColor(p){ let i = 0; while(i < SKY.length - 2 && p > SKY[i + 1][0]) i++; const a = SKY[i], b = SKY[i + 1], t = clamp((p - a[0]) / (b[0] - a[0]), 0, 1); return [1, 2, 3].map(k => Math.round(a[k] + (b[k] - a[k]) * t)); }
+function moonlight(){   // the moon shining on the water
+  if(moonCv) return moonCv; const cv = moonCv = document.createElement('canvas'); cv.width = MAP_W; cv.height = MAP_H; const g = cv.getContext('2d'), mx = MAP_W * 0.8, q = g.createRadialGradient(mx, MAP_H * 0.16, 0, mx, MAP_H * 0.16, 560);
+  q.addColorStop(0, 'rgba(196,214,255,.8)'); q.addColorStop(0.25, 'rgba(120,150,220,.4)'); q.addColorStop(1, 'rgba(60,80,150,0)'); g.fillStyle = q; g.fillRect(0, 0, MAP_W, MAP_H);
+  const r = mulberry32(21); for(let k = 0; k < 620; k++){ const y = r() * MAP_H, x = mx + (r() + r() - 1) * (40 + y * 0.32); g.fillStyle = `rgba(226,236,255,${0.2 + r() * 0.45})`; g.fillRect(x, y, 4 + r() * 9, 1); }
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(waterMask(), 0, 0, MAP_W, MAP_H); return cv;
+}
+function drawNight(S, zoom, W, H){
+  const now = performance.now(), dt = Math.min(0.1, (now - skyLast) / 1000); skyLast = now;
+  if(!options.night){ if(dialNow){ dialNow = ''; $('dial').hidden = true; } return; }
+  if(!paused()) skyTime = (skyTime + dt / DAY_SECONDS) % 1;
+  const p = skyTime, dark = clamp(Math.min((p - 0.55) / 0.12, (0.97 - p) / 0.12), 0, 1), look = p > 0.57 && p < 0.95 ? 'night' : p > 0.45 || p < 0.06 ? 'low' : 'day';
+  if(look !== dialNow){ dialNow = look; const d = $('dial'); d.hidden = false; d.title = {night: 'Night', low: p > 0.4 ? 'Sunset' : 'Sunrise', day: 'Day'}[look];
+    d.innerHTML = look === 'night' ? '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#1a2547"/><path d="M22 23A9 9 0 1 1 18 7a7.4 7.4 0 0 0 4 16Z" fill="#e8edff"/><circle cx="25" cy="10" r="1" fill="#fff"/><circle cx="27" cy="17" r=".8" fill="#fff"/></svg>' : `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="${look === 'low' ? '#b8603f' : '#4d93c9'}"/><circle cx="17" cy="${look === 'low' ? 22 : 17}" r="7.5" fill="#ffd45e"/></svg>`; }
+  const c = skyColor(p); if(c[0] + c[1] + c[2] > 762) return;   // broad daylight: nothing to paint
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${c})`; ctx.fillRect(0, 0, W, H);
+  if(dark > 0){ ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = dark; ctx.drawImage(moonlight(), view.x, view.y, MAP_W * view.s, MAP_H * view.s);
+    for(const q of packs){ if(q.dead) continue; const [X, Y] = S((q.den % CW + 0.5) * CELL, (((q.den / CW) | 0) + 0.5) * CELL), r = clamp(4.6 * CELL * view.s, 16, 170); if(X < -r || Y < -r || X > W + r || Y > H + r) continue;   // a warm glow at every den
+      const g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, 'rgba(255,190,96,.6)'); g.addColorStop(0.35, 'rgba(255,150,60,.24)'); g.addColorStop(1, 'rgba(255,130,40,0)'); ctx.fillStyle = g; ctx.fillRect(X - r, Y - r, r * 2, r * 2); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = `rgba(255,226,130,${0.95 * dark})`; const e = clamp(1.4 * Math.sqrt(zoom), 1.4, 2.6);   // wolf eyes shine in the dark
+    const eyes = w => { if(!w.pos || w.fxUntil > now) return; const [X, Y] = S(w.pos[0], w.pos[1]); ctx.beginPath(); ctx.arc(X - e, Y - 0.4, e * 0.62, 0, 7); ctx.arc(X + e, Y - 0.4, e * 0.62, 0, 7); ctx.fill(); };
+    for(const q of packs) if(!q.dead) for(const w of q.wolves) eyes(w); for(const L of lone) eyes(L.w); }
+  ctx.restore();
+}
 function drawWeather(W, H){   // blowing snow or sand over the whole screen
   const d = game.dis; if(!d || (d.kind !== 'blizzard' && d.kind !== 'sandstorm')) return;
   const snow = d.kind === 'blizzard', t = performance.now() / 1000, n = Math.round(W * H / 3400);
@@ -2227,7 +2282,7 @@ function huntersOf(p){
 function availability(p, pr, m){ let s = 0; const hab = cHab[pr]; for(const c of p.cells) s += hab[c] * preyMult(pr, c, m) * depl[c] * cDis[c]; return s * (p.isPlayer && game.dis && game.dis.shelter ? 0.6 : 1); }   // waiting out a storm: less hunting
 function huntOdds(p, pr, m, n){
   const I = PI(pr), avail = availability(p, pr, m), enc = 1 - Math.exp(-avail / (6 * AREA));
-  const sb = seasonBonus(pr, m), chance = clamp(enc * I.success * groupFactor(pr, n) * sb.chance, 0, 0.95);
+  const sb = seasonBonus(pr, m), skill = 1 + 0.04 * countTrait(p, 'nose', 3) + 0.04 * countTrait(p, 'leader', 2) + (pr === 'deer' || pr === 'caribou' ? 0.06 * countTrait(p, 'fast', 3) : 0), chance = clamp(enc * I.success * groupFactor(pr, n) * sb.chance * skill, 0, 0.95);
   return {avail, enc, chance, meat: I.meat * sb.meat, danger: I.danger, expected: chance * I.meat * sb.meat};
 }
 function bestPrey(p, m, n){
@@ -2251,7 +2306,9 @@ function hunt(p, m){
     }
     if(o.danger > 0 && rand() < o.danger * (ok ? 1 : 0.5)){
       const hs = p.wolves.filter(w => w.alive && w.age >= 300 && !w.injury);
-      if(hs.length){ const w = pick(hs), bad = rand() < 0.25; injure(w, bad ? 'serious' : 'minor', 'prey');
+      for(const w of [...hs]) if(hasTrait(w, 'brave')) hs.push(w);   // brave wolves go in first
+      let w = hs.length && pick(hs); if(w && hasTrait(w, 'shy') && rand() < 0.5) w = null;   // shy wolves hang back
+      if(w){ const bad = rand() < 0.25; injure(w, bad ? 'serious' : 'minor', 'prey');
         if(p.isPlayer) log(`${w.name} was ${I.kick} and ${bad ? 'badly ' : ''}hurt.`); }
     }
   }
@@ -2289,11 +2346,14 @@ function healthDay(p, w, m){
   if(w.injury === 'serious'){ risk += p.cond < 40 ? 0.008 : 0.004; cause = WOUND_CAUSE[w.injFrom] || 'from hunting injuries'; }
   if(w.injury === 'mange'){ risk += (m === 11 || m < 3) ? 0.0015 : 0.0002; cause = 'from mange and the cold'; }
   if(p.cond < 20){ const s = (20 - p.cond) / 20; risk += s * (w.age < 360 ? 0.012 : (y > 9 || w.injury) ? 0.008 : 0.002); if(rand() < 0.7) cause = 'from hunger'; }
+  if(risk < 1){ if(w.age < 360) risk *= 1 - 0.12 * countTrait(p, 'caretaker', 3); if(hasTrait(w, 'tough')) risk *= 0.7; }
   if(rand() < risk){ killWolf(p, w, cause); return; }
-  if(w.injury){ w.injDays--; if(w.injDays <= 0){ if(p.isPlayer) log(`${w.name} has healed.`); w.injury = null; } }
+  if(w.injury){ w.injDays -= hasTrait(w, 'tough') ? 2 : 1; if(w.injDays <= 0){ if(p.isPlayer) log(`${w.name} has healed.`); w.injury = null; } }
 }
+function luckSaves(w){ if(!hasTrait(w, 'lucky') || w.luckUsed || rand() < 0.5) return false; w.luckUsed = true; return true; }   // Lucky works one time at most
 function killWolf(p, w, cause){
   if(!w.alive) return;
+  if(!/old age|in the fight$/.test(cause) && luckSaves(w)){ injure(w, 'serious'); if(p && p.isPlayer) log(`${w.name} almost died ${cause}, but got lucky!`); return; }
   w.alive = false; w.cause = cause;
   deathTally[cause] = (deathTally[cause] || 0) + 1;
   if(w.age < 360) RS.pupsDied++; else RS.adultCauses[cause] = (RS.adultCauses[cause] || 0) + 1;
@@ -2387,7 +2447,7 @@ function giveBirth(p){
   if(p.isPlayer){
     game.stats.pupsBorn += n;
     const f = pups.filter(w => w.sex === 'F').length;
-    queueEvent({title: 'Pups are born!', text: `${mom.name} gave birth to <b>${n} pups</b> in the den (${f} female, ${n - f} male): ${pups.map(w => w.name).join(', ')}.`,
+    queueEvent({title: 'Pups are born!', text: `${mom.name} gave birth to <b>${n} pups</b> in the den (${f} female, ${n - f} male): ${pups.map(w => w.name + (traitNames(w) ? ` (${traitNames(w)})` : '')).join(', ')}.`,
       fact: 'Real wolf pups are born blind and deaf and weigh about half a kilogram. They stay in the den for about 3 weeks while the whole pack brings food.',
       buttons: [{label: 'Welcome, little ones!', main: true}]});
   }
@@ -2401,24 +2461,25 @@ function distemper(p){
 }
 
 // ---- young wolves leave home to find mates (real wolves do this at 1-3 years old) ----
+const leaveRate = w => hasTrait(w, 'loyal') ? 0 : hasTrait(w, 'wanderer') ? 2.5 : 1;
 function dispersal(p){
   if(p.isPlayer){
     if(game.pendingAsk) return;
     for(const w of p.wolves){
       if(w.id === p.alphaId || w.id === p.mateId || w.visitor) continue;   // visitors from far away stay
-      if(w.age >= 430 && w.age <= 1300 && rand() < 0.0012){ askDisperse(p, w); return; }
+      if(w.age >= 430 && w.age <= 1300 && rand() < 0.0012 * leaveRate(w)){ askDisperse(p, w); return; }
     }
     return;
   }
   for(const w of [...p.wolves]){
-    if(w.age >= 400 && w.age <= 1200 && w.id !== p.momId && w.id !== p.dadId && rand() < 0.0012 * (p.wolves.length > 10 ? 2 : 1)){
+    if(w.age >= 400 && w.age <= 1200 && w.id !== p.momId && w.id !== p.dadId && rand() < 0.0012 * leaveRate(w) * (p.wolves.length > 10 ? 2 : 1)){
       removeFromPack(p, w); makeLone(w, p.den, p.name); birthTally.disp++;
     }
   }
 }
 function askDisperse(p, w){
   game.pendingAsk = true;
-  queueEvent({title: `${w.name} is leaving`, text: `${w.name}, your ${ageText(w)} old ${sexWord(w)}, is leaving the pack to find a mate and start a new pack.`,
+  queueEvent({title: `${w.name} is leaving`, text: `${w.name}, your ${ageText(w)} old ${sexWord(w)}, is leaving the pack to find a mate and start a new pack.${traitLine(w)}`,
     fact: 'Most real wolves leave their family between 1 and 3 years old, because they can\'t breed with family. Some travel hundreds of kilometers. One famous wolf, OR-7, walked over 1,600 km!',
     buttons: [
       {label: 'Goodbye, ' + w.name, main: true, act: () => { game.pendingAsk = false; if(!w.alive) return; removeFromPack(p, w); const L = makeLoneRet(w, p.den, p.name); L.asked = true; log(`${w.name} left to find a new home.`); }}
@@ -2449,7 +2510,7 @@ function loneDay(m){
   // a lone male and a lone female can meet and start a brand new pack
   const ok = L => !L.gone && L.w.alive && L.w.age >= 500;
   for(const a of lone){ if(!ok(a) || a.w.sex !== 'M') continue;
-    for(const b of lone){ if(!ok(b) || b.w.sex !== 'F' || Math.hypot(a.x - b.x, a.y - b.y) > 8 * LIN || rand() > 0.05) continue;
+    for(const b of lone){ if(!ok(b) || b.w.sex !== 'F' || Math.hypot(a.x - b.x, a.y - b.y) > 8 * LIN || rand() > (hasTrait(a.w, 'wanderer') || hasTrait(b.w, 'wanderer') ? 0.12 : 0.05)) continue;
       const den = findDenSite((a.x + b.x) / 2, (a.y + b.y) / 2, 10 * LIN, 2 * BUF()); if(den < 0) continue;
       const p = newPack(den, pickColor(), false); if(easyColors){ p.color = easyColorFor(p, packs.filter(q => !q.dead && q !== p)); p.rgb = hexToRgb(p.color); }
       p.wolves.push(a.w, b.w); a.gone = b.gone = true;
@@ -2464,7 +2525,7 @@ function askJoinLone(L){
   sfx('join');
   const w = L.w, P = game.player;
   const mateNote = (!P.mateId && w.sex !== (P.wolves.find(x => x.id === P.alphaId) || {}).sex && w.age >= 660) ? ` ${heShe(w)} could become your alpha's mate!` : '';
-  queueEvent({title: 'A lone wolf approaches', text: `${w.name}, a ${ageText(w)} old ${w.coat} ${sexWord(w)}, ${L.from ? `left the ${L.from} and ` : ''}has been wandering alone for ${L.days} days. ${heShe(w)} wants to join your pack.${mateNote}`,
+  queueEvent({title: 'A lone wolf approaches', text: `${w.name}, a ${ageText(w)} old ${w.coat} ${sexWord(w)}, ${L.from ? `left the ${L.from} and ` : ''}has been wandering alone for ${L.days} days. ${heShe(w)} wants to join your pack.${mateNote}${traitLine(w)}`,
     fact: 'Real packs sometimes adopt unrelated wolves, especially young males. Life alone is hard: many lone wolves die before they find a pack or a mate.',
     buttons: [
       {label: 'Welcome them', main: true, act: () => { if(w.alive && !L.gone){ L.gone = true; joinPlayer(w); } }},
@@ -2509,7 +2570,7 @@ function weekly(m){
 }
 function askJoinFrom(p, w){
   sfx('join');
-  queueEvent({title: `A wolf from the ${p.name}`, text: `${w.name}, a ${ageText(w)} old ${sexWord(w)} from the ${p.name}, wants to leave ${w.sex === 'F' ? 'her' : 'his'} family and join yours.${p.cond < 30 ? ' Their pack is starving.' : ''}`,
+  queueEvent({title: `A wolf from the ${p.name}`, text: `${w.name}, a ${ageText(w)} old ${sexWord(w)} from the ${p.name}, wants to leave ${w.sex === 'F' ? 'her' : 'his'} family and join yours.${p.cond < 30 ? ' Their pack is starving.' : ''}${traitLine(w)}`,
     fact: 'Wolves sometimes switch packs, especially when their own pack is hungry or crowded.',
     buttons: [
       {label: 'Accept', main: true, act: () => { if(!w.alive || p.dead) return; removeFromPack(p, w); joinPlayer(w); p.anger = Math.min(10, p.anger + 1); }},
@@ -2526,12 +2587,13 @@ function wolfPower(w){
   let p = (y < 2 ? 0.55 : (w.sex === 'M' ? 1.25 : 1.0)) * (SIZE_MULT[w.size] || 1);
   if(w.sex === 'M' && y >= 5 && y < 9) p *= 1.15;   // real: experienced older males help packs win
   if(y >= 9) p *= 0.75;
+  if(hasTrait(w, 'brave')) p *= 1.2; if(hasTrait(w, 'shy')) p *= 0.8;
   if(w.injury === 'minor') p *= 0.6;
   if(w.injury === 'serious') p *= 0.15;
   if(w.injury === 'mange') p *= 0.7;
   return p;
 }
-function fightStrength(p){ let s = 0; for(const w of p.wolves) s += wolfPower(w); return s * (0.6 + 0.4 * p.cond / 100); }
+function fightStrength(p){ let s = 0; for(const w of p.wolves) s += wolfPower(w); return s * (0.6 + 0.4 * p.cond / 100) * (1 + 0.05 * countTrait(p, 'leader', 2)); }
 function winChance(att, def){ const a = fightStrength(att), d = fightStrength(def) * 1.15; return (a * a) / (a * a + d * d + 1e-9); } // defenders fight harder at home
 function battle(att, def){
   RS.battles = (RS.battles || 0) + 1;
@@ -2568,9 +2630,11 @@ function casualties(p, pd, ps, pm, res){
     if(!w.alive || !isFighter(w)) continue;
     const r = rand(); let die = pd * (w.injury ? 1.6 : 1);
     if(p.isPlayer && w.id === p.alphaId) die *= 0.4;
-    if(r < die){ res.fates.push({p, w, fate: 'dead'}); res.dead[p.id].push(w.name); }
-    else if(r < die + ps){ res.fates.push({p, w, fate: 'serious'}); res.hurt[p.id].push(w.name + ' (badly)'); }
-    else if(r < die + ps + pm){ res.fates.push({p, w, fate: 'minor'}); res.hurt[p.id].push(w.name); }
+    const risk = hasTrait(w, 'brave') ? 1.25 : hasTrait(w, 'shy') ? 0.5 : 1; die *= Math.min(1, risk * 1.2);
+    if(r < die && luckSaves(w)){ res.fates.push({p, w, fate: 'serious'}); res.hurt[p.id].push(w.name + ' (badly, and lucky to be alive)'); }
+    else if(r < die){ res.fates.push({p, w, fate: 'dead'}); res.dead[p.id].push(w.name); }
+    else if(r < die + ps * risk){ res.fates.push({p, w, fate: 'serious'}); res.hurt[p.id].push(w.name + ' (badly)'); }
+    else if(r < die + (ps + pm) * risk){ res.fates.push({p, w, fate: 'minor'}); res.hurt[p.id].push(w.name); }
   }
 }
 function transferCells(from, to, frac){
@@ -2622,6 +2686,7 @@ function aiConsiderAttack(p, m){
     let ch = ratio > 0.9 ? 0.02 + 0.04 * Math.max(0, ratio - 1) : 0;
     if(p.cond < 40) ch *= 2;
     if(q.isPlayer) ch += p.anger * 0.01;
+    ch *= (1 + 0.15 * countTrait(q, 'trouble', 3)) * (1 - 0.15 * countTrait(q, 'peace', 3));
     ch *= sf * 2 / Math.max(2, nb.length) * (MAPS[MAP].fightRate || 1);   // more neighbors doesn't mean more fights in total
     if(rand() < Math.min(ch, 0.35)){
       p.lastAttack = game.day;
@@ -3649,10 +3714,13 @@ let factSwipe = null;
 $('factsScreen').addEventListener('touchstart', e => { factSwipe = e.touches[0].clientX; }, {passive: true});
 $('factsScreen').addEventListener('touchend', e => { if(factSwipe === null) return; const dx = e.changedTouches[0].clientX - factSwipe; factSwipe = null; if(Math.abs(dx) > 50) showFact(factPage + (dx < 0 ? 1 : -1)); });
 addEventListener('keydown', e => { if($('factsScreen').hidden) return; if(e.key === 'ArrowRight') showFact(factPage + 1); if(e.key === 'ArrowLeft') showFact(factPage - 1); if(e.key === 'Escape') $('factsScreen').hidden = true; });
-const easyHTML = () => `<div class="setLine"><div><b>Easy to see colors</b><small>Pack colors that colorblind players can tell apart, and a white edge around your land</small></div><button class="switch${easyColors ? ' on' : ''}" role="switch" aria-checked="${easyColors}" aria-label="Easy to see colors" onclick="setEasyColors(${!easyColors})"><i></i></button></div>`;
+const switchHTML = (title, note, on, act) => `<div class="setLine"><div><b>${title}</b><small>${note}</small></div><button class="switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${title}" onclick="${act}"><i></i></button></div>`;
+const easyHTML = () => switchHTML('Easy to see colors', 'Pack colors that colorblind players can tell apart, and a white edge around your land', easyColors, `setEasyColors(${!easyColors})`);
+const optionsHTML = () => switchHTML('Day and night cycle', options.night ? 'On: the sun sets and rises while you play' : 'Off: it is always daytime', options.night, `setOption('night', ${!options.night})`)
+  + switchHTML('Wolf personalities', options.personality ? 'On: every wolf is different, like Brave, Shy, or Loyal' : 'Off: no personalities', options.personality, `setOption('personality', ${!options.personality})`);
 function openHomeSettings(){
   $('panelBack').classList.add('onTop');
-  openPanel(`<h2>Settings</h2>${soundHTML()}${easyHTML()}
+  openPanel(`<h2>Settings</h2>${soundHTML()}${optionsHTML()}${easyHTML()}
     <div class="setRow col"><button onclick="showProgressCode()">Progress code</button>
     ${installAvailable ? `<button onclick="installApp()">Install as an app</button>` : ''}
     <button class="danger" onclick="askStartOver()">Start over</button></div>`);
@@ -3828,6 +3896,7 @@ function showEditWolf(){
     <div class="editGrid"><div id="editWolf" class="editWolf">${wolfSVG(AV.fur, AV.eyes)}</div><div>
     ${home ? `<label class="field"><span>Your name</span><input id="inName" maxlength="16" value="${setup.name.replace(/"/g, '&quot;')}" oninput="setName(this.value)"></label>
     <div class="field"><span>Your alpha wolf is</span><div class="opts">${[['M', '♂ Male'], ['F', '♀ Female']].map(([v, l]) => `<button class="${setup.sex === v ? 'on' : ''}" onclick="setSetup('sex','${v}')">${l}</button>`).join('')}</div></div>` : ''}
+    ${home && options.personality ? `<div class="field"><span>Personality</span><div class="opts">${[['', 'Surprise me'], ...Object.keys(TRAITS).map(t => [t, TRAITS[t][0]])].map(([t, l]) => `<button class="${setup.trait === t ? 'on' : ''}" onclick="setSetup('trait','${t}')">${l}</button>`).join('')}</div><small class="traitNote">${TRAITS[setup.trait] ? TRAITS[setup.trait][0] + ': ' + TRAITS[setup.trait][1] + '.' : 'You get a random one every game.'}</small></div>` : ''}
     <div class="field"><span>Fur</span><div class="opts">${opt('fur', [['wild', 'Wild'], ['gray', 'Gray'], ['black', 'Black'], ['white', 'White'], ['brown', 'Brown'], ['red', 'Red']])}</div></div>
     <div class="field"><span>Eyes</span><div class="opts">${opt('eyes', EYE_CHOICES)}</div></div>
     <div class="field"><span>Frame</span><div class="opts">${opt('frame', FRAME_CHOICES)}</div></div>
@@ -3841,7 +3910,7 @@ function setAV(k, v){ AV[k] = v; saveProfile(); if(k === 'fur' && game.player){ 
 const PROFILE_KEY = 'wolfProfile';
 function saveProfile(){
   if(TEST) return;
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({name: setup.name, sex: setup.sex, color: setup.color, fur: AV.fur, eyes: AV.eyes, frame: AV.frame})); } catch(e){ console.warn('could not save your wolf', e); }
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({name: setup.name, sex: setup.sex, color: setup.color, trait: setup.trait, fur: AV.fur, eyes: AV.eyes, frame: AV.frame})); } catch(e){ console.warn('could not save your wolf', e); }
 }
 function loadProfile(){
   let p; try { p = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch(e){ return; }
@@ -3849,6 +3918,7 @@ function loadProfile(){
   if(p.name) setup.name = p.name;
   if(p.sex === 'M' || p.sex === 'F') setup.sex = p.sex;
   if(PLAYER_COLORS.includes(p.color)) setup.color = p.color;
+  if(TRAITS[p.trait]) setup.trait = p.trait;
   if(HEAD_FUR[p.fur]){ AV.fur = p.fur; setup.coat = FUR_TO_COAT[p.fur]; }
   if(EYE_HEX[p.eyes]) AV.eyes = p.eyes;
   if(FRAME_CHOICES.some(f => f[0] === p.frame)) AV.frame = p.frame;
@@ -3938,6 +4008,7 @@ function packRanks(P){
   P.wolves.filter(w => !ranks.has(w.id)).forEach(w => ranks.set(w.id, 'Pup'));
   return ranks;
 }
+function traitKey(P){ if(!options.personality) return ''; const have = Object.keys(TRAITS).filter(t => P.wolves.some(w => w.alive && w.traits.includes(t))); return `<p class="small" style="margin-top:8px"><b style="color:var(--gold)">Personalities in your pack.</b> ${have.map(t => `<b>${TRAITS[t][0]}:</b> ${TRAITS[t][1]}.`).join(' ')}</p>`; }
 function showRoster(){
   const P = game.player, ranks = packRanks(P), ORDER = {Alpha: 0, Beta: 1, Delta: 2, Omega: 3, Pup: 4};
   const tag = r => `<span class="tag" style="background:${RANK_STYLE[r][0]};color:${RANK_STYLE[r][1]}">${r === 'Pup' ? 'No rank yet' : r}</span>`;
@@ -3945,10 +4016,10 @@ function showRoster(){
   const rows = [...P.wolves].sort((a, b) => ORDER[ranks.get(a.id)] - ORDER[ranks.get(b.id)] || (b.id === P.alphaId) - (a.id === P.alphaId) || b.age - a.age).map(w => {
     const inj = w.injury === 'serious' ? 'Badly hurt' : w.injury === 'minor' ? 'Hurt' : w.injury === 'mange' ? 'Mange' : 'Healthy';
     const you = w.id === P.alphaId ? ' <span style="color:var(--gold)">(you)</span>' : '';
-    return `<tr><td><span class="dot" style="background:${COAT_DOT[w.coat]};border:1px solid #888"></span><b>${w.name}</b>${you}${w.visitor ? ` <span style="color:var(--gold)">(${VISITORS.find(q => q.id === w.visitor).wolf}${feats.open[w.visitor] ? '' : `, ${game.day - w.visitDay} of ${YEAR} days`})</span>` : ''}${MAPS[MAP].custom === 'yellowstone' ? '' : ` <span style="color:var(--muted)">#${w.tag}${w.sex}</span>`}</td><td>${sexSym(w)} ${sexWord(w)}</td><td>${ageText(w)}</td><td>${STAGE[stage(w)]}</td><td>${tag(ranks.get(w.id))}</td><td>${inj}</td></tr>`;
+    return `<tr><td><span class="dot" style="background:${COAT_DOT[w.coat]};border:1px solid #888"></span><b>${w.name}</b>${you}${w.visitor ? ` <span style="color:var(--gold)">(${VISITORS.find(q => q.id === w.visitor).wolf}${feats.open[w.visitor] ? '' : `, ${game.day - w.visitDay} of ${YEAR} days`})</span>` : ''}${MAPS[MAP].custom === 'yellowstone' ? '' : ` <span style="color:var(--muted)">#${w.tag}${w.sex}</span>`}${traitNames(w) ? `<span class="traits">${traitNames(w)}</span>` : ''}</td><td>${sexSym(w)} ${sexWord(w)}</td><td>${ageText(w)}</td><td>${STAGE[stage(w)]}</td><td>${tag(ranks.get(w.id))}</td><td>${inj}</td></tr>`;
   }).join('');
   openPanel(`<h2>${P.name}</h2><table class="list"><tr><th>Wolf</th><th>Sex</th><th>Age</th><th>Stage</th><th>Role</th><th>Health</th></tr>${rows}</table>
-    <p class="small" style="margin-top:10px"><b>Alpha:</b> you and your mate lead the pack. <b>Beta:</b> the strongest wolf after the alphas. <b>Delta:</b> the middle of the pack. <b>Omega:</b> the lowest rank. Pups get a rank when they turn 1.</p>
+    <p class="small" style="margin-top:10px"><b>Alpha:</b> you and your mate lead the pack. <b>Beta:</b> the strongest wolf after the alphas. <b>Delta:</b> the middle of the pack. <b>Omega:</b> the lowest rank. Pups get a rank when they turn 1.</p>${traitKey(P)}
     <div class="fact">💡 <b>Real wolves:</b> scientists today usually call the alphas the "breeding pair," because a wild pack is really a family: parents and their kids. Stage: pups are under 1 year old, juveniles (yearlings) are 1 to 2, adults are 2 and older.</div>`, true);
 }
 function showHunting(){
@@ -3977,7 +4048,7 @@ function showHomeHelp(){
 function helpHTML(){
   return (`<h2>How to play</h2>
     <p><b>Goal:</b> keep your pack alive and thriving for as long as <i>you</i> live. Wolves can live up to 12 years (most die much sooner). When your wolf dies, the game ends and you see how strong a pack you left behind: Legendary, Thriving, Surviving, or Struggling.</p>
-    <p><b>Your wolf:</b> on the home screen, tap your name badge in the top-left corner to pick your name, male or female, pack color, fur, eyes, and frame. Your wolf is saved on this device, so it stays the same after Play again. You can't change it during a game.</p>
+    <p><b>Your wolf:</b> on the home screen, tap your name badge in the top-left corner to pick your name, male or female, personality, pack color, fur, eyes, and frame. Your wolf is saved on this device, so it stays the same after Play again. You can't change it during a game.</p>
     <p><b>Maps:</b> tap <b>Maps</b> to choose where to play. The Wolf World has eight continents: three islands, the Great Divide (Cedar Coast, High Divide, and Sagebrush Plains are joined together), and the Frozen North (Barren Grounds and Boreal Forest are joined). Each map is played on its own. Tap the <b>globe</b> in the top-right corner to see the whole Wolf World.</p>
     <p><b>Howl Points and titles:</b> you earn Howl Points for every year you lead, every pup that grows up, every fight you win, every new map, and the legacy you leave behind. You keep them forever. More points give you a better title, from Pup all the way to Spirit of the Wild, and titles unlock maps. Tap your Howl Points on the home screen to see every title and how to earn points. There are also <b>special titles</b> you get for doing something special, and you can wear one instead.</p>
     <p><b>Seawolf Isles:</b> a chain of nine small islands in the bottom-right of the Wolf World. Only Seawolf Isle is open at first. Get a <b>Legendary</b> legacy (15 or more wolves left when your wolf dies) on an island to unlock the next one.</p>
@@ -3998,6 +4069,8 @@ function helpHTML(){
     <p><b>New wolves:</b> lone wolves (black dots) and wolves from other packs may ask to join you.</p>
     <p><b>Swimming:</b> on every map, wolves can swim across short stretches of water, like a narrow channel in a lake or the gap to a nearby island, so they can claim land on the other side. On Caribou Coast and Thunder Isle they can swim a little farther (up to about 15 km). Isle Royale is one island in Lake Superior with only a few packs and moose to hunt. Real wolves first reached it by walking across winter ice.</p>
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
+    <p><b>Day and night:</b> the sun sets and rises while you play. One full day takes about a minute at every speed. It only changes how the map looks. You can turn it off in the home screen settings.</p>
+    <p><b>Wolf personalities:</b> every wolf has one or two, and pups often get one from a parent. They really change things: a Brave wolf fights better but gets hurt more, and a Loyal wolf never leaves. See them in the <b>Pack roster</b>. Pick your own wolf's personality by tapping your name badge on the home screen. You can turn personalities off in the home screen settings.</p>
     <p><b>Storms and disasters:</b> these are rare, about one every 5 years. Blizzards and sandstorms make hunting hard, and you choose whether to wait them out. Wildfires burn the prey off the land, but fresh grass brings extra prey back later. In a drought, prey stays near water. In a spring flood, land by the rivers goes underwater for a while. Each kind only happens on maps where it makes sense.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
@@ -4143,7 +4216,7 @@ function drawMap(){
     ctx.globalAlpha = 1; }
   if(!homeBg) for(const p of packs){ if(p.dead) continue; const [X, Y] = S((p.den % CW + 0.5) * CELL, (((p.den / CW) | 0) + 0.5) * CELL); drawDen(X, Y, r, p.isPlayer); }
   // every wolf as a dot, then any battles happening
-  if(!homeBg){ drawDots(S, zoom); drawBattles(S, zoom); if(game.started){ drawFlames(S); drawWeather(W, H); } }
+  if(!homeBg){ drawDots(S, zoom); if(game.started) drawNight(S, zoom, W, H); drawBattles(S, zoom); if(game.started){ drawFlames(S); drawWeather(W, H); } }
   // labels
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   const placed = [];
@@ -4567,7 +4640,7 @@ function checkSavedFeats(){   // the ones that count things from all your games
 function askVisitor(q){
   const sex = rand() < 0.5 ? 'F' : 'M', w = newWolf(sex, 2 * YEAR + Math.floor(rand() * 120), {coat: q.coat}), Her = sex === 'F' ? 'her' : 'him';
   w.visitor = q.id; feats.wait = newWait(); saveFeats();   // the next visitor is 2 to 5 games away
-  queueEvent({title: `${aName(q.wolf).replace(/^a/, 'A')}!`, text: `<span class="visitPic">${wolfSVG(q.fur, 'amber')}</span><b>${w.name}</b>, a 2-year-old ${sexWord(w)} <b>${q.wolf}</b>, has walked here from very far away and wants to join your pack.<br><br>Keep ${Her} alive for <b>1 year</b> to open the <b>${q.map}</b> map.`,
+  queueEvent({title: `${aName(q.wolf).replace(/^a/, 'A')}!`, text: `<span class="visitPic">${wolfSVG(q.fur, 'amber')}</span><b>${w.name}</b>, a 2-year-old ${sexWord(w)} <b>${q.wolf}</b>, has walked here from very far away and wants to join your pack.<br><br>Keep ${Her} alive for <b>1 year</b> to open the <b>${q.map}</b> map.${traitLine(w)}`,
     buttons: [{label: `Welcome, ${w.name}!`, main: true, act: () => { w.visitDay = game.day; joinPlayer(w); }}, {label: 'Not now'}]});
 }
 function openWolfMap(q, w){
@@ -4704,6 +4777,7 @@ function beginGame(){
     fact: 'The real Druid Peak Pack lived in Lamar Valley from 1996 to 2010. Around 2000 it grew to 37 wolves, one of the biggest packs ever recorded. Its leaders, wolves 21 and 42, are some of the most famous wolves in the world.', buttons: [{label: "Let's go!", main: true}]});
   else queueEvent({title: `Welcome, ${setup.name}`, text: `You lead the <b>${game.player.name}</b>: ${game.player.wolves.length} wolves. It's early spring, and pups will be born in April.<br><br>You are ${ageText(game.player.wolves[0])} old, and wolves can live up to ${MAX_AGE_YEARS}. Keep your pack fed, defend your land, and grow for as long as you live. Other packs are watching.`,
     fact: 'A real wolf pack is a family: usually a mother and father (the breeding pair) and their pups from the last few years.', buttons: [{label: "Let's go!", main: true}]});
+  skyTime = 0.15;   // every game starts in the morning
   howlGameStart(); featStart();
 }
 
@@ -4727,7 +4801,7 @@ function buildWorld(i){
   MAP = i; WORLD_SEED = MAPS[i].seed;
   const km = MAPS[i].km || 5; KM2_PER_AREA = km * km; AREA = 25 / KM2_PER_AREA * (MAPS[i].packScale || 1); LIN = 5 / km;   // packScale: smaller territories (Isle Royale) or bigger (Denali)
   // wipe the old world
-  features.length = 0; waterMaskCv = null; resetDisasters();   // (the water shape is different on every map)
+  features.length = 0; waterMaskCv = null; moonCv = null; resetDisasters();   // (the water shape is different on every map)
   for(const a of [cRiv, cLand, cH, cWater, cDen, cHigh, cTundra, cMain, cFeat, cTemp]) a.fill(0);
   PREY.forEach(pr => cHab[pr].fill(0)); cFr.fill(null); depl.fill(1); owner.fill(-1);
   packs = []; lone = []; denSites = []; treeList = null; usedNames.clear(); wolfById.clear(); ysTag = 0;
@@ -4822,7 +4896,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v17';
+const OFF_CACHE = 'wolf-pack-v18';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
