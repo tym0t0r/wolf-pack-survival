@@ -160,8 +160,7 @@
   .titleTabs{display:flex;gap:8px;margin:12px 0 14px} .titleTabs button{flex:1;padding:9px 8px;border-radius:9px;border:1px solid var(--line);font-weight:700;font-size:14px;background:rgba(255,255,255,.06)} .titleTabs .on{background:var(--gold);color:#222;border-color:var(--gold)}
   .titleGrid .todo b{color:#a5adb4} .titleGrid .wear{margin-top:5px;padding:3px 12px;border-radius:7px;border:none;background:rgba(255,255,255,.14);font-size:12px;font-weight:700} .titleGrid .wear.on{background:var(--gold);color:#222}
   .visitPic{display:block;width:96px;height:96px;margin:4px auto 12px;position:relative;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);box-shadow:0 0 0 3px #8a6514,0 4px 12px rgba(0,0,0,.5)} .visitPic svg{width:100%;height:100%;display:block}
-  .questRow{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px} .questRow>div{flex:1} .questRow .visitPic{flex:0 0 58px;width:58px;height:58px;margin:0} .questRow b{color:var(--gold);font-size:15px} .questRow .bar{margin:7px 0 4px} .questRow small{color:#c9d0d6}
-  .mapCard span i{font-style:normal;color:#e3cf9a} .mapCard small.quests{font-style:normal;color:var(--gold)}
+  .mapCard span i{font-style:normal;color:#e3cf9a} .mapCard small.meet{font-style:normal;color:var(--gold)}
   .howlTable{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px}
   .howlTable td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08)} .howlTable td:last-child{text-align:right;font-weight:800;color:var(--gold);white-space:nowrap}
   .howlTable th{text-align:left;padding:14px 4px 3px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}
@@ -261,7 +260,7 @@
   .mapCard.on b{color:var(--gold)}
   .mapCard.locked{opacity:.5;filter:grayscale(.6)}
   .mapCard.locked:hover{filter:grayscale(.6)}
-  .mapCard.locked.quest{opacity:.85;filter:none} .mapCard.locked.quest b{color:#a5adb4}
+  .mapCard.locked.visit{opacity:.85;filter:none} .mapCard.locked.visit b{color:#a5adb4}
   .mapCard span{font-size:13px;color:#c9d0d6;line-height:1.4}
   .mapCard small{display:block;font-size:11.5px;color:#a9b2ba;margin-top:6px;font-style:italic}
   #globeBtn{position:absolute;right:20px;top:20px;width:64px;height:64px;padding:6px;border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -379,7 +378,6 @@
   <button class="sbtn" id="bHunt">Hunting</button>
   <button class="sbtn" id="bMark">Mark territory</button>
   <button class="sbtn" id="bUnmark">Unmark territory</button>
-  <button class="sbtn" id="bQuest" hidden>Wolf quests</button>
   <button class="sbtn" id="bHelp">How to play</button>
 </div>
 
@@ -2153,7 +2151,7 @@ const DEATH_FACTS = [[/hunger/, 'Going hungry is one of the biggest dangers for 
 function noteDeath(p, w, cause){
   if(TEST || w.id === p.alphaId) return;   // your own wolf dying ends the game, and that has its own screen
   featDeath(cause);
-  const st = stage(w), vq = w.visitor && !feats.open[w.visitor] && QUESTS.find(q => q.id === w.visitor);
+  const st = stage(w), vq = w.visitor && !feats.open[w.visitor] && VISITORS.find(q => q.id === w.visitor);
   deaths.push({name: w.name, cause, mate: w.id === p.mateId, visitor: vq ? vq.wolf : '', who: `${st === 'pup' ? 'Pup' : (st === 'juvenile' ? 'Young ' : 'Adult ') + sexWord(w)}, ${ageText(w)} old`});
 }
 function showDeaths(){
@@ -2162,7 +2160,7 @@ function showDeaths(){
   const left = P.wolves.filter(x => x.alive).length, one = list.length === 1, d = list[0];
   const fact = DEATH_FACTS.find(([re]) => re.test(d.cause));
   queueEvent({title: one ? `${d.name} has died` : `${list.length} wolves have died`,
-    text: list.map(x => `<b>${x.name}</b> died ${x.cause}.<br><span style="color:var(--muted)">${x.who}${x.mate ? ' · your mate' : ''}</span>${x.visitor ? `<br>This was your ${x.visitor} visitor. Another one may come in a few months.` : ''}`).join('<br><br>')
+    text: list.map(x => `<b>${x.name}</b> died ${x.cause}.<br><span style="color:var(--muted)">${x.who}${x.mate ? ' · your mate' : ''}</span>${x.visitor ? `<br>This was your ${x.visitor} visitor. Another one may come in a few games.` : ''}`).join('<br><br>')
       + `<br><br>Your pack now has <b>${left} ${left === 1 ? 'wolf' : 'wolves'}</b>.`,
     fact: fact ? fact[1] : 'Life is hard in the wild. Only about half of all wolf pups live to be 1 year old.',
     buttons: [{label: one ? `Goodbye, ${d.name}` : 'Goodbye, friends', main: true}]});
@@ -2496,7 +2494,7 @@ function showBattleResult(r){
   sfx(won ? 'win' : 'lose');
   if(won) game.stats.wins++; else game.stats.losses++;
   if(won) howlWin(other.name);
-  if(!TEST) featFight(won, playerAttacked);
+  if(!TEST) featFight(won);
   const myDead = r.dead[P.id], myHurt = r.hurt[P.id], theirDead = r.dead[other.id].length;
   let text = won ? (playerAttacked ? `Your pack drove the ${other.name} back!` : `Your pack fought off the ${other.name}!`)
                  : (playerAttacked ? `The ${other.name} was too strong. Your pack had to run.` : `The ${other.name} beat your pack.`);
@@ -2907,7 +2905,6 @@ function wildEvent(p, a){
   const hurt = (txt, from) => { if(!w) return; const bad = rand() < 0.25; injure(w, bad ? 'serious' : 'minor', from); log(`${w.name} was ${txt} and ${bad ? 'badly ' : ''}hurt.`); };
   const dies = (what) => { if(!notMe.length) return; const v = pick(notMe); killWolf(p, v, `in a fight with ${what}`); wildTally.deaths = (wildTally.deaths || 0) + 1; };
   if(a === 'coyote'){ sfx('coyote');
-    if(r < 0.85) questAdd('red');
     if(r < 0.6) log('Your wolves chased a pack of coyotes away from their kill.');
     else if(r < 0.85) log('Your wolves caught a coyote that came too close to the den.');
     else { p.meat *= 0.85; log('Coyotes snuck in and stole some of your pack\'s meat.'); }
@@ -3461,7 +3458,6 @@ let factPage = 0;
 function showFact(i){
   factPage = clamp(i, 0, WOLF_FACTS.length - 1);
   const f = WOLF_FACTS[factPage];
-  if(!TEST && !$('factsScreen').hidden && !feats.pages.includes(f.title)){ feats.pages.push(f.title); questSet('golden', WOLF_FACTS.filter(x => feats.pages.includes(x.title)).length); saveFeats(); if(!feats.done.golden) showMapButtons(); }
   $('factNum').textContent = `Page ${factPage + 1} of ${WOLF_FACTS.length}`;
   $('factChapter').textContent = f.ch;
   $('factBig').textContent = f.big; $('factBigLabel').textContent = f.bigLabel;
@@ -3511,6 +3507,7 @@ function askEndGame(){
 // start a fresh game without reloading the page (so the music never stops).
 // again = true: skip the home screen and start over on the same map.
 function backToHome(again){
+  countGame();
   const wasDruid = game.druid, druidName = setup.name;
   events.length = 0; modalOpen = false; inAction = false; battleOpen = false; camGoal = null; mapBattles.length = 0;
   $('eventBack').hidden = true; closePanel(); $('hint').hidden = true; $('tip').hidden = true; $('bigWord').className = '';
@@ -3706,7 +3703,7 @@ function showRoster(){
   const rows = [...P.wolves].sort((a, b) => ORDER[ranks.get(a.id)] - ORDER[ranks.get(b.id)] || (b.id === P.alphaId) - (a.id === P.alphaId) || b.age - a.age).map(w => {
     const inj = w.injury === 'serious' ? 'Badly hurt' : w.injury === 'minor' ? 'Hurt' : w.injury === 'mange' ? 'Mange' : 'Healthy';
     const you = w.id === P.alphaId ? ' <span style="color:var(--gold)">(you)</span>' : '';
-    return `<tr><td><span class="dot" style="background:${COAT_DOT[w.coat]};border:1px solid #888"></span><b>${w.name}</b>${you}${w.visitor ? ` <span style="color:var(--gold)">(${QUESTS.find(q => q.id === w.visitor).wolf})</span>` : ''}${MAPS[MAP].custom === 'yellowstone' ? '' : ` <span style="color:var(--muted)">#${w.tag}${w.sex}</span>`}</td><td>${sexSym(w)} ${sexWord(w)}</td><td>${ageText(w)}</td><td>${STAGE[stage(w)]}</td><td>${tag(ranks.get(w.id))}</td><td>${inj}</td></tr>`;
+    return `<tr><td><span class="dot" style="background:${COAT_DOT[w.coat]};border:1px solid #888"></span><b>${w.name}</b>${you}${w.visitor ? ` <span style="color:var(--gold)">(${VISITORS.find(q => q.id === w.visitor).wolf}${feats.open[w.visitor] ? '' : `, ${game.day - w.visitDay} of ${YEAR} days`})</span>` : ''}${MAPS[MAP].custom === 'yellowstone' ? '' : ` <span style="color:var(--muted)">#${w.tag}${w.sex}</span>`}</td><td>${sexSym(w)} ${sexWord(w)}</td><td>${ageText(w)}</td><td>${STAGE[stage(w)]}</td><td>${tag(ranks.get(w.id))}</td><td>${inj}</td></tr>`;
   }).join('');
   openPanel(`<h2>${P.name}</h2><table class="list"><tr><th>Wolf</th><th>Sex</th><th>Age</th><th>Stage</th><th>Role</th><th>Health</th></tr>${rows}</table>
     <p class="small" style="margin-top:10px"><b>Alpha:</b> you and your mate lead the pack. <b>Beta:</b> the strongest wolf after the alphas. <b>Delta:</b> the middle of the pack. <b>Omega:</b> the lowest rank. Pups get a rank when they turn 1.</p>
@@ -3742,7 +3739,7 @@ function helpHTML(){
     <p><b>Maps:</b> tap <b>Maps</b> to choose where to play. The Wolf World has eight continents: three islands, the Great Divide (Cedar Coast, High Divide, and Sagebrush Plains are joined together), and the Frozen North (Barren Grounds and Boreal Forest are joined). Each map is played on its own. Tap the <b>globe</b> in the top-right corner to see the whole Wolf World.</p>
     <p><b>Howl Points and titles:</b> you earn Howl Points for every year you lead, every pup that grows up, every fight you win, every new map, and the legacy you leave behind. You keep them forever. More points give you a better title, from Pup all the way to Spirit of the Wild, and titles unlock maps. Tap your Howl Points on the home screen to see every title and how to earn points. There are also <b>special titles</b> you get for doing something special, and you can wear one instead.</p>
     <p><b>Seawolf Isles:</b> a chain of nine small islands in the bottom-right of the Wolf World. Only Seawolf Isle is open at first. Get a <b>Legendary</b> legacy (15 or more wolves left when your wolf dies) on an island to unlock the next one.</p>
-    <p><b>Wolf quests:</b> the Wolves Around the World maps open with quests on the Wolf Maps. Each quest belongs to one Wolf Map, like the Arctic wolf on Barren Grounds. Finish it, and that wolf will come to that map and ask to join your pack. Keep it alive for 1 year and its map opens. During a game, tap <b>Wolf quests</b> to see how you're doing.</p>
+    <p><b>Meet the wolf:</b> the Wolves Around the World maps are locked until you meet those wolves. Every 2 to 5 games, a wolf from far away finds you on a Wolf Map and asks to join your pack. Each kind only comes to one map, like the Arctic wolf on Barren Grounds (the map cards show who you can meet). Keep it alive for 1 year and its map opens. Games shorter than half a year don't count. If you're playing somewhere else when a visitor is due, it waits until you play a Wolf Map.</p>
     <p><b>Wolves Around the World:</b> one map for each kind of wild wolf: Arctic, Mexican, red, Ethiopian, Iberian, Himalayan, Indian, Arabian, steppe, eastern, Scandinavian, and African golden. Each one looks like the land that wolf really lives in, and you hunt the prey it really hunts, like muskox, wild boar, or wild yak.</p>
     <p><b>Ice Age:</b> (unlocked by the <b>Legend</b> title) four maps from about 20,000 years ago: Beringia, Mammoth Steppe, Ice Sheet Edge, and Tar Pits. Hunt Ice Age animals like wild horses, steppe bison, stag-moose, and mammoths (you need at least 4 hunters to try for a mammoth, and young calves in spring are easiest). Ice Age maps have more big predators, so there's more competition. The Tar Pits map has real tar pits: stuck animals are free meat, but a wolf can get stuck too.</p>
     <p><b>Prey:</b> every map has its own animals to hunt. Tap an area of the map to see which prey live there.</p>
@@ -4069,7 +4066,6 @@ document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpe
 $('bRoster').onclick = showRoster;
 $('bHunt').onclick = showHunting;
 $('bHelp').onclick = showHelp;
-$('bQuest').onclick = showQuests;
 // Mark and Unmark: only one can be on at a time
 function setMarkMode(m){
   game.mark = m === 'mark'; game.unmark = m === 'unmark';
@@ -4091,17 +4087,17 @@ function showMapButtons(){
   $('mapName').textContent = MAPS[MAP].name;
   // two sections: the made-up world, then real national parks
   const card = i => mapLocked(i)
-    ? `<button class="mapCard panel locked${questFor(MAPS[i].name) ? ' quest' : ''}" onclick="toast('${lockText(i)}${MAPS[i].name}')"><b>${MAPS[i].name}</b><span>${questFor(MAPS[i].name) ? questCard(questFor(MAPS[i].name)) : `Locked. ${lockText(i)}it.`}</span>${titleFor(i) ? badge(titleFor(i), 38) : ''}</button>`
-    : `<button class="mapCard panel ${i === MAP ? 'on' : ''}" onclick="chooseMap(${i})"><b>${MAPS[i].name}</b><span>${MAPS[i].about}</span><small>${wildLine(i)}</small>${questLine(i)}</button>`;
+    ? `<button class="mapCard panel locked${visitorFor(MAPS[i].name) ? ' visit' : ''}" onclick="toast('${lockText(i)}${MAPS[i].name}')"><b>${MAPS[i].name}</b><span>${visitorFor(MAPS[i].name) ? visitCard(visitorFor(MAPS[i].name)) : `Locked. ${lockText(i)}it.`}</span>${titleFor(i) ? badge(titleFor(i), 38) : ''}</button>`
+    : `<button class="mapCard panel ${i === MAP ? 'on' : ''}" onclick="chooseMap(${i})"><b>${MAPS[i].name}</b><span>${MAPS[i].about}</span><small>${wildLine(i)}</small>${visitLine(i)}</button>`;
   const idx = MAPS.map((m, i) => i), sec = (title, list) => `<h3>${title}</h3><div class="mapGrid">${list.map(card).join('')}</div>`;
   $('mapList').innerHTML = sec('Wolf Maps', idx.filter(i => !MAPS[i].park && !MAPS[i].section)) + sec('Seawolf Isles', idx.filter(i => MAPS[i].section === 'isles'))
     + sec('National Parks', idx.filter(i => MAPS[i].park)) + sec('Wolves Around the World', idx.filter(i => MAPS[i].section === 'species'))
     + sec('Ice Age', idx.filter(i => MAPS[i].section === 'iceage'));
   $('druidBtn').hidden = MAPS[MAP].custom !== 'yellowstone';   // the secret paw only shows on Yellowstone
 }
-// what a locked wolf species map says, and which quests a Wolf Map has
-function questCard(q){ const t = questStatus(q); return `Locked. <i>Quest on ${q.at}:</i> ${q.text}.${feats.done[q.id] ? ` <i>${t.txt}</i>` : ` <i>(${t.txt})</i>`}`; }
-function questLine(i){ const l = QUESTS.filter(q => q.at === MAPS[i].name); return l.length ? `<small class="quests">Wolf quests: ${l.map(q => q.map.replace(/ Wolf$/, '') + (feats.open[q.id] ? ' ✓' : '')).join(', ')}</small>` : ''; }
+// what a locked wolf species map says, and which wolves you can meet on a Wolf Map
+function visitCard(q){ return `Locked. Meet ${aName(q.wolf)} on <i>${q.at}</i> and keep it alive in your pack for 1 year.`; }
+function visitLine(i){ const l = VISITORS.filter(q => q.at === MAPS[i].name); return l.length ? `<small class="meet">Wolves you can meet: ${l.map(q => q.map.replace(/ Wolf$/, '') + (feats.open[q.id] ? ' ✓' : '')).join(', ')}</small>` : ''; }
 // "Other predators" line on each map card
 function wildLine(i){ const l = (WILDLIFE[MAPS[i].name] || []).map(a => WILD_NAME[a]); if(!l.length) return 'Other predators: none'; const t = l.length > 1 ? l.slice(0, -1).join(', ') + (l.length > 2 ? ',' : '') + ' and ' + l[l.length - 1] : l[0]; return 'Other predators: ' + t; }
 $('mapsBtn').onclick = () => { $('mapsScreen').hidden = false; };
@@ -4181,7 +4177,7 @@ function howlGameStart(){
   if(!myHowl.maps.includes(name)){ myHowl.maps.push(name); addHowl(HOWL.newMap, 'map', 'New map', `First time on ${name}`); }
   for(const sec of new Set(MAPS.map(sectionOf))) milestone('section ' + sec, MAPS.every(m => sectionOf(m) !== sec || myHowl.maps.includes(m.name)), HOWL.section, `Played every map in ${sec}`);
 }
-function howlPups(n){ if(game.ft){ game.ft.pups += n; questSet('indian', game.ft.pups); } myHowl.pups += n; addHowl(HOWL.pup * n, 'pups', n === 1 ? 'A pup grew up' : `${n} pups grew up`, 'They made it to 1 year old'); milestone('pups50', myHowl.pups >= 50, HOWL.pups50, 'Raised 50 pups in all'); }
+function howlPups(n){ myHowl.pups += n; addHowl(HOWL.pup * n, 'pups', n === 1 ? 'A pup grew up' : `${n} pups grew up`, 'They made it to 1 year old'); milestone('pups50', myHowl.pups >= 50, HOWL.pups50, 'Raised 50 pups in all'); }
 function howlWin(other){ myHowl.wins++; addHowl(HOWL.win, 'wins', 'Fight won', `Against the ${other}`); milestone('wins25', myHowl.wins >= 25, HOWL.wins25, 'Won 25 fights in all'); }
 // gold cards at the top of the screen. They wait while a box is open, then fade after 4 seconds (tap to close).
 function howlCard(n, what, note){
@@ -4254,9 +4250,9 @@ return (id, size, off) => { const O = ring(49), I = ring(41), c = 'md' + (n++), 
 })();
 
 // =====================================================================
-//  SPECIAL TITLES AND WOLF QUESTS (2026-12-16)
+//  SPECIAL TITLES AND MEET THE WOLF (2026-12-16)
 //  Special titles: you earn them by doing something special, and you can wear one instead of your Howl Points title.
-//  Wolf quests: finish a quest on a Wolf Map, then a wolf from far away comes to THAT map and asks to join.
+//  Meet the wolf: every 2 to 5 games, a wolf from far away finds you on a Wolf Map and asks to join your pack.
 //  Keep it alive for a year and its own map opens.
 // =====================================================================
 const YEAR = DAYS_PER_YEAR;
@@ -4267,28 +4263,32 @@ const SPECIAL = [
   ['sea', 'Sea Wolf', 'Unlock all 9 Seawolf Isles', 9, 'islands'], ['mammoth', 'Mammoth Slayer', 'Bring down 10 mammoths in one life', 10, 'mammoths'],
   ['tar', 'Tar Walker', 'Own a tar pit for 3 years in a row without losing a wolf to it', 3 * YEAR, 'years'], ['winter', "Winter's Heart", 'Get through 3 winters in a row with no deaths', 3, 'winters'],
   ['undefeated', 'The Undefeated', 'Win 10 fights in one life and never lose or retreat', 10, 'wins'], ['peace', 'Peacekeeper', 'Lead for 5 years and never attack another pack', 5 * YEAR, 'years'],
-  ['last', 'Last One Standing', 'Be the only wolf left in your pack, then build back up to 10', 10, 'wolves'], ['old', 'Old Gray', 'Live to 12 years old', 0],
+  ['last', 'Last One Standing', 'Outlive every wolf that was in your pack on day 1', 0], ['old', 'Old Gray', 'Live to 12 years old', 0],
   ['ranger', 'Park Ranger', 'Leave a Legendary legacy in all 6 national parks', 6, 'parks'], ['world', 'World Wanderer', 'Play every map in Wolves Around the World', 12, 'maps'], ['ghost', 'Ghost Wolf', 'A secret. Can you find it?', 0]];
 const spName = id => id === 'lamar' ? (setup.sex === 'F' ? 'Queen' : 'King') + ' of Lamar' : SPECIAL.find(x => x[0] === id)[1];
 // wolf = its name, map = the map it opens, at = the only Wolf Map you can meet it on, fur / coat = how it looks
-const QUESTS = [
-  {id: 'arctic', wolf: 'Arctic wolf', map: 'Arctic Wolf', at: 'Barren Grounds', goal: 1, unit: 'winters', text: 'Get through a whole winter without losing a wolf', fur: 'white', coat: 'white'},
-  {id: 'mexican', wolf: 'Mexican wolf', map: 'Mexican Wolf', at: 'Wolf Lands', goal: 15, unit: 'wolves', text: 'Grow your pack to 15 wolves', fur: 'brown', coat: 'tan'},
-  {id: 'iberian', wolf: 'Iberian wolf', map: 'Iberian Wolf', at: 'Wolf Lands', goal: 2, unit: 'fights', text: 'Win 2 fights when another pack attacks you', fur: 'brown', coat: 'tan'},
-  {id: 'scandinavian', wolf: 'Scandinavian wolf', map: 'Scandinavian Wolf', at: 'Caribou Coast', goal: 50, unit: 'moose', text: 'Hunt 50 moose', fur: 'gray', coat: 'gray'},
-  {id: 'indian', wolf: 'Indian wolf', map: 'Indian Wolf', at: 'Thunder Isle', goal: 10, unit: 'pups', text: 'Raise 10 pups to 1 year old in one life', fur: 'brown', coat: 'tan'},
-  {id: 'golden', wolf: 'African golden wolf', map: 'African Golden Wolf', at: 'Thunder Isle', goal: WOLF_FACTS.length, unit: 'pages', text: 'Read every page of the Wolf facts book', fur: 'brown', coat: 'tan', home: true},
-  {id: 'red', wolf: 'red wolf', map: 'Red Wolf', at: 'Cedar Coast', goal: 10, unit: 'chases', text: 'Chase off coyotes 10 times', fur: 'red', coat: 'tan'},
-  {id: 'himalayan', wolf: 'Himalayan wolf', map: 'Himalayan Wolf', at: 'High Divide', goal: 30, unit: 'areas', text: 'Hold 30 areas high in the mountains at the same time', fur: 'wild', coat: 'gray'},
-  {id: 'ethiopian', wolf: 'Ethiopian wolf', map: 'Ethiopian Wolf', at: 'High Divide', goal: 100, unit: 'catches', text: 'Catch small prey 100 times', fur: 'red', coat: 'tan'},
-  {id: 'steppe', wolf: 'steppe wolf', map: 'Steppe Wolf', at: 'Sagebrush Plains', goal: 40, unit: 'areas', text: 'Hold 40 areas of land at the same time', fur: 'wild', coat: 'gray'},
-  {id: 'arabian', wolf: 'Arabian wolf', map: 'Arabian Wolf', at: 'Sagebrush Plains', goal: YEAR, unit: 'days', text: 'Go a whole year without your pack getting hungry', fur: 'brown', coat: 'tan'},
-  {id: 'eastern', wolf: 'eastern wolf', map: 'Eastern Wolf', at: 'Boreal Forest', goal: 3, unit: 'fights', text: 'Win 3 fights', fur: 'wild', coat: 'gray'}];
-const VISIT_YEAR = YEAR, questsHere = () => QUESTS.filter(q => q.at === MAPS[MAP].name), questFor = name => QUESTS.find(q => q.map === name);
+const VISITORS = [
+  {id: 'arctic', wolf: 'Arctic wolf', map: 'Arctic Wolf', at: 'Barren Grounds', fur: 'white', coat: 'white'},
+  {id: 'mexican', wolf: 'Mexican wolf', map: 'Mexican Wolf', at: 'Wolf Lands', fur: 'brown', coat: 'tan'},
+  {id: 'iberian', wolf: 'Iberian wolf', map: 'Iberian Wolf', at: 'Wolf Lands', fur: 'brown', coat: 'tan'},
+  {id: 'scandinavian', wolf: 'Scandinavian wolf', map: 'Scandinavian Wolf', at: 'Caribou Coast', fur: 'gray', coat: 'gray'},
+  {id: 'indian', wolf: 'Indian wolf', map: 'Indian Wolf', at: 'Thunder Isle', fur: 'brown', coat: 'tan'},
+  {id: 'golden', wolf: 'African golden wolf', map: 'African Golden Wolf', at: 'Thunder Isle', fur: 'brown', coat: 'tan'},
+  {id: 'red', wolf: 'red wolf', map: 'Red Wolf', at: 'Cedar Coast', fur: 'red', coat: 'tan'},
+  {id: 'himalayan', wolf: 'Himalayan wolf', map: 'Himalayan Wolf', at: 'High Divide', fur: 'wild', coat: 'gray'},
+  {id: 'ethiopian', wolf: 'Ethiopian wolf', map: 'Ethiopian Wolf', at: 'High Divide', fur: 'red', coat: 'tan'},
+  {id: 'steppe', wolf: 'steppe wolf', map: 'Steppe Wolf', at: 'Sagebrush Plains', fur: 'wild', coat: 'gray'},
+  {id: 'arabian', wolf: 'Arabian wolf', map: 'Arabian Wolf', at: 'Sagebrush Plains', fur: 'brown', coat: 'tan'},
+  {id: 'eastern', wolf: 'eastern wolf', map: 'Eastern Wolf', at: 'Boreal Forest', fur: 'wild', coat: 'gray'}];
+const GAMES_BETWEEN = [2, 5];   // a visitor comes every 2 to 5 games
+const visitorsHere = () => VISITORS.filter(v => v.at === MAPS[MAP].name && !feats.open[v.id]), visitorFor = name => VISITORS.find(v => v.map === name);
 // what's saved: got = special titles you have, wear = the one you're wearing, best = your best try at each,
-// quest = progress, done = finished quests, open = maps opened, pages = facts pages read, parks = parks with a Legendary legacy
-let feats = {got: {}, wear: '', best: {}, quest: {}, done: {}, open: {}, pages: [], parks: []};
+// open = wolf species maps you've opened, wait = games to finish before the next visitor comes, parks = parks with a Legendary legacy
+let feats = {got: {}, wear: '', best: {}, open: {}, wait: null, parks: []};
 try { feats = {...feats, ...JSON.parse(localStorage.getItem('wolfFeats') || '{}')}; } catch(e){ console.warn('could not read your special titles', e); }
+const newWait = () => GAMES_BETWEEN[0] + Math.floor(Math.random() * (GAMES_BETWEEN[1] - GAMES_BETWEEN[0] + 1));
+if(feats.wait === null){ feats.wait = newWait() - 1;   // the very first visitor comes in game 2, 3, 4, or 5
+  delete feats.best.last; }
 function saveFeats(){ try { localStorage.setItem('wolfFeats', JSON.stringify(feats)); } catch(e){ console.warn('could not save your special titles', e); } }
 const sunRays = () => `<svg class="rays" viewBox="0 0 400 400">${Array.from({length: 16}, (_, k) => `<polygon points="200,200 ${[-0.09, 0.09].map(q => (200 + 260 * Math.cos(k * Math.PI / 8 + q)).toFixed(1) + ',' + (200 + 260 * Math.sin(k * Math.PI / 8 + q)).toFixed(1)).join(' ')}"/>`).join('')}</svg>`;
 
@@ -4302,9 +4302,9 @@ function spGet(id){
 }
 function wearTitle(id){ feats.wear = id; saveFeats(); refreshHowl(); if(panelOpen) showTitles(id ? 'special' : 'points'); }
 function spProgress([id, , , goal, unit]){
+  if(id === 'last' && feats.best.last) return `Best: outlived ${feats.best.last}`;
   if(!goal) return 'Not yet';
   const n = id === 'sea' ? islesOpen() : id === 'ranger' ? feats.parks.length : id === 'world' ? worldPlayed() : feats.best[id] || 0;
-  if(id === 'last') return n ? `Best: back up to ${n}` : 'Not yet';
   if(unit === 'years') return `Best: ${(Math.floor(n / YEAR * 10) / 10)} of ${goal / YEAR} years`;
   return `${['sea', 'ranger', 'world'].includes(id) ? '' : 'Best: '}${n} of ${goal}`;
 }
@@ -4317,81 +4317,60 @@ function checkSavedFeats(){   // the ones that count things from all your games
   if(feats.parks.length >= 6) spGet('ranger');
 }
 
-// ---- wolf quests ----
-function questSet(id, n){   // best so far
-  const q = QUESTS.find(x => x.id === id); if(TEST || feats.done[id] || (!q.home && q.at !== MAPS[MAP].name)) return;
-  if(n > (feats.quest[id] || 0)) feats.quest[id] = Math.min(n, q.goal);
-  if(n >= q.goal) questDone(q);
-}
-function questAdd(id){ questSet(id, (feats.quest[id] || 0) + 1); }   // counts up over all your games
-function questDone(q){
-  feats.done[q.id] = true; saveFeats(); showMapButtons();
-  if(q.home){ toast(`Quest done! Now meet ${aName(q.wolf)} on ${q.at}`); return; }
-  if(game.ft) game.ft.visit[q.id] = game.day + 15 + Math.floor(rand() * 30);
-  queueEvent({title: 'Quest complete!', text: `<b>${q.text}</b><br><br>The news is spreading. ${aName(q.wolf).replace(/^a/, 'A')} from far away may come looking for your pack soon.`, buttons: [{label: 'Keep watch', main: true}]});
-}
+// ---- meet the wolf ----
 function askVisitor(q){
   const sex = rand() < 0.5 ? 'F' : 'M', w = newWolf(sex, 2 * YEAR + Math.floor(rand() * 120), {coat: q.coat}), Her = sex === 'F' ? 'her' : 'him';
-  w.visitor = q.id; game.ft.visit[q.id] = game.day + 60;   // say no, and another one comes later
+  w.visitor = q.id; feats.wait = newWait(); saveFeats();   // the next visitor is 2 to 5 games away
   queueEvent({title: `${aName(q.wolf).replace(/^a/, 'A')}!`, text: `<span class="visitPic">${wolfSVG(q.fur, 'amber')}</span><b>${w.name}</b>, a 2-year-old ${sexWord(w)} <b>${q.wolf}</b>, has walked here from very far away and wants to join your pack.<br><br>Keep ${Her} alive for <b>1 year</b> to open the <b>${q.map}</b> map.`,
     buttons: [{label: `Welcome, ${w.name}!`, main: true, act: () => { w.visitDay = game.day; joinPlayer(w); }}, {label: 'Not now'}]});
 }
-function openQuestMap(q, w){
+function openWolfMap(q, w){
   feats.open[q.id] = true; saveFeats(); showMapButtons();
   queueEvent({cls: 'titleUp', title: 'New map unlocked', text: `${sunRays()}<span class="visitPic">${wolfSVG(q.fur, 'amber')}</span><span class="upName">${q.map}</span>${w.name} has lived in your pack for a whole year. You can now play the ${q.map} map!`, buttons: [{label: 'Awesome!', main: true}]});
 }
-const visitorOf = q => game.player && game.player.wolves.find(w => w.alive && w.visitor === q.id && w.visitDay !== undefined);
-function questStatus(q){
-  const w = game.started && visitorOf(q), n = feats.quest[q.id] || 0;
-  if(feats.open[q.id]) return {pct: 100, txt: 'Map unlocked!'};
-  if(w) return {pct: (game.day - w.visitDay) / VISIT_YEAR * 100, txt: `Step 2: ${w.name} has been with you ${game.day - w.visitDay} of ${VISIT_YEAR} days. Keep ${w.sex === 'F' ? 'her' : 'him'} alive!`};
-  if(feats.done[q.id]) return {pct: 100, txt: `Quest done! Now meet ${aName(q.wolf)} on ${q.at}.`};
-  return {pct: n / q.goal * 100, txt: `${n} of ${q.goal} ${q.unit}`};
-}
-function showQuests(){
-  openPanel(`<h2>Wolf quests on ${MAPS[MAP].name}</h2><p>Finish a quest and a wolf from far away will come to this map and ask to join you. Keep it alive for 1 year to open its own map.</p>`
-    + questsHere().map(q => { const t = questStatus(q); return `<div class="questRow"><span class="visitPic">${wolfSVG(q.fur, 'amber')}</span><div><b>${q.map}</b><div>${q.text}</div><div class="bar"><div style="width:${t.pct}%;background:var(--gold)"></div></div><small>${t.txt}</small></div></div>`; }).join(''));
-}
-
 // ---- keeping track during a game ----
-function featStart(){ game.ft = {season: seasonOf(), winters: 0, deaths: 0, fullWinter: false, pups: 0, fed: 0, lamar: 0, tar: 0, attacked: false, retreated: false, alone: false, visit: {}, ghostDay: 0};
-  for(const q of questsHere()) if(feats.done[q.id] && !feats.open[q.id]) game.ft.visit[q.id] = 15 + Math.floor(rand() * 30);
-  $('bQuest').hidden = TEST || !questsHere().length; checkSavedFeats(); }
+function featStart(){
+  const P = game.player, here = visitorsHere();
+  game.ft = {season: seasonOf(), winters: 0, deaths: 0, fullWinter: false, lamar: 0, tar: 0, attacked: false, retreated: false, ghostDay: 0, counted: false,
+    dayOne: P.wolves.filter(w => w.id !== P.alphaId).map(w => w.id),   // everyone in your pack on day 1
+    visitor: !TEST && feats.wait <= 0 && here.length ? pick(here) : null, visitDay: 30 + Math.floor(rand() * 150)};   // is it time for a visitor?
+  checkSavedFeats();
+}
+// one more game finished. Very short games (under half a year) don't count, so restarting over and over doesn't help.
+function countGame(){ const F = game.ft; if(TEST || !F || F.counted || (!game.over && game.day < YEAR / 2)) return; F.counted = true; feats.wait = Math.max(0, feats.wait - 1); saveFeats(); }
 function featDeath(cause){ const F = game.ft; if(!F) return; F.deaths++; if(/tar/.test(cause)) F.tar = 0; }
-function featKill(pr){ if(TEST) return; if(pr === 'moose') questAdd('scandinavian'); if(pr === 'small') questAdd('ethiopian'); if(pr === 'mammoth') spBest('mammoth', game.player.kills.mammoth); }
-function featFight(won, iAttacked){
+function featKill(pr){ if(!TEST && pr === 'mammoth') spBest('mammoth', game.player.kills.mammoth); }
+function featFight(won){
   if(!won) return;
-  if(!iAttacked) questAdd('iberian'); questAdd('eastern');
   if(!game.stats.losses && game.ft && !game.ft.retreated) spBest('undefeated', game.stats.wins);
 }
 function featDay(P){
   const F = game.ft; if(TEST || !F || !P || game.over) return;
-  const s = seasonOf(), n = P.wolves.length;
+  const s = seasonOf();
   // winters: only a whole one counts (from its first day to its last)
   if(s !== F.season){
     if(s === 'winter'){ F.deaths = 0; F.fullWinter = true; F.ghostDay = rand() < 0.6 ? game.day + 5 + Math.floor(rand() * 75) : 0; }
-    else if(F.season === 'winter' && F.fullWinter){ F.winters = F.deaths ? 0 : F.winters + 1; if(F.winters){ questSet('arctic', 1); spBest('winter', F.winters); } }
+    else if(F.season === 'winter' && F.fullWinter){ F.winters = F.deaths ? 0 : F.winters + 1; spBest('winter', F.winters); }
     F.season = s;
   }
-  questSet('mexican', n); questSet('steppe', P.cells.length);
-  if(MAPS[MAP].name === 'High Divide') questSet('himalayan', P.cells.filter(c => cHigh[c]).length);
-  F.fed = P.cond > 50 ? F.fed + 1 : 0; questSet('arabian', F.fed);
   if(MAPS[MAP].custom === 'yellowstone' && !game.druid){ const [x, y] = ysPx(44.88, -110.22); F.lamar = owner[idx(Math.floor(x / CELL), Math.floor(y / CELL))] === P.id ? F.lamar + 1 : 0; spBest('lamar', F.lamar); }
   if(MAPS[MAP].tarPits){ F.tar = P.cells.some(c => cTar[c] > 0.12) ? F.tar + 1 : 0; spBest('tar', F.tar); }
   if(!F.attacked) spBest('peace', game.day);
-  if(n === 1) F.alone = true; if(F.alone) spBest('last', n);
-  if(F.ghostDay === game.day && !feats.got.ghost && !game.ghost) ghostAppear(P);
-  // visitors from far away
-  for(const q of questsHere()){
-    if(!feats.done[q.id] || feats.open[q.id]) continue;
-    const w = visitorOf(q);
-    if(w){ F.visit[q.id] = game.day + 60; if(game.day - w.visitDay >= VISIT_YEAR) openQuestMap(q, w); }   // if it dies, another one comes about 60 days later
-    else if(game.day >= (F.visit[q.id] || 0) && !game.pendingAsk) { askVisitor(q); break; }
+  // Last One Standing: a wolf that left your pack still counts until it dies, wherever it is now
+  if(game.day % 5 === 0 && !feats.got.last){
+    const around = new Set([...packs.filter(p => !p.dead).flatMap(p => p.wolves), ...lone.map(L => L.w)].filter(w => w.alive).map(w => w.id)), gone = F.dayOne.filter(id => !around.has(id)).length;
+    if(gone > (feats.best.last || 0)) feats.best.last = gone;
+    if(gone === F.dayOne.length) spGet('last');
   }
+  if(F.ghostDay === game.day && !feats.got.ghost && !game.ghost) ghostAppear(P);
+  // a visitor from far away
+  if(F.visitor && game.day >= F.visitDay && !game.pendingAsk){ const v = F.visitor; F.visitor = null; askVisitor(v); }
+  for(const w of P.wolves) if(w.alive && w.visitDay !== undefined && !feats.open[w.visitor] && game.day - w.visitDay >= YEAR) openWolfMap(VISITORS.find(v => v.id === w.visitor), w);
   if(game.day % 7 === 0) saveFeats();
 }
 function featEnd(rank){
   if(TEST) return;
+  countGame();
   if(rank === 'Legendary'){ if(game.druid) spGet('druid'); if(MAPS[MAP].park && !feats.parks.includes(MAPS[MAP].name)) feats.parks.push(MAPS[MAP].name); }
   checkSavedFeats(); saveFeats();
 }
@@ -4416,8 +4395,8 @@ function tapGhost(e){
 
 // THE SEAWOLF ISLES unlock one at a time: get a Legendary legacy on one island to open the next
 function islesOpen(){ try { return Math.max(1, parseInt(localStorage.getItem('wolfIsles')) || 1); } catch(e){ return 1; } }
-const mapLocked = i => !TEST && ((MAPS[i].isle !== undefined && MAPS[i].isle >= islesOpen()) || titleFor(i) > myTitle() || (questFor(MAPS[i].name) && !feats.open[questFor(MAPS[i].name).id]));
-const lockText = i => { const t = titleFor(i), q = questFor(MAPS[i].name); return q ? `Do the wolf quest on ${q.at} to unlock ` : t ? `Earn the ${TITLES[t][0]} title (${TITLES[t][1].toLocaleString()} Howl Points) to unlock ` : `Get a Legendary legacy on ${prevIsle(i)} to unlock `; };
+const mapLocked = i => !TEST && ((MAPS[i].isle !== undefined && MAPS[i].isle >= islesOpen()) || titleFor(i) > myTitle() || (visitorFor(MAPS[i].name) && !feats.open[visitorFor(MAPS[i].name).id]));
+const lockText = i => { const t = titleFor(i), q = visitorFor(MAPS[i].name); return q ? `Meet ${aName(q.wolf)} on ${q.at} to unlock ` : t ? `Earn the ${TITLES[t][0]} title (${TITLES[t][1].toLocaleString()} Howl Points) to unlock ` : `Get a Legendary legacy on ${prevIsle(i)} to unlock `; };
 const prevIsle = i => MAPS.find(m => m.isle === MAPS[i].isle - 1).name;
 function unlockNextIsle(rank){   // returns the name of the island you just opened, or ''
   const k = MAPS[MAP].isle; if(rank !== 'Legendary' || k === undefined || k !== islesOpen() - 1) return '';
@@ -4614,7 +4593,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v11';
+const OFF_CACHE = 'wolf-pack-v12';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
