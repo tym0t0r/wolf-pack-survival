@@ -18,6 +18,7 @@
     --text:#eef0f2; --muted:#9aa4ae; --gold:#f2c14e;
     --female:#e98bb4; --male:#6fa6e6; --adult:#cfd6dd; --young:#86c79a; --pup:#f2c14e;
   }
+  body.easy{--female:#e69f00;--male:#56b4e9;--adult:#f5f5f5;--young:#56b4e9;--pup:#f0e442}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   html,body{margin:0;height:100%;overflow:hidden;background:#1c426e;color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -298,6 +299,10 @@
   #startWolf svg,#profile svg,.editWolf svg{width:100%;height:100%;display:block}
   .editGrid{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
   .setRow.col{flex-direction:column}
+  .setRow button.go{background:var(--gold);color:#222;border-color:var(--gold)}
+  .setLine{display:flex;align-items:center;gap:16px;margin:16px 0} .setLine>div{flex:1} .setLine b{display:block;font-size:15px} .setLine small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+  .switch{flex:0 0 54px;height:30px;padding:0;border-radius:15px;border:1px solid var(--line);background:#11171e;position:relative;transition:background .2s} .switch i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#9aa4ae;transition:left .2s,background .2s} .switch.on{background:var(--gold)} .switch.on i{left:27px;background:#222}
+  .codeBox{margin:12px 0 0;padding:14px;border-radius:10px;background:#0f1419;border:1px solid rgba(242,193,78,.4);font:700 18px/1.6 Consolas,Menlo,monospace;letter-spacing:1px;text-align:center;color:#f5e2b0;word-spacing:4px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
   .editWolf{width:220px;height:220px;border-radius:50%;overflow:hidden;margin:0 auto;background:radial-gradient(circle at 45% 35%,#6d8496,#2a3846 75%);box-shadow:0 0 0 6px #4a2e17,0 0 0 8px #1a0f06}
   #loading{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:20px;background:#1c426e}
 
@@ -1938,6 +1943,34 @@ function findDenSite(x, y, r, gap){
   }
   return best;
 }
+// EASY TO SEE COLORS: for people who are colorblind (and anyone who likes them better). These colors stay different even if
+// you can't tell red from green. Each pack gets the one that looks least like the packs living close to it.
+const EASY_KEY = 'wolfEasyColors', EASY_COLORS = ['#e69f00', '#56b4e9', '#f0e442', '#0072b2', '#d55e00', '#cc79a7', '#009e73', '#f5f5f5', '#222831', '#7a4300', '#1b2a8a', '#8fe3c8'];
+let easyColors = false; try { easyColors = localStorage.getItem(EASY_KEY) === '1'; } catch(e){}
+document.body.classList.toggle('easy', easyColors);
+// what a color looks like with the two most common kinds of colorblindness, and how different two colors look to those eyes
+const BLIND = [[0.367, 0.861, -0.228, 0.280, 0.673, 0.047, -0.012, 0.043, 0.969], [0.152, 1.053, -0.205, 0.115, 0.786, 0.099, -0.004, -0.048, 1.052]];
+function labOf([r, g, b]){ const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; }
+function looksDifferent(a, b){
+  const lin = c => c.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), A = lin(a), B = lin(b);
+  return Math.min(...BLIND.map(M => { const see = c => labOf([0, 3, 6].map(k => clamp(M[k] * c[0] + M[k + 1] * c[1] + M[k + 2] * c[2], 0, 1))), p = see(A), q = see(B); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }));
+}
+function easyColorFor(p, others){
+  let best = EASY_COLORS[0], bs = -1;
+  for(const col of EASY_COLORS){ const c = hexToRgb(col), sc = Math.min(999, ...others.map(q => looksDifferent(c, q.rgb) + 1.6 * cellDist(p.den, q.den) / LIN)); if(sc > bs){ bs = sc; best = col; } }
+  return best;
+}
+function recolorPacks(){   // give every other pack a fresh color (yours never changes)
+  const rivals = packs.filter(p => !p.dead && !p.isPlayer), done = packs.filter(p => p.isPlayer);
+  for(const p of rivals){ if(easyColors) p.color = easyColorFor(p, done); else { const used = done.map(q => q.rgb), ok = PACK_COLORS.filter(col => { const c = hexToRgb(col); return used.every(u => Math.abs(u[0] - c[0]) + Math.abs(u[1] - c[1]) + Math.abs(u[2] - c[2]) > 60); }); p.color = pick(ok.length ? ok : PACK_COLORS); }
+    p.rgb = hexToRgb(p.color); done.push(p); }
+  terrDirty = true;
+}
+function setEasyColors(on){
+  easyColors = on; document.body.classList.toggle('easy', on); try { localStorage.setItem(EASY_KEY, on ? '1' : '0'); } catch(e){ console.warn('could not save the color setting', e); }
+  recolorPacks(); uiDirty = true; if(game.player) updateUI();
+  if(onHome()) openHomeSettings(); else openSettings();
+}
 function pickColor(){
   const used = packs.filter(p => !p.dead).map(p => p.rgb);
   const ok = PACK_COLORS.filter(col => { const c = hexToRgb(col); return used.every(u => Math.abs(u[0] - c[0]) + Math.abs(u[1] - c[1]) + Math.abs(u[2] - c[2]) > 60); });
@@ -2005,7 +2038,7 @@ function createPlayerPack(den, center, opt = {}){
   for(const f of features) if(P.name.includes(f.name) && Math.hypot(f.x - (den % CW + 0.5) * CELL, f.y - (((den / CW) | 0) + 0.5) * CELL) < 2 * nameNear()) f.major = true;   // your pack's place always shows its name on the map
   // no other pack may share your name
   for(const q of packs) if(q !== P && !q.dead && q.name === P.name){ q.name = ''; q.name = uniquePackName(q.den); }
-  game.player = P;
+  game.player = P; if(easyColors) recolorPacks();
   startPregnant(P);
   game.stats.biggest = P.wolves.length;
   $('playerName').textContent = setup.name;
@@ -2287,7 +2320,7 @@ function loneDay(m){
   for(const a of lone){ if(!ok(a) || a.w.sex !== 'M') continue;
     for(const b of lone){ if(!ok(b) || b.w.sex !== 'F' || Math.hypot(a.x - b.x, a.y - b.y) > 8 * LIN || rand() > 0.05) continue;
       const den = findDenSite((a.x + b.x) / 2, (a.y + b.y) / 2, 10 * LIN, 2 * BUF()); if(den < 0) continue;
-      const p = newPack(den, pickColor(), false);
+      const p = newPack(den, pickColor(), false); if(easyColors){ p.color = easyColorFor(p, packs.filter(q => !q.dead && q !== p)); p.rgb = hexToRgb(p.color); }
       p.wolves.push(a.w, b.w); a.gone = b.gone = true;
       claimCell(p, den); growPack(p, Math.round((14 + Math.floor(rand() * 8)) * AREA), false);
       p.name = uniquePackName(den);
@@ -3485,14 +3518,91 @@ let factSwipe = null;
 $('factsScreen').addEventListener('touchstart', e => { factSwipe = e.touches[0].clientX; }, {passive: true});
 $('factsScreen').addEventListener('touchend', e => { if(factSwipe === null) return; const dx = e.changedTouches[0].clientX - factSwipe; factSwipe = null; if(Math.abs(dx) > 50) showFact(factPage + (dx < 0 ? 1 : -1)); });
 addEventListener('keydown', e => { if($('factsScreen').hidden) return; if(e.key === 'ArrowRight') showFact(factPage + 1); if(e.key === 'ArrowLeft') showFact(factPage - 1); if(e.key === 'Escape') $('factsScreen').hidden = true; });
+const easyHTML = () => `<div class="setLine"><div><b>Easy to see colors</b><small>Pack colors that colorblind players can tell apart, and a white edge around your land</small></div><button class="switch${easyColors ? ' on' : ''}" role="switch" aria-checked="${easyColors}" aria-label="Easy to see colors" onclick="setEasyColors(${!easyColors})"><i></i></button></div>`;
 function openHomeSettings(){
   $('panelBack').classList.add('onTop');
-  openPanel(`<h2>Settings</h2>${soundHTML()}
-    ${installAvailable ? `<div class="setRow col"><button onclick="installApp()">Install as an app</button></div>` : ''}
-    ${!soundHTML() && !installAvailable ? `<p class="small" style="color:var(--muted)">Nothing to change here right now.</p>` : ''}`);
+  openPanel(`<h2>Settings</h2>${soundHTML()}${easyHTML()}
+    <div class="setRow col"><button onclick="showProgressCode()">Progress code</button>
+    ${installAvailable ? `<button onclick="installApp()">Install as an app</button>` : ''}
+    <button class="danger" onclick="askStartOver()">Start over</button></div>`);
+}
+
+// ---- PROGRESS CODE: squeezes your progress into letters and numbers, so you can bring it to another device ----
+// Everything becomes 1s and 0s, and every 5 of those become one letter or number (no I, L, O, or U, so they can't be mixed up).
+// Lists below only work if their order never changes: new maps, titles, and so on must go at the END.
+const CODE_ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', CODE_DONE = ['pups50', 'wins25', 'age12', 'section Wolf Maps', 'section Seawolf Isles', 'section National Parks', 'section Wolves Around the World', 'section Ice Age'];
+const CODE_BEST = ['lamar', 'mammoth', 'tar', 'winter', 'undefeated', 'peace', 'last'], CODE_REC = ['biggestPack', 'mostLand', 'mostPups', 'mostWins', 'lives'];
+// writing and reading go through the same steps in the same order: io either writes the value or reads it back
+function codeSteps(io, d){
+  const r = {}, list = (names, has) => { const n = io.bits(6, names.length), got = []; for(let k = 0; k < n; k++) if(io.bits(1, names[k] !== undefined && has(names[k]) ? 1 : 0) && names[k] !== undefined) got.push(names[k]); return got; };
+  r.version = io.bits(3, 1); r.pts = io.num(d.pts);
+  r.maps = list(MAPS.map(m => m.name), n => d.maps.includes(n)); r.pups = io.num(d.pups); r.wins = io.num(d.wins); r.done = list(CODE_DONE, n => d.done.includes(n));
+  r.got = list(SPECIAL.map(x => x[0]), n => d.got.includes(n)); r.open = list(VISITORS.map(v => v.id), n => d.open.includes(n)); r.parks = list(Object.keys(PARK_TITLE), n => d.parks.includes(n));
+  r.isles = io.bits(4, d.isles); r.best = {}; for(const k of CODE_BEST) r.best[k] = io.num(d.best[k] || 0);
+  r.rec = {}; for(const k of CODE_REC) r.rec[k] = io.num(d.rec[k] || 0); r.led = io.num(d.led); r.rank = io.bits(3, d.rank);
+  return r;
+}
+const codeCheck = str => { let h = 7; for(const ch of str) h = (h * 33 + CODE_ABC.indexOf(ch) + 1) % 32768; return [10, 5, 0].map(k => CODE_ABC[(h >> k) & 31]).join(''); };   // 3 extra letters that catch typing mistakes
+function myProgress(){ const r = loadRecords();
+  return {pts: myHowl.pts, maps: myHowl.maps, pups: myHowl.pups, wins: myHowl.wins, done: Object.keys(myHowl.done), got: Object.keys(feats.got), open: Object.keys(feats.open), parks: feats.parks, isles: islesOpen(), best: feats.best, rec: r, led: Math.round((r.longestLed || 0) * 10), rank: Math.max(0, RANKS.indexOf(r.bestRank) + 1)}; }
+function makeCode(){
+  let b = ''; const bits = (n, v) => { b += v.toString(2).padStart(n, '0').slice(-n); return v; };
+  codeSteps({bits, num: v => { v = clamp(Math.round(v), 0, 1048575); const t = v ? v.toString(2) : ''; bits(5, t.length); b += t; return v; }}, myProgress());
+  let out = ''; for(let k = 0; k < b.length; k += 5) out += CODE_ABC[parseInt(b.slice(k, k + 5).padEnd(5, '0'), 2)];
+  return (out + codeCheck(out)).match(/.{1,4}/g).join('-');
+}
+function readCode(text){   // gives back the progress, or null if the code isn't right
+  const c = text.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, ''), body = c.slice(0, -3);
+  if(c.length < 20 || [...c].some(ch => !CODE_ABC.includes(ch)) || codeCheck(body) !== c.slice(-3)) return null;
+  const b = [...body].map(ch => CODE_ABC.indexOf(ch).toString(2).padStart(5, '0')).join(''); let at = 0;
+  const bits = n => { if(at + n > b.length) throw new Error('code too short'); at += n; return n ? parseInt(b.slice(at - n, at), 2) : 0; };
+  try { const r = codeSteps({bits, num: () => bits(bits(5))}, {maps: [], done: [], got: [], open: [], parks: [], best: {}, rec: {}}); return r.version === 1 ? r : null; } catch(e){ return null; }
+}
+const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
+const progressText = d => `<b>${plural(d.pts, 'Howl Point')}</b> (${TITLES[titleAt(d.pts)][0]}), <b>${plural(d.got.length, 'special title')}</b>, <b>${plural(d.open.length, 'wolf species map')}</b> opened, and <b>${d.isles} of 9</b> Seawolf Isles`;
+function showProgressCode(){
+  $('panelBack').classList.add('onTop');
+  openPanel(`<h2>Progress code</h2><p>Each device keeps its own progress. Use this code to bring yours to another one. It has your Howl Points, titles, opened maps, and records.</p>
+    <div class="codeBox" id="myCode">${makeCode()}</div><div class="setRow"><button onclick="copyCode()" id="copyBtn">Copy code</button></div>
+    <div class="field" style="margin-top:20px"><span>Have a code from another device?</span><input id="codeIn" placeholder="Type or paste it here" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter') checkCode()"></div>
+    <p id="codeMsg" style="color:#ffb3a8;min-height:1.4em"></p><div class="setRow"><button onclick="openHomeSettings()">Back</button><button onclick="checkCode()">Use this code</button></div>`);
+}
+function copyCode(){
+  const el = $('myCode'), ok = () => { $('copyBtn').textContent = 'Copied ✓'; }, byHand = () => { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); if(document.execCommand('copy')) ok(); else $('copyBtn').textContent = 'Press and hold the code to copy it'; };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.textContent).then(ok, byHand); else byHand();
+}
+let codeFound = null;
+function checkCode(){
+  codeFound = readCode($('codeIn').value);
+  if(!codeFound){ $('codeMsg').textContent = $('codeIn').value.trim() ? "That code isn't right. Check every letter and number." : 'Type a code first.'; return; }
+  openPanel(`<h2>Use this code?</h2><p>The code has ${progressText(codeFound)}.</p><p>This device has ${progressText(myProgress())}.</p><p>You keep the best of both, so you can't lose anything.</p>
+    <div class="setRow"><button onclick="showProgressCode()">Cancel</button><button class="go" onclick="useCode()">Use it</button></div>`);
+}
+function useCode(){
+  const d = codeFound; if(!d) return; codeFound = null;
+  myHowl.pts = Math.max(myHowl.pts, d.pts); myHowl.pups = Math.max(myHowl.pups, d.pups); myHowl.wins = Math.max(myHowl.wins, d.wins); myHowl.maps = [...new Set([...myHowl.maps, ...d.maps])]; for(const k of d.done) myHowl.done[k] = true;
+  for(const k of d.got) feats.got[k] = true; for(const k of d.open) feats.open[k] = true; feats.parks = [...new Set([...feats.parks, ...d.parks])]; for(const k in d.best) if(d.best[k] > (feats.best[k] || 0)) feats.best[k] = d.best[k];
+  const r = loadRecords(); for(const k of CODE_REC) if(d.rec[k] > (r[k] || 0)) r[k] = d.rec[k]; r.longestLed = Math.max(r.longestLed || 0, d.led / 10); if(d.rank - 1 > RANKS.indexOf(r.bestRank)) r.bestRank = RANKS[d.rank - 1];
+  try { localStorage.setItem('wolfHowl', JSON.stringify(myHowl)); localStorage.setItem(RECORDS_KEY, JSON.stringify(r)); localStorage.setItem('wolfIsles', Math.max(islesOpen(), d.isles)); } catch(e){ console.warn('could not save the progress from the code', e); }
+  saveFeats(); refreshHowl(); showMapButtons(); closePanel(); toast('Progress added!');
+}
+
+// ---- START OVER: erases progress for good, so it asks first and shows your code as a backup ----
+function askStartOver(){
+  $('panelBack').classList.add('onTop');
+  openPanel(`<h2>Start over?</h2><p>This erases ${progressText(myProgress())}. It also erases your pack records. <b>You can't undo it.</b></p><p>Your wolf's look and your settings stay the same.</p>
+    <p>Want a backup? Save this code first. It can bring back everything except your list of last lives:</p><div class="codeBox" id="myCode">${makeCode()}</div><div class="setRow"><button onclick="copyCode()" id="copyBtn">Copy code</button></div>
+    <div class="setRow"><button onclick="openHomeSettings()">Cancel</button><button class="danger" onclick="startOver()">Yes, erase everything</button></div>`);
+}
+function startOver(){
+  if(TEST || !onHome()) return;
+  for(const k of ['wolfHowl', 'wolfFeats', RECORDS_KEY, 'wolfIsles', 'wolfRecent']) localStorage.removeItem(k);
+  myHowl = newHowl(); feats = newFeats(); feats.wait = newWait() - 1; saveFeats();
+  refreshHowl(); if(mapLocked(MAP)) pickMap(0); else showMapButtons();
+  closePanel(); toast('Fresh start!');
 }
 function openSettings(){
-  openPanel(`<h2>Settings</h2>${soundHTML()}<div class="setRow"><button class="danger" onclick="askRestart()">Restart</button><button class="danger" onclick="askEndGame()">End game</button></div>`);
+  openPanel(`<h2>Settings</h2>${soundHTML()}${easyHTML()}<div class="setRow"><button class="danger" onclick="askRestart()">Restart</button><button class="danger" onclick="askEndGame()">End game</button></div>`);
 }
 // Restart = a brand new game on the SAME map (you pick your spot again). End game = back to the home screen.
 function askRestart(){
@@ -3614,7 +3724,7 @@ function loadProfile(){
 }
 function barHTML(parts){ const tot = parts.reduce((s, p) => s + p[0], 0) || 1; return parts.map(([v, col]) => `<div style="width:${v / tot * 100}%;background:${col}"></div>`).join(''); }
 const condWord = c => c > 75 ? 'Well fed' : c > 50 ? 'Fed' : c > 25 ? 'Hungry' : 'Starving';
-const condColor = c => c > 60 ? '#5cb85c' : c > 35 ? '#e5b53a' : '#d9534f';
+const condColor = c => easyColors ? (c > 60 ? '#56b4e9' : c > 35 ? '#f0e442' : '#d55e00') : c > 60 ? '#5cb85c' : c > 35 ? '#e5b53a' : '#d9534f';
 function updateUI(){
   const s = seasonOf();
   $('seasonIcon').textContent = SEASON_ICON[s];
@@ -3626,7 +3736,7 @@ function updateUI(){
   $('sMembers').textContent = ws.length;
   const me = ws.find(w => w.id === P.alphaId);
   if(me){ const y = Math.floor(yrs(me)), mo = Math.floor((me.age % DAYS_PER_YEAR) / 30), life = yrs(me) / MAX_AGE_YEARS;
-    $('sLife').style.width = Math.min(100, life * 100) + '%'; $('sLife').style.background = life < 0.67 ? '#6fae5a' : life < 0.85 ? '#e8a23a' : '#c9503e';
+    $('sLife').style.width = Math.min(100, life * 100) + '%'; $('sLife').style.background = condColor(life < 0.67 ? 100 : life < 0.85 ? 50 : 0);
     $('sLifeText').textContent = `${y} yrs ${mo} mo old · can live to ${MAX_AGE_YEARS}`; }
   $('sSexBar').innerHTML = barHTML([[f, 'var(--female)'], [m, 'var(--male)']]);
   $('sSexLegend').innerHTML = `<span><span class="dot" style="background:var(--female)"></span>${f} female</span><span><span class="dot" style="background:var(--male)"></span>${m} male</span>`;
@@ -3757,7 +3867,7 @@ function helpHTML(){
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
     <p><b>Map:</b> drag to move, and pinch with two fingers to zoom (on a computer, scroll to zoom). Tap any area to see its prey and water.</p>
     <p><b>Your pack and events:</b> your pack's numbers are on the left side (on a phone, tap the <b>Pack</b> button). The box at the bottom shows what just happened.</p>
-    <p><b>Settings:</b> the gear button. Change the music volume (or turn it off). During a game, <b>Restart</b> starts a brand new game on the same map, and <b>End game</b> takes you back to the home screen.</p>
+    <p><b>Settings:</b> the gear button. Change the music volume (or turn it off). During a game, <b>Restart</b> starts a brand new game on the same map, and <b>End game</b> takes you back to the home screen. <b>Easy to see colors</b> gives packs colors that colorblind players can tell apart. On the home screen, settings also has a <b>Progress code</b>, which brings your Howl Points, titles, and maps to another device, and <b>Start over</b>, which erases your progress.</p>
     <p><b>Other animals:</b> on maps where they really live, bears, cougars, coyotes, and wolverines sometimes run into your pack. Wolves chase coyotes often, bears steal kills, and wolves steal cougar kills. A serious fight is rare, just like in real life. Bears sleep from November to March. Other maps have their own predators, like polar bears, snow leopards, spotted hyenas, and on the Ice Age maps saber-toothed cats, cave lions, giant short-faced bears, and dire wolves. Each map card lists them.</p>
     <p><b>Home screen tabs:</b> the trophy shows your <b>Pack records</b>, the book is <b>Wolf facts</b> about real wolves, and the question mark is this help.</p>`);
 }
@@ -3811,9 +3921,9 @@ function renderTerritory(){
       let best = -1, bw = 0;
       for(const o of [o00, o10, o01, o11]){ if(o < 0 || o === best) continue; let s = 0; if(o00 === o) s += w00; if(o10 === o) s += w10; if(o01 === o) s += w01; if(o11 === o) s += w11; if(s > bw){ bw = s; best = o; } }
       if(bw < 0.5) continue;
-      const pk = packs[best], c = pk.rgb, edge = bw < (pk.isPlayer ? 0.64 : 0.58), k = p * 4;
-      if(edge){ const e = bd.data; e[k] = c[0] + (255 - c[0]) * 0.3; e[k + 1] = c[1] + (255 - c[1]) * 0.3; e[k + 2] = c[2] + (255 - c[2]) * 0.3; e[k + 3] = 255; }
-      d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = pk.isPlayer ? 80 : 62;
+      const pk = packs[best], c = pk.rgb, line = easyColors && pk.isPlayer ? [255, 255, 255] : c, edge = bw < (pk.isPlayer ? 0.64 : 0.58), k = p * 4;
+      if(edge){ const e = bd.data; e[k] = line[0] + (255 - line[0]) * 0.3; e[k + 1] = line[1] + (255 - line[1]) * 0.3; e[k + 2] = line[2] + (255 - line[2]) * 0.3; e[k + 3] = 255; }
+      d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = easyColors ? 120 : pk.isPlayer ? 80 : 62;   // stronger colors in easy mode, and your land gets a white edge
     }
   }
   // glow: blurred border underneath, then the fill, then the sharp border on top
@@ -4147,7 +4257,8 @@ const TITLES = [['Pup', 0], ['Yearling', 100], ['Scout', 300], ['Tracker', 600],
 const PARK_TITLE = {'Yellowstone': 1, 'Grand Teton': 2, 'Glacier': 3, 'Denali': 4, 'Voyageurs': 5, 'Isle Royale': 6}, ICE_AGE_TITLE = 8;   // which title opens which maps
 const HOWL = {year: 10, pup: 2, win: 5, newMap: 5, rating: {Struggling: 5, Surviving: 10, Thriving: 25, Legendary: 50}, pups50: 100, wins25: 100, age12: 75, section: 150};
 // what's saved: pts = your points, maps = maps you've played, pups / wins = totals from every game, done = milestones you already got
-let myHowl = {pts: 0, maps: [], pups: 0, wins: 0, done: {}};
+const newHowl = () => ({pts: 0, maps: [], pups: 0, wins: 0, done: {}});
+let myHowl = newHowl();
 try { myHowl = {...myHowl, ...JSON.parse(localStorage.getItem('wolfHowl') || '{}')}; } catch(e){ console.warn('could not read your Howl Points', e); }
 const titleAt = pts => { let i = 0; while(i + 1 < TITLES.length && pts >= TITLES[i + 1][1]) i++; return i; };
 const myTitle = () => titleAt(myHowl.pts);
@@ -4283,7 +4394,8 @@ const GAMES_BETWEEN = [2, 5];   // a visitor comes every 2 to 5 games
 const visitorsHere = () => VISITORS.filter(v => v.at === MAPS[MAP].name && !feats.open[v.id]), visitorFor = name => VISITORS.find(v => v.map === name);
 // what's saved: got = special titles you have, wear = the one you're wearing, best = your best try at each,
 // open = wolf species maps you've opened, wait = games to finish before the next visitor comes, parks = parks with a Legendary legacy
-let feats = {got: {}, wear: '', best: {}, open: {}, wait: null, parks: []};
+const newFeats = () => ({got: {}, wear: '', best: {}, open: {}, wait: null, parks: []});
+let feats = newFeats();
 try { feats = {...feats, ...JSON.parse(localStorage.getItem('wolfFeats') || '{}')}; } catch(e){ console.warn('could not read your special titles', e); }
 const newWait = () => GAMES_BETWEEN[0] + Math.floor(Math.random() * (GAMES_BETWEEN[1] - GAMES_BETWEEN[0] + 1));
 if(feats.wait === null){ feats.wait = newWait() - 1;   // the very first visitor comes in game 2, 3, 4, or 5
@@ -4575,7 +4687,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v14';
+const OFF_CACHE = 'wolf-pack-v15';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
