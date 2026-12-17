@@ -1116,7 +1116,7 @@ function drawParkExtras(P, g, s, layer){
         gr.addColorStop(0, s === 'winter' ? 'rgba(250,250,246,.95)' : 'rgba(236,230,210,.95)'); gr.addColorStop(0.7, 'rgba(214,160,80,.6)'); gr.addColorStop(1, 'rgba(180,120,60,0)');
         g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); }
       for(let k = 0; k < 4; k++){ g.fillStyle = '#56b8cf'; g.beginPath(); g.arc(cx + (r() - 0.5) * R * 0.8, cy + (r() - 0.5) * R * 0.8, 0.8 + r() * 1.2, 0, Math.PI * 2); g.fill(); }   // hot pools
-      if(s === 'winter'){ g.fillStyle = 'rgba(255,255,255,.35)'; for(let k = 0; k < 5; k++){ g.beginPath(); g.arc(cx + (r() - 0.5) * R, cy - r() * R, R * 0.4, 0, Math.PI * 2); g.fill(); } }   // steam
+      if(s === 'winter' || s === 'bare'){ g.fillStyle = 'rgba(255,255,255,.35)'; for(let k = 0; k < 5; k++){ g.beginPath(); g.arc(cx + (r() - 0.5) * R, cy - r() * R, R * 0.4, 0, Math.PI * 2); g.fill(); } }   // steam
     }
   } else {
     g.lineCap = 'round'; g.lineJoin = 'round';
@@ -1407,12 +1407,14 @@ const PAL = {   // muted, natural colors (the ground under the trees is darker)
   summer: {snow:[150,144,134], rock:[132,126,114], alpine:[124,138,88], tundra:[140,146,106], boreal:[58,76,52], forest:[80,100,58], grass:[158,162,98], lake:[76,128,164]},
   fall:   {snow:[148,142,132], rock:[130,122,110], alpine:[140,130,90], tundra:[146,128,96], boreal:[64,80,56], forest:[110,100,62], grass:[176,158,104], lake:[72,120,156]},
   winter: {snow:[240,242,245], rock:[172,174,178], alpine:[230,233,237], tundra:[232,235,239], boreal:[196,204,206], forest:[208,212,214], grass:[226,229,232], lake:[204,218,228]},
+  bare:   {snow:[150,146,140], rock:[130,126,118], alpine:[142,136,110], tundra:[144,130,104], boreal:[62,76,56], forest:[112,102,80], grass:[164,150,112], lake:[188,206,218]},   // winter before it snows: brown grass, no leaves, frozen lakes
 };
-const SNOW_LINE = {winter: 0.4, spring: 0.56, summer: 0.68, fall: 0.65};
+const SNOW_LINE = {winter: 0.4, bare: 0.52, spring: 0.56, summer: 0.68, fall: 0.65};
 const seasonCanvases = {};
 function getSeasonCanvas(s){
   if(MAPS[MAP].noSnow && (s === 'winter' || s === 'fall')) s = 'summer';   // hot places: no snow and no orange leaves
   if(!seasonCanvases[s]) seasonCanvases[s] = paintSeason(s); return seasonCanvases[s]; }
+const groundNow = (s = seasonOf()) => s === 'winter' && !MAPS[MAP].noSnow ? 'bare' : s;   // the land under the snow
 function paintSeason(s){
   const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
   const g = cv.getContext('2d'), img = g.createImageData(PW, PH), d = img.data, pal = {...PAL[s], ...(MAPS[MAP].pal || {})};
@@ -1425,7 +1427,7 @@ function paintSeason(s){
       const depth = Math.max(clamp(-pxD[p] * 4, 0, 1), clamp(edge, 0, 1));
       r = 104 - 66 * depth; gg = 146 - 76 * depth; bb = 170 - 66 * depth;
       if(pxD[p] > -0.02 && edge < 0.5){ r += 26; gg += 24; bb += 16; }
-      if(s === 'winter' && ey < MAP_H * 0.3 + (n - 0.5) * 50 && pxD[p] > -0.09 - (n - 0.5) * 0.04 && edge < 0.6){ r = 222 + n * 20; gg = 232 + n * 15; bb = 242; }
+      if((s === 'winter' || s === 'bare') && ey < MAP_H * 0.3 + (n - 0.5) * 50 && pxD[p] > -0.09 - (n - 0.5) * 0.04 && edge < 0.6){ r = 222 + n * 20; gg = 232 + n * 15; bb = 242; }
     } else if(b === LAKE){
       const c = cols[LAKE]; const v = 0.95 + n * 0.1; r = c[0] * v; gg = c[1] * v; bb = c[2] * v;
     } else {
@@ -1484,7 +1486,7 @@ function makeTrees(){
   return list;
 }
 const LEAF = {spring: [['#5c8a3e', '#86b25a'], ['#64923f', '#8fbc62']], summer: [['#3f6630', '#5f8a45'], ['#476e34', '#6a9450']],
-  fall: [['#c27a2a', '#e0a24a'], ['#b04a2a', '#d0703e'], ['#d4ae3e', '#ecd06a'], ['#6e7a3a', '#94a056']], winter: [['#7a6e64', '#968a7e']]};
+  fall: [['#c27a2a', '#e0a24a'], ['#b04a2a', '#d0703e'], ['#d4ae3e', '#ecd06a'], ['#6e7a3a', '#94a056']], winter: [['#7a6e64', '#968a7e']], bare: [['#6a5a4a', '#857361'], ['#64564a', '#7c6c5c']]};
 // each kind of tree is drawn once into a tiny picture ("sprite"), then stamped many times (much faster)
 const treeSprites = {};
 function treeSprite(kind, ci, b, s){
@@ -1494,7 +1496,7 @@ function treeSprite(kind, ci, b, s){
   const g = c.getContext('2d'); g.scale(RES, RES); const x = half, y = half;
   g.fillStyle = 'rgba(18,26,14,0.38)'; g.beginPath(); g.ellipse(x + 0.9, y + 1, rr * 1.05, rr * 0.7, 0, 0, Math.PI * 2); g.fill();   // shadow
   if(kind === 0){
-    const [c1, c2] = LEAF[s][ci], rad = s === 'winter' ? rr * 0.8 : rr;
+    const [c1, c2] = LEAF[s][ci], rad = s === 'winter' || s === 'bare' ? rr * 0.8 : rr;
     g.fillStyle = c1; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
     g.fillStyle = c2; g.beginPath(); g.arc(x - rad * 0.3, y - rad * 0.35, rad * 0.5, 0, Math.PI * 2); g.fill();
   } else {
@@ -1516,7 +1518,7 @@ function drawTrees(g, s){
 function drawRivers(g, s){
   const {isRiver, hasUp, down, acc, canyon} = T;
   const ctr = i => [(i % TW + 0.5) * TS, (((i / TW) | 0) + 0.5) * TS];
-  const wide = s === 'spring' ? 1.25 : s === 'winter' ? 0.75 : 1;
+  const wide = s === 'spring' ? 1.25 : s === 'winter' || s === 'bare' ? 0.75 : 1;
   g.lineCap = 'round'; g.lineJoin = 'round';
   const seg = (i, w, color) => {
     const dn = down[i]; if(dn < 0) return;
@@ -2268,9 +2270,9 @@ const MAP_CLIMATE = {
 const NORTH_EDGE = {'Wolf Lands': {lights: [0.6, 0, 0, 0], reach: 0.28}, 'Glacier': {lights: [0.6, 0, 0, 0], reach: 0.3}};   // maps where only the northern part gets northern lights
 const SEASON_AT = {winter: 0, spring: 1, summer: 2, fall: 3}, WEATHERS = ['snow', 'rain', 'fog'];
 function climateOf(name = MAPS[MAP].name){ const k = Object.keys(MAP_CLIMATE).find(q => MAP_CLIMATE[q].includes(name)) || 'forest'; return {kind: k, ...CLIMATES[k], ...NORTH_EDGE[name]}; }
-const sky = {kind: '', left: 8, snow: 0, rain: 0, fog: 0, night: null, lights: 0, clock: 0, last: 0};   // what the sky is doing right now; snow, rain, fog, and lights fade between 0 and 1
+const sky = {kind: '', left: 8, snow: 0, rain: 0, fog: 0, night: null, lights: 0, clock: 0, last: 0, heavy: 1, depth: 0, season: ''};   // what the sky is doing right now; snow, rain, fog, and lights fade between 0 and 1
 let climate = null, birds = {from: -99, until: -99, x: 0, y: 0};
-function resetSky(){ Object.assign(sky, {kind: '', left: 5 + Math.random() * 8, snow: 0, rain: 0, fog: 0, night: null, lights: 0}); climate = climateOf(); birds = {from: -99, until: -99, x: 0, y: 0}; }
+function resetSky(){ Object.assign(sky, {kind: '', left: 5 + Math.random() * 8, snow: 0, rain: 0, fog: 0, night: null, lights: 0, depth: 0, season: ''}); climate = climateOf(); birds = {from: -99, until: -99, x: 0, y: 0}; }
 const darkness = () => options.night ? clamp(Math.min((skyTime - 0.55) / 0.12, (0.97 - skyTime) / 0.12), 0, 1) : 0;   // 0 = daytime, 1 = the middle of the night
 function weatherChance(kind){
   const d = game.dis && game.dis.kind; if(!options.weather || d === 'blizzard' || d === 'sandstorm') return 0;
@@ -2281,17 +2283,47 @@ function nextWeather(){
   let r = Math.random(); sky.kind = '';
   for(const k of WEATHERS){ let c = weatherChance(k); if(k === 'fog' && climate.kind !== 'foggy' && options.night) c *= skyTime > 0.84 || skyTime < 0.12 ? 2.5 : 0.6;   // fog likes the early morning
     if(r < c){ sky.kind = k; break; } r -= c; }
+  sky.heavy = 0.5 + Math.random() * 1.1;   // how hard it's snowing: 0.5 = light, 1.6 = really heavy
   sky.left = (16 + Math.random() * 18) * (climate.kind === 'foggy' && !sky.kind ? 0.6 : 1);   // real seconds, the same at every speed
 }
 function moveSky(){
   const now = performance.now(), dt = Math.min(0.1, (now - sky.last) / 1000), dark = darkness(); sky.last = now; if(!climate) resetSky();
-  if(!paused()){ sky.clock += dt; sky.left -= dt; if(sky.left <= 0) nextWeather(); }
+  if(!paused()){ sky.clock += dt; sky.left -= dt; const s = seasonOf(), first = s === 'winter' && sky.season === 'fall' && weatherChance('snow') >= 0.25;
+    if(sky.left <= 0 || first) nextWeather(); if(first) sky.kind = 'snow'; sky.season = s;   // winter starts with snow in places that get a lot of it
+    moveSnow(dt * game.speed / SECONDS_PER_DAY); }
   if(sky.kind && weatherChance(sky.kind) <= 0){ sky.kind = ''; sky.left = Math.min(sky.left, 5); }   // the season changed, or a storm came
   const fade = (k, goal, sec) => { sky[k] += clamp(goal - sky[k], -dt / sec, dt / sec); };
   for(const k of WEATHERS) fade(k, sky.kind === k ? 1 : 0, 2.5);
   const L = climate.lights ? climate.lights[SEASON_AT[seasonOf()]] : 0;
   if(dark <= 0) sky.night = null; else if(sky.night === null) sky.night = Math.random() < L;   // is tonight a northern lights night?
   fade('lights', sky.night && L > 0 && !(game.dis && game.dis.kind === 'blizzard') ? dark * (1 - 0.85 * Math.max(sky.snow, sky.rain, sky.fog)) : 0, 3);   // clouds hide them
+}
+// SNOW ON THE GROUND: it builds up while it snows and melts when it stops. sky.depth = how covered the land is (0 = bare, 1 = all white).
+// How fast depends on how hard it's snowing (sky.heavy) and how long. High and northern land gets covered first and melts last.
+const SNOW_DAYS = 18, SW = 240, SH = 180;   // days of normal snow it takes to cover everything; size of the little picture that says where the snow is
+const snowNeed = new Float32Array(SW * SH); let snowCv = null, snowNow = -1, snowMap = -1; const snowMask = document.createElement('canvas'); snowMask.width = SW; snowMask.height = SH;
+function planSnow(){   // how much snow each spot needs before it turns white
+  snowMap = MAP; const n = makeNoise(WORLD_SEED * 13 + 7), step = PW / SW;
+  for(let y = 0; y < SH; y++) for(let x = 0; x < SW; x++){ const p = ((y + 0.5) * step | 0) * PW + ((x + 0.5) * step | 0), v = clamp((fbm(n, x * 0.045, y * 0.045, 4) - 0.28) / 0.44, 0, 1);
+    snowNeed[y * SW + x] = clamp(0.14 + 0.62 * v + 0.2 * y / SH - 0.45 * clamp(pxD[p], 0, 0.8), 0.04, 0.92); }
+}
+const snowAt = (x, y) => sky.depth > 0 && snowMap === MAP && sky.depth * 1.12 - snowNeed[clamp(y / MAP_H * SH | 0, 0, SH - 1) * SW + clamp(x / MAP_W * SW | 0, 0, SW - 1)] > 0.07;   // is this spot white?
+function melting(){   // how much snow melts each day
+  const si = SEASON_AT[seasonOf()], cold = climate.snow[0]; let days = si === 0 ? (cold >= 0.45 ? 400 : cold >= 0.4 ? 200 : cold >= 0.25 ? 80 : 25) : si === 2 ? 6 : cold >= 0.45 ? 35 : 18; if(sky.kind === 'rain') days /= 2; return 1 / days;
+}
+function moveSnow(days){
+  const blizzard = game.dis && game.dis.kind === 'blizzard';
+  if(MAPS[MAP].noSnow) sky.depth = 0;
+  else if(!options.weather && !blizzard) sky.depth = clamp(sky.depth + (seasonOf() === 'winter' ? days / 4 : -days / 4), 0, 1);   // weather turned off: white in winter, bare the rest of the year
+  else if(blizzard || sky.kind === 'snow'){ const heavy = blizzard ? 3 : sky.heavy, most = clamp(0.35 + heavy * 0.6, 0.6, 1); if(sky.depth < most) sky.depth = Math.min(most, sky.depth + days * heavy / SNOW_DAYS); }   // light snow never covers everything
+  else sky.depth = Math.max(0, sky.depth - days * melting());
+}
+function drawSnow(){   // the white winter map, showing only where snow has piled up
+  if(sky.depth <= 0.03) return; const d = Math.round(sky.depth * 50) / 50; if(snowMap !== MAP){ planSnow(); snowNow = -1; }
+  if(d !== snowNow){ snowNow = d; if(!snowCv){ snowCv = document.createElement('canvas'); snowCv.width = PW; snowCv.height = PH; }
+    const m = snowMask.getContext('2d'), im = m.createImageData(SW, SH); for(let i = 0; i < SW * SH; i++) im.data[i * 4 + 3] = 255 * smooth01((d * 1.12 - snowNeed[i]) / 0.14); m.putImageData(im, 0, 0);
+    const g = snowCv.getContext('2d'); g.globalCompositeOperation = 'copy'; g.imageSmoothingQuality = 'high'; g.drawImage(snowMask, 0, 0, PW, PH); g.globalCompositeOperation = 'source-in'; g.drawImage(getSeasonCanvas('winter'), 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(waterMask(), 0, 0); }
+  ctx.drawImage(snowCv, 0, 0, MAP_W, MAP_H);
 }
 const DICE = (() => { const r = mulberry32(88); return Float32Array.from({length: 65536}, r); })(), dice = (k, n) => DICE[(k * 61 + n * 7919) & 65535];   // evenly scattered numbers that never change
 let fogCv = null;
@@ -2302,6 +2334,7 @@ function fogPicture(){   // one soft cloud picture that fits together with itsel
     im.data.set([232, 238, 243, 255 * smooth01((s - 0.36) / 0.34)], (y * N + x) * 4); }
   g.putImageData(im, 0, 0); return cv;
 }
+const bigWater = (x, y) => [[0, 0], [5, 0], [-5, 0], [0, 4], [0, -4]].every(([dx, dy]) => onWater(x + dx, y + dy)) && (seasonOf() !== 'winter' || MAPS[MAP].noSnow || pxB[(clamp(y, 0, MAP_H - 1) * RES | 0) * PW + (clamp(x, 0, MAP_W - 1) * RES | 0)] === OCEAN);   // open water all around, so no rivers or tiny ponds (and no frozen lakes)
 function drawSky(W, H){
   const t = performance.now() / 1000, dark = darkness();
   if(sky.fog > 0){ ctx.save(); ctx.globalAlpha = sky.fog * (1 - 0.5 * dark); ctx.fillStyle = 'rgba(214,224,232,.14)'; ctx.fillRect(0, 0, W, H);
@@ -2311,9 +2344,9 @@ function drawSky(W, H){
     const n = Math.round(W * H / 1500);
     for(let L = 0; L < 2; L++){ const len = 11 + L * 8, v = 620 + L * 260; ctx.strokeStyle = `rgba(214,230,246,${0.5 + L * 0.2})`; ctx.lineWidth = 1.1 + L * 0.5; ctx.beginPath();
       for(let k = L; k < n; k += 2){ const x = ((dice(k, 11) * (W + 60) - t * v * 0.2) % (W + 60) + W + 60) % (W + 60) - 30, y = (dice(k, 13) * (H + 60) + t * v * (0.9 + 0.2 * dice(k, 14))) % (H + 60) - 30; ctx.moveTo(x, y); ctx.lineTo(x + len * 0.2, y - len); } ctx.stroke(); }
-    ctx.lineWidth = 1; for(let k = 0; k < n / 4; k++){ const q = t * 1.6 + dice(k, 21), i = Math.floor(q), f = q - i; ctx.strokeStyle = `rgba(220,234,248,${0.6 * (1 - f)})`; ctx.beginPath(); ctx.ellipse(dice(k, i % 997 + 30) * W, dice(k + 5000, i % 997 + 30) * H, 1 + f * 5, 0.5 + f * 2.6, 0, 0, 7); ctx.stroke(); }   // little rings where drops land
+    ctx.lineWidth = 1; for(let k = 0; k < n / 2; k++){ const q = t * 1.6 + dice(k, 21), i = Math.floor(q), f = q - i, x = dice(k, i % 997 + 30) * W, y = dice(k + 5000, i % 997 + 30) * H; if(!bigWater((x - view.x) / view.s, (y - view.y) / view.s)) continue; ctx.strokeStyle = `rgba(220,234,248,${0.6 * (1 - f)})`; ctx.beginPath(); ctx.ellipse(x, y, 1 + f * 5, 0.5 + f * 2.6, 0, 0, 7); ctx.stroke(); }   // little rings where drops land on lakes and the sea
     ctx.restore(); }
-  if(sky.snow > 0){ ctx.save(); ctx.globalAlpha = sky.snow; ctx.fillStyle = `rgba(120,140,170,${0.16 * (1 - dark)})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = sky.snow * (1 - 0.3 * dark); const n = Math.round(W * H / 1500);
+  if(sky.snow > 0){ ctx.save(); ctx.globalAlpha = sky.snow; ctx.fillStyle = `rgba(120,140,170,${0.16 * (1 - dark)})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = sky.snow * (1 - 0.3 * dark); const n = Math.round(W * H / 1500 * sky.heavy);
     for(let L = 0; L < 3; L++){ const r = 1.3 + L * 0.9, v = 26 + L * 17, flakes = new Path2D();
       for(let k = L; k < n; k += 3){ const x = (dice(k, 41) * (W + 40) + t * 9 * (L + 1) + Math.sin(t * 0.9 + k) * 9) % (W + 40) - 20, y = (dice(k, 43) * (H + 20) + t * v * (0.8 + 0.4 * dice(k, 44))) % (H + 20) - 10; flakes.moveTo(x + r, y); flakes.arc(x, y, r, 0, 7); }
       ctx.strokeStyle = 'rgba(60,84,120,.28)'; ctx.lineWidth = 1.2; ctx.stroke(flakes); ctx.fillStyle = `rgba(255,255,255,${0.72 + L * 0.1})`; ctx.fill(flakes); }   // the thin blue edge helps you see them over white snow
@@ -2903,13 +2936,13 @@ function stepDot(w, tx, ty, step){
 // ---- PAW PRINTS AND WALKING IN LINE: only while there's snow on the ground ----
 const PRINT_LIFE = 3.2, PRINT_GAP = 4.2;   // how long a print lasts (seconds at normal speed), and how far apart they are
 const tracks = new WeakMap(), lines = new WeakMap(); let walkClock = 0, pawCv = null;   // kept apart from the wolves, so they never end up in your saved game
-const snowyGround = () => seasonOf() === 'winter' && !MAPS[MAP].noSnow;
+const snowyGround = () => sky.depth > 0.25;
 function onWater(x, y){ const b = pxB[(clamp(y, 0, MAP_H - 1) * RES | 0) * PW + (clamp(x, 0, MAP_W - 1) * RES | 0)]; return b === OCEAN || b === LAKE; }
 function stepPrint(w){
   let k = tracks.get(w); if(!k) tracks.set(w, k = {at: [...w.pos], foot: 1, list: []});
   const dx = w.pos[0] - k.at[0], dy = w.pos[1] - k.at[1], d = Math.hypot(dx, dy), young = w.age < 360; if(d < PRINT_GAP * (young ? 0.75 : 1)) return;
   k.at = [...w.pos]; if(d > 30) return;   // it jumped (after a fight, for example)
-  const a = Math.atan2(dy, dx), x = w.pos[0] - Math.sin(a) * 0.62 * k.foot, y = w.pos[1] + Math.cos(a) * 0.62 * k.foot; k.foot = -k.foot; if(!onWater(x, y)) k.list.push([x, y, a, walkClock, young ? 0.72 : 1]);
+  const a = Math.atan2(dy, dx), x = w.pos[0] - Math.sin(a) * 0.62 * k.foot, y = w.pos[1] + Math.cos(a) * 0.62 * k.foot; k.foot = -k.foot; if(snowAt(x, y) && !onWater(x, y)) k.list.push([x, y, a, walkClock, young ? 0.72 : 1]);
 }
 function pawPicture(){ if(pawCv) return pawCv; const cv = pawCv = document.createElement('canvas'); cv.width = cv.height = 40; const g = cv.getContext('2d'); g.translate(20, 20); const r = 13;
   for(const [o, c] of [[2.4, 'rgba(255,255,255,.6)'], [0, 'rgb(38,56,88)']]){ g.fillStyle = c; g.beginPath(); g.ellipse(o, o + r * 0.38, r * 0.52, r * 0.44, 0, 0, 7); g.fill(); for(const [x, y, q] of [[-0.62, -0.2, -0.35], [-0.24, -0.66, -0.1], [0.24, -0.66, 0.1], [0.62, -0.2, 0.35]]){ g.beginPath(); g.ellipse(o + x * r, o + y * r, r * 0.2, r * 0.31, q, 0, 7); g.fill(); } } return cv; }
@@ -2923,7 +2956,7 @@ function drawPrints(S){
 // Every now and then a pack crosses the snow in single file. Real wolves do this: the leader breaks the trail, and everyone steps in the same tracks to save energy.
 const LINE_CHANCE = 0.13, LINE_GAP = 7.5;   // how often a trip is in single file (your pack: twice as often, so you get to see it), and the space between wolves
 function maybeLine(p){
-  if(TEST || !snowyGround() || lines.has(p) || dice(game.day * 31 + p.id, 5) > LINE_CHANCE * (p.isPlayer ? 2 : 1)) return;
+  if(TEST || sky.depth < 0.6 || lines.has(p) || dice(game.day * 31 + p.id, 5) > LINE_CHANCE * (p.isPlayer ? 2 : 1)) return;
   const ws = p.wolves.filter(w => w.alive && w.pos && w.age >= 240 && w.injury !== 'serious' && !(w.solo && game.day < w.solo.until)); if(ws.length < 3) return;
   ws.sort((a, b) => (b.id === p.alphaId) - (a.id === p.alphaId) || b.age - a.age); const A = [...ws[0].pos]; let end = null, best = 38;
   for(let k = 0; k < 10; k++){ const c = cellCenter(p.cells[Math.floor(dice(game.day + k * 13, p.id + 9) * p.cells.length)]), d = Math.hypot(c[0] - A[0], c[1] - A[1]); if(d > best && d < 170 && [0, 0.2, 0.4, 0.6, 0.8, 1].every(q => !onWater(A[0] + (c[0] - A[0]) * q, A[1] + (c[1] - A[1]) * q))){ best = d; end = c; } }
@@ -4240,9 +4273,9 @@ function helpHTML(){
     <p><b>Swimming:</b> on every map, wolves can swim across short stretches of water, like a narrow channel in a lake or the gap to a nearby island, so they can claim land on the other side. On Caribou Coast and Thunder Isle they can swim a little farther (up to about 15 km). Isle Royale is one island in Lake Superior with only a few packs and moose to hunt. Real wolves first reached it by walking across winter ice.</p>
     <p><b>Seasons:</b> pups are born in April. Elk go up the mountains in summer and down to the valleys in winter, and caribou travel with the seasons too, so the best hunting land changes through the year.</p>
     <p><b>Day and night:</b> the sun sets and rises while you play. One full day takes about a minute at every speed. It only changes how the map looks. You can turn it off in the home screen settings.</p>
-    <p><b>Weather:</b> rain, snow, and fog come and go. They only change how the map looks. Every map has its own weather: northern maps get snow in fall, winter, and spring, other maps only get it in winter, the rainy coast gets lots of rain, and Fog Island is foggy more than half the time. You can turn weather off in the home screen settings.</p>
+    <p><b>Weather:</b> rain, snow, and fog come and go. They only change how the map looks. Snow piles up on the ground: the longer and harder it snows, the more land turns white. Then it slowly melts, and it lasts longest in the north and up in the mountains. Every map has its own weather: northern maps get snow in fall, winter, and spring, other maps only get it in winter, the rainy coast gets lots of rain, and Fog Island is foggy more than half the time. You can turn weather off in the home screen settings.</p>
     <p><b>Northern lights:</b> on some cold nights, green and purple lights wave over the northern maps. On Wolf Lands and Glacier, you only see them in the north. You need day and night turned on, and clouds can hide them.</p>
-    <p><b>Wolves in the snow:</b> in winter, wolves leave paw prints that fade away. Every now and then, a pack walks in single file, just like real wolves, so everyone can step in the leader's tracks.</p>
+    <p><b>Wolves in the snow:</b> when there's snow on the ground, wolves leave paw prints that fade away. Every now and then, a pack walks in single file, just like real wolves, so everyone can step in the leader's tracks.</p>
     <p><b>Ravens:</b> when ravens circle over your pack, your wolves just made a big catch. Real ravens follow wolves to eat the leftovers.</p>
     <p><b>Wolf personalities:</b> every wolf has one or two, and pups often get one from a parent. They really change things: a Brave wolf fights better but gets hurt more, and a Loyal wolf never leaves. See them in the <b>Pack roster</b>. Pick your own wolf's personality by tapping your name badge on the home screen. You can turn personalities off in the home screen settings.</p>
     <p><b>Storms and disasters:</b> these are rare, about one every 5 years. Blizzards and sandstorms make hunting hard, and you choose whether to wait them out. Wildfires burn the prey off the land, but fresh grass brings extra prey back later. In a drought, prey stays near water. In a spring flood, land by the rivers goes underwater for a while. Each kind only happens on maps where it makes sense.</p>
@@ -4348,7 +4381,7 @@ function drawMap(){
   ctx.fillStyle = MAPS[MAP].bg || (s === 'winter' ? '#1f4269' : '#1c426e'); ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(view.x, view.y); ctx.scale(view.s, view.s);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(getSeasonCanvas(s), 0, 0, MAP_W, MAP_H);
+  ctx.drawImage(getSeasonCanvas(groundNow(s)), 0, 0, MAP_W, MAP_H); if(game.started && !homeBg) drawSnow();
   if(terrDirty && performance.now() - lastTerr > 120) renderTerritory();
   if(!homeBg && game.started) drawDisasterGround();
   if(homeBg){}
@@ -4915,7 +4948,7 @@ function saveGame(){
     ft: F && {...F, visitor: F.visitor ? F.visitor.id : null}, dis: d && {...d, cells: [...d.cells], hit: [...d.hit]},
     packs: packs.map(p => ({...trim(p, ['rgb', 'wolves']), wolves: p.wolves.map(w => w.id)})), lone: lone.filter(L => !L.gone && L.w.alive).map(L => ({...L, w: L.w.id})),
     wolves: living.map(w => trim(w, DROP_WOLF)), old: [...old.values()].map(w => ({id: w.id, name: w.name, sex: w.sex, age: w.age, coat: w.coat, mother: w.mother, father: w.father, family: w.family, traits: w.traits, alive: w.alive})),
-    features: features.map(f => ({...f})), dens: denSites, depl: pairs(depl, v => v < 0.999), burn: pairs(burnDay, v => v > -9999), used: [...usedNames], next: [nextWolfId, nextTag, ysTag], sky: skyTime, log: logLines,
+    features: features.map(f => ({...f})), dens: denSites, depl: pairs(depl, v => v < 0.999), burn: pairs(burnDay, v => v > -9999), used: [...usedNames], next: [nextWolfId, nextTag, ysTag], sky: skyTime, snow: Math.round(sky.depth * 1000) / 1000, log: logLines,
     setup: {...setup}, av: {...AV}, easy: easyColors};
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); localStorage.setItem(SAVE_INFO_KEY, JSON.stringify({pack: P.name, map: data.map, year: yearOf(), wolves: P.wolves.filter(w => w.alive).length})); }
   catch(e){ console.warn('could not save your game', e); return false; }
@@ -4940,7 +4973,7 @@ function loadGame(data){   // put everything back the way it was
     ft: data.ft && {...data.ft, visitor: VISITORS.find(v => v.id === data.ft.visitor) || null}, dis: data.dis && {...data.dis, cells: new Set(data.dis.cells), hit: new Set(data.dis.hit)}});
   burnDay.fill(-9999); for(let k = 0; k < data.burn.length; k += 2) burnDay[data.burn[k]] = data.burn[k + 1];
   updateDisaster(); if(data.easy !== easyColors) recolorPacks();
-  skyTime = data.sky; logLines = data.log; terrDirty = true; terrStamp++; heatDirty = true; getSeasonCanvas(seasonOf());
+  skyTime = data.sky; logLines = data.log; terrDirty = true; terrStamp++; heatDirty = true; sky.depth = data.snow ?? (seasonOf() === 'winter' ? 1 : 0); getSeasonCanvas(groundNow());
 }
 function continueGame(){
   let data; try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){ console.warn('could not read the saved game', e); } if(!data){ clearSave(); return; }
@@ -5060,7 +5093,7 @@ function buildWorld(i){
   terrDirty = true; terrStamp++; heatDirty = true;
   // make the new one
   genTerrain(); makeTar(); loadRecent(); genFeatures(); prepPixels(); buildCells(); buildWaterLinks(); placeRivals();
-  getSeasonCanvas(seasonOf());
+  getSeasonCanvas(groundNow());
 }
 const P0 = () => game.player;
 function init(){
@@ -5147,7 +5180,7 @@ function installHTML(){
        <p>In Chrome or Edge on a computer, you can also click the install icon at the right end of the address bar.</p>`;
 }
 // installed app: save a copy so the game also opens with no internet (only works from a website, not a file)
-const OFF_CACHE = 'wolf-pack-v21';
+const OFF_CACHE = 'wolf-pack-v22';
 if(location.protocol.startsWith('http') && 'serviceWorker' in navigator && 'caches' in window){
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
